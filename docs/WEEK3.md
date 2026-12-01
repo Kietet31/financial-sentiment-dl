@@ -32,7 +32,7 @@ khác, không dùng AI.
 | # | Việc | Đầu ra | Xong khi | CP |
 | --- | --- | --- | --- | --- |
 | 1.12 | Chạy E0 trên split đã chốt | `results/E0/seed1/{run.json,preds_validation.jsonl}` | Macro-F1 validation ghi trong `run.json`; TF-IDF fit chỉ trên train | CP5 |
-| 1.13 | Chọn 300 tiêu đề test 2026 và phân công | `labeling/test300_ids.csv` (id, url), `labeling/assignment.csv` (id, người gán) | Lấy ngẫu nhiên có seed từ kho RSS `test_candidate`, **loại 30 ID gán thử**; 100 tiêu đề gán đôi, chia đều 3 cặp người; mỗi người ~135 nhãn, chia 2 đợt (~70 rồi ~65) | CP5a |
+| 1.13 | Chọn 300 tiêu đề test 2026 và phân công | `labeling/test300_ids.csv` (chỉ id; URL bị bỏ ngày 02/12 vì slug lặp lại văn bản tiêu đề 2026), `labeling/assignment.csv` (id, người gán) | Lấy ngẫu nhiên có seed từ kho RSS `test_candidate`, **loại 30 ID gán thử**; 100 tiêu đề gán đôi, chia đều 3 cặp người; mỗi người ~135 nhãn, chia 2 đợt (~70 rồi ~65) | CP5a |
 | 1.14 | Bootstrap + McNemar | `evaluate/stats.py` + test | Paired bootstrap 1.000 lần → CI 95% của chênh Macro-F1 giữa 2 file dự đoán; McNemar trên cùng ID; test với ví dụ tính tay | CP5 |
 | 1.15 | Mô phỏng mức chênh phát hiện được | `results/power/` (bảng + mô tả) | Với cỡ test 1.791 và 300: chênh Macro-F1 nhỏ nhất mà CI 95% loại được 0 | CP5 |
 | 1.16 | Dữ liệu rò rỉ E10 (bắt đầu) | `scripts/make_leakage.py` + test | Theo mức đã chốt ở CP5a; chỉ đổi train, không đổi validation/test | S2 (21–27/11) |
