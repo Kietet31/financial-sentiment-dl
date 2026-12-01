@@ -25,12 +25,12 @@ def assigned_ids(annotator, round_):
 
 class GoldLabelTest(unittest.TestCase):
     def test_gold_files_match_assignment(self):
-        files = sorted(GOLD_DIR.glob("*.csv"))
-        self.assertTrue(files, "No gold files found")
+        # Round files follow the assignment exactly; other gold files are checked in test_gold_coverage.py.
+        files = sorted(p for p in GOLD_DIR.glob("*.csv") if re.fullmatch(r"tv[123]_round[12]\.csv", p.name))
+        self.assertTrue(files, "No gold round files found")
         for path in files:
             with self.subTest(file=path.name):
                 m = re.fullmatch(r"(tv[123])_round([12])\.csv", path.name)
-                self.assertTrue(m, f"Unexpected gold file name {path.name}")
                 fields, rows = read_gold(path)
                 self.assertEqual(fields, ["id", "label", "reason"])
                 self.assertEqual([r["id"] for r in rows], assigned_ids(m[1], m[2]))
