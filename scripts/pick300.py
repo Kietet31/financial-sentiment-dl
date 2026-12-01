@@ -64,8 +64,10 @@ def main():
             (json.loads(line) for line in stream if line.strip()), set(excluded_list), args.seed)
     for path in outputs:
         path.parent.mkdir(parents=True, exist_ok=True)
-    for path, header, rows in zip(outputs, (('id', 'url'), ('id', 'annotator', 'round')),
-                                  (selected, assignments)):
+    # URL slugs repeat the 2026 headline text, so the committed selection holds IDs only.
+    selected_ids = [(identifier,) for identifier, _ in selected]
+    for path, header, rows in zip(outputs, (('id',), ('id', 'annotator', 'round')),
+                                  (selected_ids, assignments)):
         with path.open('x', encoding='utf-8', newline='') as stream:
             writer = csv.writer(stream, lineterminator='\n')
             writer.writerow(header)

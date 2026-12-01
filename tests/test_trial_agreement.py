@@ -17,7 +17,7 @@ class TrialAgreementTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             trial = root / 'trial.csv'
-            write(trial, ['id', 'url'], [(str(i), f'https://example.com/{i}') for i in range(30)])
+            write(trial, ['id'], [(str(i),) for i in range(30)])
             paths = [root / f'{name}.csv' for name in ('a', 'b', 'c')]
             for n, path in enumerate(paths):
                 write(path, ['id', 'label', 'reason'], [(str(i), 'bullish' if (i < 15 if n < 2 else i < 10) else 'bearish', 'reason') for i in range(30)])
