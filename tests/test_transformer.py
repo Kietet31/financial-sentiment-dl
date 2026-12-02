@@ -13,11 +13,14 @@ from models.llm_soft_labels import DEFAULT_HEADLINES, EXPECTED_HEADLINES_SHA256
 from models.transformer import (
     ID2LABEL,
     LABEL2ID,
+    apply_leak_manifest,
     configure_encoder_freezing,
     distillation_kl_loss,
+    evaluate_e10_groups,
     format_e6_grid_markdown,
     is_classifier_head_param,
     linear_warmup_lr_multiplier,
+    load_leak_manifest,
     load_pseudo_labeled_examples,
     macro_f1_np,
     prepare_training_examples_with_pseudo,
@@ -25,6 +28,7 @@ from models.transformer import (
     validate_transformer_config,
     write_preds,
 )
+from train.data import sha256_file
 
 try:
     import torch
@@ -70,6 +74,10 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         self.e6 = yaml.safe_load(Path("configs/E6.yaml").read_text(encoding="utf-8"))
         self.e7 = yaml.safe_load(Path("configs/E7.yaml").read_text(encoding="utf-8"))
         self.e8 = yaml.safe_load(Path("configs/E8.yaml").read_text(encoding="utf-8"))
+        self.e9_e5 = yaml.safe_load(Path("configs/E9_E5.yaml").read_text(encoding="utf-8"))
+        self.e10_e5_05 = yaml.safe_load(Path("configs/E10_E5_05.yaml").read_text(encoding="utf-8"))
+        self.e10_e5_10 = yaml.safe_load(Path("configs/E10_E5_10.yaml").read_text(encoding="utf-8"))
+        self.e10_e5_20 = yaml.safe_load(Path("configs/E10_E5_20.yaml").read_text(encoding="utf-8"))
         self.e12 = yaml.safe_load(Path("configs/E12.yaml").read_text(encoding="utf-8"))
 
     def test_e5_and_e7_configs_are_valid_and_differ_by_one_factor(self):
@@ -99,6 +107,35 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         e5_finbert["experiment"] = "E8"
         e5_finbert["model"]["pretrained_name"] = "ProsusAI/finbert"
         self.assertEqual(e5_finbert, self.e8)
+
+    def test_e9_and_e10_configs_follow_one_change_rule(self):
+        validate_transformer_config(self.e9_e5)
+        self.assertEqual(self.e9_e5["experiment"], "E9_E5")
+        self.assertEqual(self.e9_e5["rq"], "RQ1")
+        e5_random = copy.deepcopy(self.e5)
+        e5_random["experiment"] = "E9_E5"
+        e5_random["rq"] = "RQ1"
+        e5_random["data"]["split_file"] = "data/splits/random_split.jsonl"
+        e5_random["data"]["split_sha256"] = "1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b"
+        self.assertEqual(e5_random, self.e9_e5)
+        self.assertEqual(
+            sha256_file(Path("data/splits/random_split.jsonl")),
+            self.e9_e5["data"]["split_sha256"],
+        )
+
+        expected_e10 = [
+            ("E10_E5_05", self.e10_e5_05, "results/E10/manifests/leakage_5.json", "447ee2b49cdd8debc4ef9a935fcbd1e06331ed6f89ff87dd8469265a149e77bb"),
+            ("E10_E5_10", self.e10_e5_10, "results/E10/manifests/leakage_10.json", "79da6b7d543145b876566b097a84dd8d4bcdd9175402c8c7df46095242ab4fa8"),
+            ("E10_E5_20", self.e10_e5_20, "results/E10/manifests/leakage_20.json", "3236c5c7940183eac7b3072ef7c00f2e0d6e8f4ba713bb2dc28c3a0d5bed2840"),
+        ]
+        for exp_name, cfg, manifest_path, manifest_sha in expected_e10:
+            validate_transformer_config(cfg)
+            e5_leak = copy.deepcopy(self.e5)
+            e5_leak["experiment"] = exp_name
+            e5_leak["rq"] = "RQ1"
+            e5_leak["data"]["leak_manifest"] = manifest_path
+            e5_leak["data"]["leak_manifest_sha256"] = manifest_sha
+            self.assertEqual(e5_leak, cfg)
 
     def test_e12_and_e6_configs_are_valid_and_follow_one_change_rule(self):
         validate_transformer_config(self.e12)
@@ -149,6 +186,81 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         bad_soft_temp["data"]["distill_temperature"] = 0.0
         with self.assertRaises(ValueError):
             validate_transformer_config(bad_soft_temp)
+
+        bad_leak_no_sha = copy.deepcopy(self.e10_e5_05)
+        bad_leak_no_sha["data"]["leak_manifest_sha256"] = None
+        with self.assertRaises(ValueError):
+            validate_transformer_config(bad_leak_no_sha)
+
+        bad_leak_combo = copy.deepcopy(self.e10_e5_05)
+        bad_leak_combo["data"]["pseudo_labels"] = "results/llm_soft_labels/p2_soft_labels.jsonl"
+        bad_leak_combo["data"]["pseudo_mode"] = "hard"
+        with self.assertRaises(ValueError):
+            validate_transformer_config(bad_leak_combo)
+
+    def test_load_and_apply_leak_manifest_and_evaluate_e10_groups(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            manifest_path = tmp_dir / "leakage_synth.json"
+            manifest_payload = {
+                "seed": 1,
+                "train_add_validation_ids": ["v1"],
+                "validation_evaluation_ids": ["v1", "v2", "v3", "v4"],
+                "validation_exact_ids": ["v1"],
+                "validation_near_only_ids": ["v2"],
+                "validation_exposed_ids": ["v1", "v2"],
+                "validation_clean_ids": ["v3", "v4"],
+                "input_sha256": {"split": "split-sha-ok"},
+            }
+            manifest_path.write_text(json.dumps(manifest_payload), encoding="utf-8")
+            manifest_sha = sha256_file(manifest_path)
+
+            with self.assertRaises(ValueError):
+                load_leak_manifest(manifest_path, expected_sha256="wrong-sha")
+
+            loaded = load_leak_manifest(
+                manifest_path, expected_sha256=manifest_sha, expected_split_sha256="split-sha-ok"
+            )
+            data = {
+                "train": [("t1", "stock gains", 2), ("t2", "profit drops", 0)],
+                "validation": [
+                    ("v1", "revenue surges", 2),
+                    ("v2", "revenue rose sharply", 2),
+                    ("v3", "flat quarter", 1),
+                    ("v4", "guidance cut", 0),
+                ],
+            }
+            leaked, stats = apply_leak_manifest(data, loaded)
+            self.assertEqual(len(leaked["train"]), 3)
+            self.assertEqual(leaked["train"][-1][0], "v1")
+            self.assertEqual(len(leaked["validation"]), 4)
+            self.assertEqual(stats["donor_count"], 1)
+            self.assertEqual(stats["leaked_train_count"], 3)
+            self.assertEqual(stats["n_exposed"], 2)
+            self.assertEqual(stats["n_clean"], 2)
+
+            gold = {"v1": 2, "v2": 2, "v3": 1, "v4": 0}
+            base_preds = {
+                "v1": [0.7, 0.2, 0.1],
+                "v2": [0.7, 0.2, 0.1],
+                "v3": [0.1, 0.8, 0.1],
+                "v4": [0.8, 0.1, 0.1],
+            }
+            leak_preds = {
+                "v1": [0.05, 0.05, 0.9],
+                "v2": [0.05, 0.05, 0.9],
+                "v3": [0.1, 0.8, 0.1],
+                "v4": [0.8, 0.1, 0.1],
+            }
+            grouped = evaluate_e10_groups(base_preds, leak_preds, gold, loaded, repetitions=100, seed=1)
+            self.assertEqual(grouped["all"]["n"], 4)
+            self.assertEqual(grouped["exposed"]["n"], 2)
+            self.assertEqual(grouped["clean"]["n"], 2)
+            self.assertEqual(grouped["exact"]["n"], 1)
+            self.assertEqual(grouped["near_only"]["n"], 1)
+            self.assertEqual(grouped["all"]["leaked"]["macro_f1"], 1.0)
+            self.assertGreater(grouped["exposed"]["compare"]["difference_b_minus_a"], 0.0)
+            self.assertEqual(grouped["clean"]["compare"]["difference_b_minus_a"], 0.0)
 
     def test_temperature_scaled_teacher_distribution_and_distillation_kl_loss(self):
         # Hand-computed check for T = 2 (docs/guides/TV3-tuan4.md section 3.14)
