@@ -1,4 +1,5 @@
 """Unit tests for scripts/export_onnx.py (Task 3.22 validation-only guard, parity & latency helpers)."""
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from scripts.export_onnx import (
     check_parity,
     default_onnx_output_dir,
     default_report_path,
+    onnx_artifact_size_mb,
+    recommend_deployment_format,
     softmax_np,
     validate_split_name,
 )
@@ -66,6 +69,21 @@ class ExportOnnxTests(unittest.TestCase):
         self.assertLessEqual(stats["min_ms"], stats["median_ms"])
         self.assertLessEqual(stats["median_ms"], stats["p95_ms"])
         self.assertLessEqual(stats["p95_ms"], stats["max_ms"])
+
+    def test_onnx_artifact_size_mb_includes_external_data_sidecar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            onnx_file = Path(tmp) / "model_fp32.onnx"
+            onnx_file.write_bytes(b"a" * (1024 * 1024))
+            self.assertEqual(onnx_artifact_size_mb(onnx_file), 1.0)
+            sidecar = Path(f"{onnx_file}.data")
+            sidecar.write_bytes(b"b" * (2 * 1024 * 1024))
+            self.assertEqual(onnx_artifact_size_mb(onnx_file), 3.0)
+
+    def test_recommend_deployment_format_never_prefers_failing_int8(self):
+        self.assertEqual(recommend_deployment_format({"passed": True}, {"passed": False}), "onnx_fp32")
+        self.assertEqual(recommend_deployment_format({"passed": True}, {"passed": True}), "onnx_int8")
+        self.assertEqual(recommend_deployment_format({"passed": True}, None), "onnx_fp32")
+        self.assertEqual(recommend_deployment_format({"passed": False}, {"passed": False}), "pytorch_fp32")
 
 
 if __name__ == "__main__":

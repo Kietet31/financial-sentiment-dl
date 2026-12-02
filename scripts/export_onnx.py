@@ -43,6 +43,25 @@ def default_report_path(experiment: str, seed: int, results_dir="results") -> Pa
     return Path(results_dir) / "onnx" / f"{experiment}_seed{int(seed)}_benchmark.json"
 
 
+def onnx_artifact_size_mb(onnx_path) -> float:
+    """Return total serialized ONNX size in MiB, including external `.onnx.data` weights if present."""
+    path = Path(onnx_path)
+    total_bytes = path.stat().st_size if path.is_file() else 0
+    sidecar = Path(f"{path}.data")
+    if sidecar.is_file():
+        total_bytes += sidecar.stat().st_size
+    return round(total_bytes / (1024 * 1024), 3)
+
+
+def recommend_deployment_format(fp32_parity: dict, int8_parity: dict = None) -> str:
+    """Return fastest ONNX format passing parity checks, or fall back to onnx_fp32 / pytorch_fp32."""
+    if int8_parity is not None and bool(int8_parity.get("passed")):
+        return "onnx_int8"
+    if fp32_parity is not None and bool(fp32_parity.get("passed")):
+        return "onnx_fp32"
+    return "pytorch_fp32"
+
+
 def softmax_np(logits: np.ndarray) -> np.ndarray:
     """Compute numerically stable row-wise softmax on a 2-D float array."""
     arr = np.asarray(logits, dtype=np.float64)
@@ -151,6 +170,8 @@ def export_transformer_to_onnx(
     seed: int = 1,
     opset: int = DEFAULT_OPSET,
     quantize_int8: bool = True,
+    preprocess_int8: bool = False,
+    int8_op_types=None,
     max_len: int = None,
     batch_size: int = 32,
     benchmark_samples: int = 200,
@@ -219,8 +240,12 @@ def export_transformer_to_onnx(
                 self.inner = inner
                 self.names = names
 
-            def forward(self, *tensors):
-                kwargs = {name: tensor for name, tensor in zip(self.names, tensors)}
+            def forward(self, input_ids, attention_mask=None, token_type_ids=None):
+                kwargs = {"input_ids": input_ids}
+                if attention_mask is not None and "attention_mask" in self.names:
+                    kwargs["attention_mask"] = attention_mask
+                if token_type_ids is not None and "token_type_ids" in self.names:
+                    kwargs["token_type_ids"] = token_type_ids
                 out = self.inner(**kwargs)
                 return out.logits if hasattr(out, "logits") else out[0]
 
@@ -246,7 +271,17 @@ def export_transformer_to_onnx(
         if quantize_int8:
             from onnxruntime.quantization import QuantType, quantize_dynamic
 
-            quantize_dynamic(str(fp32_path), str(int8_path), weight_type=QuantType.QInt8)
+            quant_src = fp32_path
+            if preprocess_int8:
+                from onnxruntime.quantization.shape_inference import quant_pre_process
+
+                preproc_path = out_dir / "model_fp32_preproc.onnx"
+                quant_pre_process(str(fp32_path), str(preproc_path))
+                quant_src = preproc_path
+            quant_kwargs = {"weight_type": QuantType.QInt8}
+            if int8_op_types:
+                quant_kwargs["op_types_to_quantize"] = list(int8_op_types)
+            quantize_dynamic(str(quant_src), str(int8_path), **quant_kwargs)
 
         # Prepare batched validation tensors/arrays once for parity evaluation
         torch_batches = []
@@ -352,9 +387,9 @@ def export_transformer_to_onnx(
         "model_stats": param_stats,
         "artifacts": {
             "onnx_fp32_path": str(fp32_path),
-            "onnx_fp32_size_mb": round(fp32_path.stat().st_size / (1024 * 1024), 3),
+            "onnx_fp32_size_mb": onnx_artifact_size_mb(fp32_path),
             "onnx_int8_path": str(int8_path) if quantize_int8 and int8_path.is_file() else None,
-            "onnx_int8_size_mb": round(int8_path.stat().st_size / (1024 * 1024), 3)
+            "onnx_int8_size_mb": onnx_artifact_size_mb(int8_path)
             if quantize_int8 and int8_path.is_file()
             else None,
         },
@@ -367,6 +402,7 @@ def export_transformer_to_onnx(
             "onnx_fp32_vs_pytorch": fp32_parity,
             "onnx_int8_vs_pytorch": int8_parity,
         },
+        "recommended_deployment_format": recommend_deployment_format(fp32_parity, int8_parity),
         "cpu_latency_ms": {
             "pytorch_fp32": pt_latency,
             "onnx_fp32": fp32_latency,
@@ -389,6 +425,16 @@ def main():
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--num-samples", type=int, default=200)
     parser.add_argument("--no-int8", action="store_true", help="Skip dynamic INT8 quantization")
+    parser.add_argument(
+        "--preprocess-int8",
+        action="store_true",
+        help="Run onnxruntime.quantization.shape_inference.quant_pre_process before dynamic INT8 quantization",
+    )
+    parser.add_argument(
+        "--int8-op-types",
+        nargs="+",
+        help="Optional ONNX op types for dynamic INT8 quantization (e.g. MatMul)",
+    )
     parser.add_argument("--split", default="validation", help="Must be 'validation' (AGENTS.md rule 1)")
     args = parser.parse_args()
 
@@ -401,15 +447,21 @@ def main():
         seed=args.seed,
         opset=args.opset,
         quantize_int8=not args.no_int8,
+        preprocess_int8=args.preprocess_int8,
+        int8_op_types=args.int8_op_types,
         benchmark_samples=args.num_samples,
         warmup=args.warmup,
         num_threads=args.num_threads,
         split=args.split,
     )
+    int8_parity = report["parity"].get("onnx_int8_vs_pytorch")
     print(json.dumps({
         "experiment": report["config"]["experiment"],
         "validation_macro_f1": report["validation_macro_f1"],
         "fp32_parity_passed": report["parity"]["onnx_fp32_vs_pytorch"]["passed"],
+        "int8_parity_passed": int8_parity["passed"] if int8_parity else None,
+        "int8_argmax_agreement": int8_parity["argmax_agreement"] if int8_parity else None,
+        "recommended_deployment_format": report["recommended_deployment_format"],
         "cpu_latency_ms": {k: v["median_ms"] if v else None for k, v in report["cpu_latency_ms"].items()},
     }))
 
