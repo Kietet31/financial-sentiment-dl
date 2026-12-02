@@ -388,9 +388,7 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
             else:
                 self.assertEqual(set(preds.keys()), reference_ids)
 
-    def test_integrated_e12_e6_and_task_3_16_artifacts(self):
-        import csv
-
+    def test_integrated_e12_and_e6_artifacts(self):
         expected_week4 = {
             ("E12", 1): 0.8026,
             ("E12", 2): 0.8178,
@@ -444,24 +442,6 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         self.assertEqual(grid_data["selected"]["temperature"], 2.0)
         self.assertEqual(grid_data["selected"]["alpha"], 0.7)
         self.assertEqual(grid_data["selected"]["macro_f1"], 0.8072)
-
-        # Verify Task 3.16 human annotation deliverable (labeling/double100_tv2.csv, 51 rows)
-        double_path = Path("labeling/double100_tv2.csv")
-        self.assertTrue(double_path.is_file(), f"Missing {double_path}")
-        with open(double_path, "r", encoding="utf-8", newline="") as f:
-            reader = csv.DictReader(f)
-            self.assertEqual(
-                reader.fieldnames,
-                ["id", "label", "reason", "annotator", "date", "guide_version", "issue"],
-            )
-            d_rows = list(reader)
-        self.assertEqual(len(d_rows), 51)
-        d_ids = [r["id"].strip() for r in d_rows]
-        self.assertEqual(len(set(d_ids)), 51)
-        for r in d_rows:
-            self.assertIn(r["label"].strip(), {"bearish", "neutral", "bullish"})
-            self.assertTrue(r["reason"].strip())
-            self.assertEqual(r["annotator"].strip(), "tv2")
 
 
 if __name__ == "__main__":

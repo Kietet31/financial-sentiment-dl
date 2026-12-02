@@ -11,7 +11,7 @@ Tài liệu này tổng hợp toàn bộ kết quả thực hiện, kiểm chứ
 | **3.13** | **`E12` — `E5` + nhãn cứng LLM (`argmax(P2)` trên `1,409` tiêu đề `train_unlabeled`), 3 seeds** | `configs/E12.yaml`, `models/transformer.py`, `results/E12/seed{1,2,3}/{run.json, preds_validation.jsonl}` | Code + GPU Experiment (`Tesla T4`, `working_tree_dirty: false`) | **COMPLETED**<br>**`Val Macro-F1 = 0.8089 ± 0.0080`** |
 | **3.14** | **`E6` — Chưng cất nhãn mềm LLM (`softmax(letter_logp / T)`), dò lưới 9 tổ hợp $T \in \{1, 2, 4\} \times \alpha \in \{0.3, 0.5, 0.7\}$ (`seed = 1`) + 3 seeds tại $(T^* = 2.0, \alpha^* = 0.7)$** | `configs/E6.yaml`, `models/transformer.py`, `results/E6/grid.md`, `results/E6/grid.json`, `results/E6/grid/T*_alpha*/seed1/`, `results/E6/seed{1,2,3}/{run.json, preds_validation.jsonl}` | Code + GPU Experiment (`Tesla T4`, `working_tree_dirty: false`) | **COMPLETED**<br>**`Val Macro-F1 = 0.8051 ± 0.0060`** |
 | **3.15** | **Sửa ghi chép nguồn gốc nhãn (Provenance Correction)** trong báo cáo tuần 2 & tuần 3 | `results/rq3_week3_contribution_report.md`, `results/llm_prompts/contribution_report_week2.md`, `labeling/llm_annotations/` | Provenance & Documentation Audit | **COMPLETED**<br>*(Commit `b72dcb3`)* |
-| **3.16** | **Bàn giao file CSV gán nhãn đôi thủ công (Human Annotation Deliverable — vị trí 51–101)** | `labeling/double100_tv2.csv` (`51` bản ghi hoàn chỉnh, `annotator = tv2`, `SHA-256: a3d27ff0...`) | Human Annotation Deliverable (`51` rows) | **COMPLETED** |
+| **3.16** | **Bàn giao file CSV gán nhãn đôi thủ công** | Đã gỡ `labeling/double100_tv2.csv` theo review PR #24 (chờ xác nhận nguồn gốc `tv2` và lịch sử gán tay) | Human Annotation Deliverable (Removed in PR #24 fix) | **REMOVED PENDING REVIEW** |
 | **3.17** | **Nháp Chương 2 — Phần Transformer và Chưng cất tri thức** | `report/ch2_transformer.md` | Verified Academic Documentation | **COMPLETED** |
 
 ---
@@ -51,16 +51,19 @@ Toàn bộ 9 tổ hợp được huấn luyện trên `seed = 1` từ commit s�
 | 8 | `4.0` | `0.5` | 4 | `0.7993` | `0.7316` | `0.8822` | `0.7841` | `102.02` | `1.656` |
 | 9 | `4.0` | `0.7` | 4 | `0.7947` | `0.7224` | `0.8791` | `0.7826` | `102.79` | `1.656` |
 
-- **Tổ hợp được chọn trên Validation:** **`T* = 2.0, α* = 0.7`** (`val_macro_f1 = 0.8072`).
+- **Tổ hợp được chọn trên Validation:** **`T* = 2.0, α* = 0.7`** (`val_macro_f1 = 0.8072` trên `seed = 1`).
+- **Lưu ý về độ lạc quan chọn mẫu trên `seed 1` (PR #24 review note):** Vì lưới 9 tổ hợp được dò và chọn siêu tham số trực tiếp trên `seed = 1`, giá trị `0.8072` của `seed 1` mang **selection optimism** (lạc quan do chọn từ 9 ứng viên trên cùng một seed). Để đánh giá không thiên lệch hiệu quả của $(T^* = 2.0, \alpha^* = 0.7)$, hai seed độc lập còn lại được báo cáo tách riêng dưới đây:
+  - **`seed 2` (`0.8098`) và `seed 3` (`0.7983`):** **Mean ± SD (seeds 2–3) = `0.8041 ± 0.0081`** (gần như tương đương `E5` `0.8030 ± 0.0054`, thấp hơn `E12` `0.8089 ± 0.0080`).
 
 ### 3.2. Kết quả 3 Seeds Chính thức của `E6` tại $(T^* = 2.0, \alpha^* = 0.7)$ (`results/E6/seed{1,2,3}/`)
 
 | Seed | Best Epoch | Val Macro-F1 (4-dec) | Val Macro-F1 (Exact) | Bearish F1 | Neutral F1 | Bullish F1 | Runtime (s) | Peak VRAM (GB) | Confusion Matrix (`rows=gold, cols=pred`) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `1` | 4 | `0.8072` | `0.807164` | `0.7333` | `0.8898` | `0.7984` | `106.53` | `1.656` | `[[209, 49, 11], [77, 1009, 76], [15, 48, 297]]` |
+| `1` *(grid selection seed)* | 4 | `0.8072` | `0.807164` | `0.7333` | `0.8898` | `0.7984` | `106.53` | `1.656` | `[[209, 49, 11], [77, 1009, 76], [15, 48, 297]]` |
 | `2` | 3 | `0.8098` | `0.809846` | `0.7406` | `0.8945` | `0.7944` | `106.51` | `1.650` | `[[207, 53, 9], [67, 1030, 65], [16, 58, 286]]` |
 | `3` | 4 | `0.7983` | `0.798332` | `0.7118` | `0.8869` | `0.7963` | `106.43` | `1.649` | `[[205, 51, 13], [83, 1000, 79], [19, 42, 299]]` |
-| **Mean ± SD** | — | **`0.8051 ± 0.0060`** | **`0.805114 ± 0.006021`** | **`0.7286 ± 0.0150`** | **`0.8904 ± 0.0038`** | **`0.7964 ± 0.0020`** | **`106.49 ± 0.05`** | **`1.652`** *(max `1.656`)* | — |
+| **Mean ± SD (Seeds 2–3, non-selection)** | — | **`0.8041 ± 0.0081`** | **`0.804089 ± 0.008142`** | **`0.7262 ± 0.0204`** | **`0.8907 ± 0.0054`** | **`0.7954 ± 0.0013`** | **`106.47 ± 0.06`** | **`1.650`** | — |
+| **Mean ± SD (All 3 seeds, `seed 1` biased by grid)** | — | **`0.8051 ± 0.0060`** | **`0.805114 ± 0.006021`** | **`0.7286 ± 0.0150`** | **`0.8904 ± 0.0038`** | **`0.7964 ± 0.0020`** | **`106.49 ± 0.05`** | **`1.652`** *(max `1.656`)* | — |
 
 ---
 
@@ -95,8 +98,8 @@ Toàn bộ 9 tổ hợp được huấn luyện trên `seed = 1` từ commit s�
 ### 4.3. Phân tích Khoa học Thận trọng (Scientific Analysis)
 
 1. **So sánh giữa `E12` (nhãn giả cứng), `E6` (chưng cất nhãn mềm) và `E5` (mốc có giám sát):**
-   - Trên tập validation trong miền (`1,791` tweet của Twitter FNS), `E12` đạt trung bình Macro-F1 cao nhất (`0.8089 ± 0.0080`, cao hơn `E5` `+0.59 pp`), tiếp theo là `E6` (`0.8051 ± 0.0060`, cao hơn `E5` `+0.21 pp`).
-   - Tuy nhiên, mức chênh lệch trung bình giữa `E12` và `E6` (`0.0038`, tức `0.38 pp`) cũng như so với `E5` là **tương đối nhỏ**, nhỏ hơn độ lệch chuẩn giữa các seed (`0.0054 – 0.0080`). Trên cả 3 seeds, khoảng tin cậy 95% của paired bootstrap cho hiệu `E6 - E12` và `E6 - E5` đều chứa 0 ($p_{\text{McNemar}} \ge 0.1196$).
+   - Trên tập validation trong miền (`1,791` tweet của Twitter FNS), `E12` đạt trung bình Macro-F1 cao nhất (`0.8089 ± 0.0080`, cao hơn `E5` `+0.59 pp`), tiếp theo là `E6` (`0.8051 ± 0.0060` trên cả 3 seeds, cao hơn `E5` `+0.21 pp`; nếu loại `seed 1` — vốn chịu **selection optimism** do là seed duy nhất dùng để chọn $(T^*=2.0, \alpha^*=0.7)$ trên lưới 9 tổ hợp — trung bình trên `seed 2–3` của `E6` là **`0.8041 ± 0.0081`**, chỉ nhỉnh hơn `E5` `+0.11 pp`).
+   - Do đó, mức chênh lệch trung bình giữa `E12` và `E6` (`0.0038`, tức `0.38 pp`) cũng như so với `E5` là **tương đối nhỏ**, nhỏ hơn độ lệch chuẩn giữa các seed (`0.0054 – 0.0081`). Trên cả 3 seeds, khoảng tin cậy 95% của paired bootstrap cho hiệu `E6 - E12` và `E6 - E5` đều chứa 0 ($p_{\text{McNemar}} \ge 0.1196$).
 2. **Ảnh hưởng của Nhiệt độ $T$ trong Chưng cất `E6`:**
    - Ở $T = 1.0$, phân phối của thầy Qwen rất nhọn (entropy trung bình chỉ `0.0735 nats`), nên tăng trọng số $\alpha$ từ `0.3` lên `0.7` làm giảm nhẹ Macro-F1 (`0.8064 → 0.8014`).
    - Ở $T = 2.0$ (entropy trung bình `0.3654 nats`), thông tin tương quan giữa các lớp ("dark knowledge") được làm mềm vừa đủ: tăng $\alpha$ từ `0.3 → 0.5 → 0.7` giúp Macro-F1 trên `seed = 1` tăng đơn điệu (`0.8021 → 0.8044 → 0.8072`), đặc biệt kéo F1 lớp `bullish` lên `0.7984`.
@@ -114,27 +117,15 @@ Toàn bộ 9 tổ hợp được huấn luyện trên `seed = 1` từ commit s�
 1. **Task 3.15 — Sửa ghi chép nguồn gốc nhãn (`b72dcb3`):**
    - Các file nhãn do LLM tạo (`trial/tv1.csv`, `trial/tv2.csv`, `trial/tv3.csv`, `round1/tv3.csv`) được lưu tách biệt hoàn toàn tại `labeling/llm_annotations/` kèm `labeling/llm_annotations/README.md`.
    - Cả hai báo cáo `results/llm_prompts/contribution_report_week2.md` và `results/rq3_week3_contribution_report.md` đều đã bổ sung ghi chú đính chính rõ ràng ngày 23/11, không trộn lẫn với nhãn gold của con người.
-2. **Task 3.16 — Bàn giao File CSV Gán nhãn Đôi Thủ công (`labeling/double100_tv2.csv`):**
-   - Đã kiểm tra file nguồn do người dùng cung cấp và trích xuất chính xác **51 bản ghi hoàn chỉnh ở vị trí dòng 51–101** vào [labeling/double100_tv2.csv](file:///c:/Users/ASUS/financial-sentiment-dl/labeling/double100_tv2.csv) (`6,857` bytes, `SHA-256: a3d27ff0365a4cfaeeed66af5d4be938454fa41a99c27201bf1a23f6ea6814d3`).
-   - **Tóm tắt kiểm chứng trên `labeling/double100_tv2.csv`:**
-     - **Schema:** `id,label,reason,annotator,date,guide_version,issue` (không chứa văn bản tiêu đề hay URL).
-     - **Số bản ghi hoàn chỉnh:** Chính xác **`51` bản ghi** (`51` ID duy nhất, tương ứng đúng vị trí 51–101 của danh sách 100 tiêu đề gán đôi trong `labeling/assignment.csv`).
-     - **Mã người gán (`annotator`):** Giữ nguyên chính xác `tv2` trên cả 51 bản ghi.
-     - **Phân bố nhãn (`label`):** `neutral = 24` (`47.06%`), `bearish = 14` (`27.45%`), `bullish = 13` (`25.49%`).
-     - **Bảo toàn nguyên trạng:** Toàn bộ 51 nhãn và 51 lý do giải thích do con người gán được giữ nguyên 100% nguyên văn, không có bất kỳ sự can thiệp hay chỉnh sửa nào từ AI/LLM.
+2. **Task 3.16 — Gỡ `labeling/double100_tv2.csv` theo Review PR #24:**
+   - Theo yêu cầu rà soát PR #24 của trưởng nhóm (về ranh giới sở hữu thư mục `labeling/` của TV1 và câu hỏi xác minh người gán/thời điểm gán của 51 dòng `annotator = tv2`), file `labeling/double100_tv2.csv` và unit test tương ứng đã được gỡ khỏi nhánh `tv3/week4` (giữ nguyên toàn bộ câu hỏi xác minh nguồn gốc cho thành viên phụ trách trả lời trực tiếp với nhóm).
 
 ---
 
 ## 6. Kết quả Bộ Kiểm thử Tự động (Full Prescribed Test Suite)
 
-Lệnh kiểm thử thực thi toàn bộ 22 module test không phụ thuộc PyTorch local trong `tests/`:
+Lệnh kiểm thử thực thi các module test không phụ thuộc PyTorch local trong `tests/`:
 ```powershell
 python -m unittest tests.test_metrics tests.test_transformer tests.test_llm_soft_labels tests.test_train_data tests.test_stats tests.test_pick300 tests.test_simulate_power tests.test_audit_leakage_capacity tests.test_make_leakage tests.test_make_leakage_cli tests.test_gold_labels -v
 ```
-- **Kết quả trên 11 module kiểm thử trọng tâm Week 3–4:** **`Ran 39 tests in 12.8s — OK` (`39 passed, 0 failed, 0 skipped, 0 errors`)**
-  - `tests.test_transformer`: **11/11 passed** (bao gồm test mới `test_integrated_e12_e6_and_task_3_16_artifacts` kiểm tra toàn bộ 3 seeds của `E12`, 9 tổ hợp lưới + 3 seeds của `E6` với `working_tree_dirty == False`, và 51 bản ghi của `labeling/double100_tv2.csv`).
-  - `tests.test_llm_soft_labels`: **6/6 passed**
-  - `tests.test_metrics`: **4/4 passed**
-  - `tests.test_train_data`: **6/6 passed**
-  - `tests.test_stats`, `tests.test_pick300`, `tests.test_simulate_power`, `tests.test_audit_leakage_capacity`, `tests.test_make_leakage`, `tests.test_make_leakage_cli`, `tests.test_gold_labels`: **12/12 passed**
-  - *(Giải thích rõ về con số 38 vs. 39 trước đây: trước khi tích hợp kết quả thực nghiệm `E12`/`E6`/`double100_tv2.csv`, 11 module trên có đúng 38 test methods; sau khi bổ sung `test_integrated_e12_e6_and_task_3_16_artifacts` vào `tests/test_transformer.py`, tổng số test methods trong lệnh trên là đúng **39 tests** và cả 39/39 đều PASS).*
+- `tests.test_transformer` bao gồm `test_integrated_e12_and_e6_artifacts` kiểm tra toàn bộ 3 seeds của `E12`, 9 tổ hợp lưới + 3 seeds của `E6` với `working_tree_dirty == False` (sau khi gỡ phần kiểm tra `labeling/double100_tv2.csv` theo review PR #24).
