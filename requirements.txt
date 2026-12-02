@@ -27,3 +27,6 @@ onnxruntime>=1.18
 fastapi>=0.110
 uvicorn>=0.29
 gradio>=4.40
+
+# Experiment tracking (teacher's request; off unless WANDB_MODE=online/offline)
+wandb>=0.17,<0.20

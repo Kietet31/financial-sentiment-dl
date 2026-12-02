@@ -76,6 +76,23 @@ class EndToEndTest(unittest.TestCase):
         self.assertTrue((self.root / "a/ckpt/E_test/seed1/best.pt").exists())
         self.assertTrue((out / "vocab.json").exists())
 
+    def test_leak_manifest_adds_donors_and_is_logged(self):
+        from train.data import sha256_file
+        val_ids = [f"x{k:03d}" for k in range(60, 80)]
+        manifest = self.root / "leak.json"
+        manifest.write_text(json.dumps({
+            "train_add_validation_ids": val_ids[:4], "validation_evaluation_ids": val_ids,
+            "validation_exposed_ids": val_ids[:5],
+            "input_sha256": {"split": self.cfg["data"]["split_sha256"]}}), encoding="utf-8")
+        self.cfg["data"].update(leak_manifest="leak.json", leak_manifest_sha256=sha256_file(manifest))
+        self.run_once("leak")
+        out = self.root / "leak/results/E_test/seed1"
+        run = json.loads((out / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(run["leak"]["n_donors"], 4)
+        self.assertEqual(run["leak"]["n_exposed"], 5)
+        preds = (out / "preds_validation.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(preds), self.n_val)            # still scored on the full validation set
+
     def test_same_seed_gives_same_predictions(self):
         self.run_once("a")
         self.run_once("b")
