@@ -21,6 +21,7 @@ from models.embeddings import build_vocab, glove_embeddings, random_embeddings, 
 from models.registry import MODELS, register_model  # noqa: F401  (register_model re-exported for tests)
 from train.data import DEFAULT_RAW, LABELS, apply_leak_manifest, load_split_data
 from train.losses import build_loss
+from train.wandb_log import make_logger
 from train.loop import evaluate, make_loader, macro_f1, set_seed, train_model
 from train.runlog import run_metadata, write_json
 
@@ -61,10 +62,11 @@ def run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device):
     optimizer = torch.optim.Adam(model.parameters(), lr=tcfg["lr"])
     train_loader = make_loader(train_ex, encode, tcfg["batch_size"], shuffle=True, seed=seed)
     val_loader = make_loader(val_ex, encode, tcfg["batch_size"], shuffle=False, seed=seed)
+    logger = make_logger(cfg, seed, model)              # no-op unless WANDB_MODE=online/offline
     history, best_epoch = train_model(
         model, train_loader, val_loader, loss_fn, optimizer,
         max_epochs=tcfg["max_epochs"], patience=tcfg["early_stopping"]["patience"], device=device,
-        amp=tcfg.get("mixed_precision", False), grad_clip=tcfg.get("grad_clip"))
+        amp=tcfg.get("mixed_precision", False), grad_clip=tcfg.get("grad_clip"), logger=logger)
     ids, probs, labels, _ = evaluate(model, val_loader, device)
     out = Path(results_dir) / cfg["experiment"] / f"seed{seed}"
     write_preds(out / "preds_validation.jsonl", ids, probs)
@@ -74,9 +76,13 @@ def run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device):
     torch.save(model.state_dict(), ckpt)
     summary = {"best_epoch": best_epoch, "val_macro_f1": macro_f1(labels, probs.argmax(1)),
                "val_unk_rate": unk_rate(vocab, [t for _, t, _ in val_ex])}
-    write_json(out / "run.json", {**run_metadata(cfg, seed, started, cwd=root), "label_order": list(LABELS),
-                                  "embedding_stats": emb_stats, "history": history,
-                                  **({"leak": data["leak"]} if "leak" in data else {}), **summary})
+    meta = run_metadata(cfg, seed, started, cwd=root)
+    leak = {"leak": data["leak"]} if "leak" in data else {}
+    write_json(out / "run.json", {**meta, "label_order": list(LABELS), "embedding_stats": emb_stats,
+                                  "history": history, **leak, **summary})
+    logger.finish({**summary, **leak, "commit": meta.get("commit"),
+                   "working_tree_dirty": meta.get("working_tree_dirty"),
+                   "split_sha256": cfg["data"]["split_sha256"], "libraries": meta.get("libraries")})
     return {"seed": seed, **summary}
 
 

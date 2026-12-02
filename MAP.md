@@ -76,6 +76,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI. `tv2_round1.csv` (68) and `tv2_missing120.csv` (120 IDs no other gold file covers) are TV2's; the group-approved file comes from PR #25.
 - `labeling/second/tv2_on_group112.csv`: TV2's hand labels on the 112 IDs the group-approved file covers; second-annotator data for agreement, not gold (decision 02/12).
 - `scripts/gold_agreement.py`, `tests/test_gold_agreement.py`: agreement, Cohen kappa and confusion counts between two label files; `results/labeling/agreement_tv2_vs_group.json` (TV2 vs group, 112 IDs).
+- `train/wandb_log.py` and `tests/test_wandb_log.py`: optional Weights & Biases logging (teacher's request), off unless `WANDB_MODE=online|offline`; per-step gradient norm by module, weight/gradient histograms every 50 steps, per-epoch loss and Macro-F1, final provenance; numbers and IDs only. Key goes in `.env` as `WANDB_API_KEY`.
 - `train/data.py` `apply_leak_manifest` and `tests/test_leak_manifest.py`: E10 overlay — adds validation donors from an ID-only manifest (SHA-256 checked) to train, keeps full validation; used when a config sets `data.leak_manifest`; `run.json` records a `leak` summary.
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
 - `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` against `assignment.csv`.

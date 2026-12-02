@@ -80,11 +80,12 @@ def evaluate(model, loader, device, loss_fn=None):
 
 
 def train_model(model, train_loader, val_loader, loss_fn, optimizer, *, max_epochs, patience,
-                device, amp=False, grad_clip=None):
+                device, amp=False, grad_clip=None, logger=None):
     """Train with early stopping on validation Macro-F1 and restore the best weights.
 
     Output: (history, best_epoch). history has one dict per epoch: train_loss, val_loss,
     val_macro_f1, seconds. Training stops after `patience` epochs without improvement.
+    `logger` (train/wandb_log.py) receives unscaled gradients every step and each history row.
     """
     use_amp = amp and device.type == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
@@ -99,9 +100,12 @@ def train_model(model, train_loader, val_loader, loss_fn, optimizer, *, max_epoc
                 loss = loss_fn(model(tokens, lengths).float(), y)
             optimizer.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            if grad_clip or logger is not None:
+                scaler.unscale_(optimizer)            # true gradients for clipping and logging
             if grad_clip:
-                scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+            if logger is not None:
+                logger.step(model, loss.item(), optimizer.param_groups[0]["lr"])
             scaler.step(optimizer)
             scaler.update()
             total += loss.item() * len(y)
@@ -110,6 +114,8 @@ def train_model(model, train_loader, val_loader, loss_fn, optimizer, *, max_epoc
         f1 = macro_f1(labels, probs.argmax(1))
         history.append({"epoch": epoch, "train_loss": total / n, "val_loss": val_loss,
                         "val_macro_f1": f1, "seconds": round(time.perf_counter() - start, 3)})
+        if logger is not None:
+            logger.epoch(history[-1])
         if f1 > best_f1:
             best_f1, best_epoch, waited = f1, epoch, 0
             best_state = copy.deepcopy({k: v.detach().cpu() for k, v in model.state_dict().items()})
