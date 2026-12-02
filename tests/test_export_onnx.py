@@ -85,6 +85,23 @@ class ExportOnnxTests(unittest.TestCase):
         self.assertEqual(recommend_deployment_format({"passed": True}, None), "onnx_fp32")
         self.assertEqual(recommend_deployment_format({"passed": False}, {"passed": False}), "pytorch_fp32")
 
+    def test_integrated_onnx_benchmark_artifact(self):
+        import json
+
+        bench_path = Path("results/onnx/E5_seed1_benchmark.json")
+        self.assertTrue(bench_path.is_file(), f"Missing {bench_path}")
+        bench = json.loads(bench_path.read_text(encoding="utf-8"))
+        self.assertEqual(bench["split_evaluated"], "validation")
+        self.assertEqual(
+            bench["validation_macro_f1"],
+            {"pytorch_fp32": 0.7975, "onnx_fp32": 0.7975, "onnx_int8": 0.7957},
+        )
+        self.assertTrue(bench["parity"]["onnx_fp32_vs_pytorch"]["passed"])
+        self.assertFalse(bench["parity"]["onnx_int8_vs_pytorch"]["passed"])
+        self.assertEqual(bench["parity"]["onnx_int8_vs_pytorch"]["argmax_agreement"], 0.948632)
+        self.assertEqual(bench["cpu_latency_ms"]["onnx_fp32"]["num_samples"], 200)
+        self.assertEqual(bench["cpu_latency_ms"]["onnx_int8"]["warmup"], 20)
+
 
 if __name__ == "__main__":
     unittest.main()

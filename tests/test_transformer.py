@@ -679,6 +679,76 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _validate_wandb_payload({"note": "string values rejected"})
 
+    def test_integrated_week5_validation_artifacts(self):
+        from evaluate.metrics import validation_gold
+
+        expected_runs = {
+            ("E8", 1): 0.8328,
+            ("E8", 2): 0.8330,
+            ("E8", 3): 0.8267,
+            ("E9_E5", 1): 0.8253,
+            ("E9_E5", 2): 0.8203,
+            ("E9_E5", 3): 0.8323,
+            ("E10_E5_05", 1): 0.8060,
+            ("E10_E5_05", 2): 0.8063,
+            ("E10_E5_05", 3): 0.8003,
+            ("E10_E5_10", 1): 0.8132,
+            ("E10_E5_10", 2): 0.8028,
+            ("E10_E5_10", 3): 0.8125,
+            ("E10_E5_20", 1): 0.8136,
+            ("E10_E5_20", 2): 0.8083,
+            ("E10_E5_20", 3): 0.8145,
+        }
+        e10_expected_stats = {
+            "E10_E5_05": (39, 90, 1701),
+            "E10_E5_10": (113, 180, 1611),
+            "E10_E5_20": (292, 359, 1432),
+        }
+        gold_cache = {
+            "E9_E5": validation_gold(self.e9_e5),
+            "cluster": validation_gold(self.e5),
+        }
+        for (exp, seed), exp_f1 in expected_runs.items():
+            seed_dir = Path("results") / exp / f"seed{seed}"
+            run_path = seed_dir / "run.json"
+            pred_path = seed_dir / "preds_validation.jsonl"
+            self.assertTrue(run_path.is_file(), f"Missing {run_path}")
+            self.assertTrue(pred_path.is_file(), f"Missing {pred_path}")
+
+            run_data = json.loads(run_path.read_text(encoding="utf-8"))
+            self.assertEqual(run_data["config"]["experiment"], exp)
+            self.assertEqual(run_data["seed"], seed)
+            expected_sha = (
+                "1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b"
+                if exp == "E9_E5"
+                else "8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa"
+            )
+            self.assertEqual(run_data["config"]["data"]["split_sha256"], expected_sha)
+            if exp == "E8":
+                self.assertEqual(run_data["model_stats"]["total_params"], 109484547)
+            if exp in e10_expected_stats:
+                donors, exposed, clean = e10_expected_stats[exp]
+                ls = run_data["leak_stats"]
+                self.assertEqual(ls["donor_count"], donors)
+                self.assertEqual(ls["n_exposed"], exposed)
+                self.assertEqual(ls["n_clean"], clean)
+
+            preds = read_preds(pred_path)
+            self.assertEqual(len(preds), 1791)
+            gold = gold_cache["E9_E5"] if exp == "E9_E5" else gold_cache["cluster"]
+            self.assertEqual(set(preds), set(gold))
+            scored = score(preds, gold)
+            self.assertEqual(round(float(run_data["val_macro_f1"]), 4), exp_f1)
+            self.assertEqual(scored["macro_f1"], exp_f1)
+
+        for exp in e10_expected_stats:
+            sub_path = Path("results") / exp / "subgroup_summary.json"
+            self.assertTrue(sub_path.is_file(), f"Missing {sub_path}")
+            sub = json.loads(sub_path.read_text(encoding="utf-8"))
+            self.assertEqual(sub["seed1"]["all"]["baseline"]["macro_f1"], 0.7968)
+            self.assertEqual(sub["seed2"]["all"]["baseline"]["macro_f1"], 0.8053)
+            self.assertEqual(sub["seed3"]["all"]["baseline"]["macro_f1"], 0.8068)
+
 
 if __name__ == "__main__":
     unittest.main()
