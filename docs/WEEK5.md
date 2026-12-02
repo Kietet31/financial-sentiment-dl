@@ -67,7 +67,7 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 | 2.23 | E9 cho E2, 3 seed | `configs/E9_E2.yaml`, `results/E9_E2` | Copy E2, chỉ đổi `split_file` + SHA | CP7 |
 | 2.24 | Bảng RQ1 tạm (validation) | `results/rq1_validation.md` | E2 sạch, E10 5/10/20%, E9; CI ghép cặp | CP7 |
 | 2.25 | Danh sách cấu hình chốt cho tuần 6 | `results/final_configs.md` | Mỗi thí nghiệm: config, commit, SHA split; mô hình nào chạy trên tập test nào | CP7 |
-| 2.26 | Ghi log W&B (thầy yêu cầu), có gradient | `train/wandb_log.py` + test với W&B giả | Mỗi epoch: loss, Macro-F1; mỗi bước: chuẩn gradient theo tầng; histogram mỗi 50 bước; chỉ số và ID, không văn bản; tắt mặc định | CP7 |
+| 2.26 | Ghi log W&B (thầy yêu cầu), có gradient | `train/wandb_log.py` + test với W&B giả | Mỗi epoch: loss, Macro-F1; mỗi bước: chuẩn gradient theo tầng; histogram mỗi 50 bước; chỉ số và ID, không văn bản; tắt mặc định | ✅ 02/12 (chờ khóa W&B của trưởng nhóm để chạy online) |
 | 2.27 | Bộ robustness (viết sẵn, chạy trên validation) | `evaluate/robustness.py` + test | Biến đổi có seed: lỗi chính tả, đổi mã cổ phiếu, viết hoa; chỉ trên validation tuần này | S5 |
 
 ## TV3 — Transformer & demo
