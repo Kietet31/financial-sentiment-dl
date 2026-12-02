@@ -40,6 +40,8 @@ from models.llm_soft_labels import (
 from train.data import DEFAULT_RAW, LABELS, load_split, load_split_data, sha256_file
 
 NUM_CLASSES = len(LABELS)
+ID2LABEL = {idx: label for idx, label in enumerate(LABELS)}
+LABEL2ID = {label: idx for idx, label in enumerate(LABELS)}
 HEAD_PREFIXES = ("pre_classifier", "classifier", "score", "out_proj")
 NO_DECAY_TOKENS = ("bias", "LayerNorm.weight", "layer_norm.weight")
 VALID_PSEUDO_MODES = (None, "hard", "soft")
@@ -360,7 +362,12 @@ def build_transformer_model(model_cfg: dict, model_loader=None):
     else:
         from transformers import AutoConfig, AutoModelForSequenceClassification
 
-        hf_cfg = AutoConfig.from_pretrained(pretrained_name, num_labels=num_labels)
+        hf_cfg = AutoConfig.from_pretrained(
+            pretrained_name,
+            num_labels=num_labels,
+            id2label=dict(ID2LABEL),
+            label2id=dict(LABEL2ID),
+        )
         if dropout is not None:
             if hasattr(hf_cfg, "seq_classif_dropout"):
                 hf_cfg.seq_classif_dropout = float(dropout)

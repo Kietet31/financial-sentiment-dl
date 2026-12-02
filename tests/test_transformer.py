@@ -11,6 +11,8 @@ import yaml
 from evaluate.metrics import read_preds, score
 from models.llm_soft_labels import DEFAULT_HEADLINES, EXPECTED_HEADLINES_SHA256
 from models.transformer import (
+    ID2LABEL,
+    LABEL2ID,
     configure_encoder_freezing,
     distillation_kl_loss,
     format_e6_grid_markdown,
@@ -67,6 +69,7 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         self.e5 = yaml.safe_load(Path("configs/E5.yaml").read_text(encoding="utf-8"))
         self.e6 = yaml.safe_load(Path("configs/E6.yaml").read_text(encoding="utf-8"))
         self.e7 = yaml.safe_load(Path("configs/E7.yaml").read_text(encoding="utf-8"))
+        self.e8 = yaml.safe_load(Path("configs/E8.yaml").read_text(encoding="utf-8"))
         self.e12 = yaml.safe_load(Path("configs/E12.yaml").read_text(encoding="utf-8"))
 
     def test_e5_and_e7_configs_are_valid_and_differ_by_one_factor(self):
@@ -84,6 +87,18 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         e7_normalized["experiment"] = "E_cmp"
         e5_normalized["model"]["freeze_encoder"] = True
         self.assertEqual(e5_normalized, e7_normalized)
+
+    def test_e8_finbert_config_differs_only_by_pretrained_name(self):
+        validate_transformer_config(self.e8)
+        self.assertEqual(self.e8["experiment"], "E8")
+        self.assertEqual(self.e8["model"]["pretrained_name"], "ProsusAI/finbert")
+        self.assertEqual(ID2LABEL, {0: "bearish", 1: "neutral", 2: "bullish"})
+        self.assertEqual(LABEL2ID, {"bearish": 0, "neutral": 1, "bullish": 2})
+
+        e5_finbert = copy.deepcopy(self.e5)
+        e5_finbert["experiment"] = "E8"
+        e5_finbert["model"]["pretrained_name"] = "ProsusAI/finbert"
+        self.assertEqual(e5_finbert, self.e8)
 
     def test_e12_and_e6_configs_are_valid_and_follow_one_change_rule(self):
         validate_transformer_config(self.e12)
