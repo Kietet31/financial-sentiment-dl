@@ -624,8 +624,11 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
                 self.runs.append(run)
                 return run
 
-        # Default config has W&B disabled -> zero calls
-        self.assertFalse(TransformerWandbLogger.resolve_enabled(self.e5))
+        # Default config has W&B disabled -> zero calls; also supports WANDB_MODE=online|offline
+        self.assertFalse(TransformerWandbLogger.resolve_enabled(self.e5, env={}))
+        self.assertTrue(TransformerWandbLogger.resolve_enabled(self.e5, env={"WANDB_MODE": "online"}))
+        self.assertTrue(TransformerWandbLogger.resolve_enabled(self.e5, env={"WANDB_MODE": "offline"}))
+        self.assertFalse(TransformerWandbLogger.resolve_enabled(self.e5, env={"WANDB_MODE": "disabled"}))
         fake_wb_off = FakeWandb()
         logger_off = TransformerWandbLogger(wandb_module=fake_wb_off)
         logger_off.start(self.e5, seed=1)
@@ -634,15 +637,17 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         logger_off.finish()
         self.assertEqual(len(fake_wb_off.inits), 0)
 
-        # Enabled logger logs per-layer L2 norms every step and histograms every 50 steps only
+        # Enabled logger logs per-layer + total L2 norms every step and histograms every 50 steps only
         fake_wb_on = FakeWandb()
         logger_on = TransformerWandbLogger(enabled=True, histogram_every=50, wandb_module=fake_wb_on)
         logger_on.start(self.e8, seed=2)
         self.assertEqual(len(fake_wb_on.inits), 1)
         self.assertEqual(fake_wb_on.inits[0]["name"], "E8-seed2")
+        self.assertEqual(fake_wb_on.inits[0]["reinit"], "finish_previous")
         model = FakeGradModel()
         norms, _ = compute_layer_grad_norms(model)
         self.assertAlmostEqual(norms["embeddings"], 5.0, places=6)
+        self.assertAlmostEqual(norms["total"], math.sqrt(30.0), places=6)
 
         logger_on.log_step(1, 0.65, 1e-5, model)
         logger_on.log_step(50, 0.40, 2e-5, model)
@@ -654,11 +659,14 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         self.assertEqual(len(run.logged), 3)
         step1_payload = run.logged[0][1]
         self.assertIn("grad_norm/embeddings", step1_payload)
+        self.assertIn("grad_norm/total", step1_payload)
         self.assertAlmostEqual(step1_payload["grad_norm/embeddings"], 5.0, places=6)
+        self.assertAlmostEqual(step1_payload["grad_norm/total"], math.sqrt(30.0), places=6)
         self.assertFalse(any(k.startswith("grad_hist/") for k in step1_payload))
 
         step50_payload = run.logged[1][1]
         self.assertIn("grad_hist/embeddings", step50_payload)
+        self.assertNotIn("grad_hist/total", step50_payload)
         self.assertIsInstance(step50_payload["grad_hist/embeddings"], FakeWandb.Histogram)
         self.assertEqual(step50_payload["grad_hist/embeddings"].values, [3.0, 4.0])
 

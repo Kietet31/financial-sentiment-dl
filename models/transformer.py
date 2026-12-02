@@ -82,6 +82,7 @@ def compute_layer_grad_norms(model, *, include_values: bool = False) -> tuple:
     """
     sq_by_layer = {}
     vals_by_layer = {}
+    total_sq = 0.0
     for name, param in model.named_parameters():
         grad = getattr(param, "grad", None)
         if grad is None:
@@ -90,11 +91,15 @@ def compute_layer_grad_norms(model, *, include_values: bool = False) -> tuple:
         flat = _grad_to_numpy_1d(grad)
         if flat.size == 0:
             continue
-        sq_by_layer[layer] = sq_by_layer.get(layer, 0.0) + float(np.dot(flat, flat))
+        param_sq = float(np.dot(flat, flat))
+        sq_by_layer[layer] = sq_by_layer.get(layer, 0.0) + param_sq
+        total_sq += param_sq
         if include_values:
             vals_by_layer.setdefault(layer, []).extend(flat.tolist())
 
     norms = {layer: float(math.sqrt(max(0.0, sq))) for layer, sq in sorted(sq_by_layer.items())}
+    if sq_by_layer:
+        norms["total"] = float(math.sqrt(max(0.0, total_sq)))
     ordered_vals = {layer: vals_by_layer[layer] for layer in sorted(vals_by_layer)}
     return norms, ordered_vals
 
@@ -133,12 +138,18 @@ class TransformerWandbLogger:
         self._run = None
 
     @classmethod
-    def resolve_enabled(cls, cfg: dict, cli_wandb: bool = False) -> bool:
-        if os.environ.get("WANDB_DISABLED", "").strip().lower() in {"1", "true", "yes"}:
+    def resolve_enabled(cls, cfg: dict, cli_wandb: bool = False, env=None) -> bool:
+        environ = env if env is not None else os.environ
+        if environ.get("WANDB_DISABLED", "").strip().lower() in {"1", "true", "yes"}:
             return False
+        wandb_mode = environ.get("WANDB_MODE", "").strip().lower()
+        if wandb_mode == "disabled":
+            return False
+        if wandb_mode in {"online", "offline"}:
+            return True
         if cli_wandb:
             return True
-        if os.environ.get("ENABLE_WANDB", "").strip() == "1":
+        if environ.get("ENABLE_WANDB", "").strip() == "1":
             return True
         return bool((cfg.get("logging") or {}).get("wandb", {}).get("enabled", False))
 
@@ -169,7 +180,7 @@ class TransformerWandbLogger:
             "group": str(cfg.get("experiment")),
             "name": f"{cfg.get('experiment')}-seed{seed}",
             "config": safe_cfg,
-            "reinit": True,
+            "reinit": "finish_previous",
         }
         if self.mode:
             init_kwargs["mode"] = self.mode
