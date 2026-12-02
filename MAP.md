@@ -41,7 +41,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | --- | --- | --- |
 | `plan/` | Checklist TV1: `plan_tv1_week2.md` và `plan_tv1_week3.md` | TV1 |
 | `context/` | Quyết định đã chốt và lý do (`decisions.md`) | Cả nhóm |
-| `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss); `E5.yaml` (DistilBERT fine-tune); `E7.yaml` (DistilBERT đóng băng encoder) | Theo RQ |
+| `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss), `E10_E2_{05,10,20}.yaml` (E10 rò rỉ trên E2, đọc manifest của TV1); `E5.yaml` (DistilBERT fine-tune); `E7.yaml` (DistilBERT đóng băng encoder) | Theo RQ |
 | `data/` | Script tải dữ liệu, `splits/` (split + SHA-256); quy tắc trong `data/README.md` | TV1 |
 | `labeling/` | Hướng dẫn gán nhãn, nhãn test 2026 (không kèm văn bản), kappa | TV1 |
 | `models/` | TextCNN, BiLSTM-Attention, Transformer (`transformer.py` cho E5, E7, E8), nhãn mềm LLM (`llm_soft_labels.py`), chưng cất; `tokenizer.py` tách từ, `embeddings.py` từ điển + GloVe cho RNN/CNN; `registry.py` tên mô hình → hàm dựng; `textcnn.py` (E1); `bilstm_attention.py` (E2, E3) | TV2, TV3 |
@@ -76,6 +76,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI. `tv2_round1.csv` (68) and `tv2_missing120.csv` (120 IDs no other gold file covers) are TV2's; the group-approved file comes from PR #25.
 - `labeling/second/tv2_on_group112.csv`: TV2's hand labels on the 112 IDs the group-approved file covers; second-annotator data for agreement, not gold (decision 02/12).
 - `scripts/gold_agreement.py`, `tests/test_gold_agreement.py`: agreement, Cohen kappa and confusion counts between two label files; `results/labeling/agreement_tv2_vs_group.json` (TV2 vs group, 112 IDs).
+- `train/data.py` `apply_leak_manifest` and `tests/test_leak_manifest.py`: E10 overlay — adds validation donors from an ID-only manifest (SHA-256 checked) to train, keeps full validation; used when a config sets `data.leak_manifest`; `run.json` records a `leak` summary.
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
 - `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` against `assignment.csv`.
 

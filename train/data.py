@@ -80,6 +80,35 @@ def load_split_data(split_file, split_sha256, raw_files=DEFAULT_RAW, splits=("tr
     return {name: [(i, *raw[i]) for i in ids[name]] for name in splits}
 
 
+def apply_leak_manifest(data, manifest_path, expected_sha256, split_sha256):
+    """Add E10 leakage donors to train (decision 23/11, option A); validation stays complete.
+
+    Input: data from load_split_data (train + validation), an ID-only manifest from
+    scripts/make_leakage.py with its expected SHA-256, and the split's SHA-256. Output: a new data
+    dict whose train is the original train followed by the donor validation examples (same text and
+    label), plus 'leak' = summary counts. The manifest must belong to this split, list only
+    validation IDs as donors, and evaluate on exactly the full validation set.
+    """
+    if not expected_sha256:
+        raise ValueError(f"No leak_manifest_sha256 given for {manifest_path}")
+    actual = sha256_file(manifest_path)
+    if actual != expected_sha256:
+        raise ValueError(f"Leak manifest SHA-256 mismatch for {manifest_path}: expected {expected_sha256}, got {actual}")
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    if manifest.get("input_sha256", {}).get("split") != split_sha256:
+        raise ValueError("Leak manifest was built from a different split")
+    validation = {i: (i, t, y) for i, t, y in data["validation"]}
+    donors = manifest["train_add_validation_ids"]
+    if len(set(donors)) != len(donors) or not set(donors) <= set(validation):
+        raise ValueError("Leak donors must be unique validation IDs")
+    if set(manifest["validation_evaluation_ids"]) != set(validation):
+        raise ValueError("Leak manifest must evaluate on the full validation set")
+    return {"train": list(data["train"]) + [validation[i] for i in donors],
+            "validation": list(data["validation"]),
+            "leak": {"manifest_sha256": actual, "n_donors": len(donors),
+                     "n_exposed": len(manifest["validation_exposed_ids"])}}
+
+
 def write_split(path, assignments):
     """Write an ID-only split file from (id, split) pairs and return its SHA-256 (for tests/tools)."""
     path = Path(path)

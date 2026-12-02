@@ -1,0 +1,35 @@
+# E10 on E2 — 5% leakage (RQ1, option A, decision 23/11). Copy of E2.yaml with exactly one change
+# (marked CHANGED): validation donors from the manifest are added to train; validation is unchanged.
+experiment: E10_E2_05
+rq: RQ1
+
+data:
+  dataset: zeroshot/twitter-financial-news-sentiment
+  split_file: data/splits/cluster_split.jsonl   # frozen in week 2, checked by SHA-256
+  split_sha256: 8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa  # frozen split (PR #10, merged 20/11)
+  max_len: 64
+  leak_manifest: results/E10/manifests/leakage_5.json   # CHANGED (TV1, PR #25)
+  leak_manifest_sha256: 447ee2b49cdd8debc4ef9a935fcbd1e06331ed6f89ff87dd8469265a149e77bb
+
+model:
+  name: bilstm_attention
+  embedding: glove.6B.100d          # E4: random
+  embedding_trainable: true
+  hidden_size: 128
+  num_layers: 2
+  bidirectional: true
+  pooling: attention                # E3: max
+  dropout: 0.3
+
+train:
+  loss: weighted_ce                 # E13: focal (gamma 2)
+  optimizer: adam
+  lr: 1.0e-3
+  batch_size: 64
+  max_epochs: 20
+  early_stopping:
+    metric: val_macro_f1
+    patience: 3
+  mixed_precision: true
+
+seeds: [1, 2, 3]
