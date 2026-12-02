@@ -54,7 +54,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | `tests/` | Test nhỏ cho từng thay đổi hành vi (`python -m unittest`) | Cả nhóm |
 | `report/` | Bản nháp các chương báo cáo (tiếng Việt): `ch2_rnn_cnn.md` (TV2), `ch2_transformer.md` (TV3) | Theo chương |
 | `results/` | Bảng kết quả, log, hình (không checkpoint); `results/smoke/` (`env.json`, `distilbert.json`, `qwen.json`, `gpu_budget.md`, `contribution_report.md`); `results/E1`–`E4/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`, `vocab.json`), `results/rq2_validation.md` (bảng RQ2 tạm + so ghép cặp E3/E4 với E2); `results/E5/seed{1,2,3}/`, `results/E6/seed{1,2,3}/` (kèm `grid.md`, `grid.json`, `grid/T*_alpha*/seed1/`), `results/E7/seed{1,2,3}/`, và `results/E12/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`); `results/llm_soft_labels/` (`p2_soft_labels.jsonl`, `run.json`) | Cả nhóm |
-| `docs/` | Proposal, kế hoạch chi tiết (PDF); `WEEK1.md`–`WEEK4.md` việc chi tiết + checkpoint từng tuần; `guides/` hướng dẫn từng bước cho từng thành viên; `meetings/` chương trình + bộ câu hỏi họp "hiểu bài"; `WEEK1.md`, `WEEK2.md` việc chi tiết + checkpoint từng tuần | Cả nhóm |
+| `docs/` | Proposal, kế hoạch chi tiết (PDF); `WEEK1.md`–`WEEK5.md` việc chi tiết + checkpoint từng tuần; `guides/` hướng dẫn từng bước cho từng thành viên; `meetings/` chương trình + bộ câu hỏi họp "hiểu bài"; `WEEK1.md`, `WEEK2.md` việc chi tiết + checkpoint từng tuần | Cả nhóm |
 | `.claude/` | Cấu hình Claude Code dùng chung (`settings.json`) | Cả nhóm |
 
 ## Week 2 TV1 files
@@ -70,10 +70,13 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `tests/test_review_gate.py`: checks that split generation requires the completed sampled review.
 - `configs/E0.yaml`, `models/tfidf_lr.py`, `tests/test_tfidf_lr.py`: E0 baseline and checks.
 
-- `labeling/trial30_ids.csv`: 30 trial IDs and URLs sampled from the 2026 candidate pool; exclude these IDs when selecting the final test set.
+- `labeling/trial30_ids.csv`: 30 trial IDs (ID only; URLs removed 02/12 because their slugs repeat the 2026 headline text) sampled from the 2026 candidate pool; exclude these IDs when selecting the final test set.
 - `data/raw/headlines_2026/trial30_to_read.txt`, `trial30_blank.csv`: local-only reading copy and blank annotation template for the 30 trial IDs.
 - `labeling/llm_annotations/`: LLM-made labels kept for the record, **not gold** (see its `README.md`): `trial/tv1.csv`, `tv2.csv`, `tv3.csv` (trial 30), `trial_agreement.json` and `trial_adjudication.csv` (computed from those files), `round1/tv3.csv` (68 test headlines). Not to be opened while hand-labeling or compared with gold before week 6.
-- `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI.
+- `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI. `tv2_round1.csv` (68) and `tv2_missing120.csv` (120 IDs no other gold file covers) are TV2's; the group-approved file comes from PR #25.
+- `labeling/second/tv2_on_group112.csv`: TV2's hand labels on the 112 IDs the group-approved file covers; second-annotator data for agreement, not gold (decision 02/12).
+- `scripts/gold_agreement.py`, `tests/test_gold_agreement.py`: agreement, Cohen kappa and confusion counts between two label files; `results/labeling/agreement_tv2_vs_group.json` (TV2 vs group, 112 IDs).
+- `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
 - `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` against `assignment.csv`.
 
 ## Week 2 TV3 files

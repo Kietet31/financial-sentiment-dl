@@ -1,0 +1,25 @@
+{
+  "shared_ids": 112,
+  "agreement": 0.6964285714285714,
+  "cohen_kappa": 0.5078195683081297,
+  "confusion_rows_a_cols_b": {
+    "bearish": {
+      "bearish": 13,
+      "neutral": 16,
+      "bullish": 1
+    },
+    "neutral": {
+      "bearish": 8,
+      "neutral": 43,
+      "bullish": 2
+    },
+    "bullish": {
+      "bearish": 2,
+      "neutral": 5,
+      "bullish": 22
+    }
+  },
+  "file_a": "labeling/second/tv2_on_group112.csv (TV2, hand-labeled)",
+  "file_b": "labeling/gold/group_approved_week4.csv (group-approved, PR #25 commit b8d8038)",
+  "command": "python -m scripts.gold_agreement --a labeling/second/tv2_on_group112.csv --b labeling/gold/group_approved_week4.csv"
+}

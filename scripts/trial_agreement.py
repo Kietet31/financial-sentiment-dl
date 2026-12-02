@@ -28,10 +28,10 @@ def analyze(trial_path, annotation_paths):
     paths = [Path(path) for path in annotation_paths]
     if len(paths) != 3 or len({path.resolve() for path in paths}) != 3 or len({p.stem for p in paths}) != 3:
         raise ValueError('Provide exactly three distinct annotator files with different names')
-    trial = read_rows(trial_path, ['id', 'url'])
+    trial = read_rows(trial_path, ['id'])
     ids = {row['id'].strip() for row in trial}
-    if len(ids) != 30 or any(not row['url'].strip() for row in trial):
-        raise ValueError('Trial list must contain exactly 30 IDs and URLs')
+    if len(ids) != 30:
+        raise ValueError('Trial list must contain exactly 30 IDs')
     annotations = {}
     for path in paths:
         rows = read_rows(path, ['id', 'label', 'reason'])
