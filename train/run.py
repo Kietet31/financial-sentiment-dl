@@ -19,7 +19,7 @@ import models.bilstm_attention  # noqa: F401  (registers "bilstm_attention")
 import models.textcnn  # noqa: F401  (registers "textcnn")
 from models.embeddings import build_vocab, glove_embeddings, random_embeddings, unk_rate
 from models.registry import MODELS, register_model  # noqa: F401  (register_model re-exported for tests)
-from train.data import DEFAULT_RAW, LABELS, load_split_data
+from train.data import DEFAULT_RAW, LABELS, apply_leak_manifest, load_split_data
 from train.losses import build_loss
 from train.loop import evaluate, make_loader, macro_f1, set_seed, train_model
 from train.runlog import run_metadata, write_json
@@ -75,7 +75,8 @@ def run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device):
     summary = {"best_epoch": best_epoch, "val_macro_f1": macro_f1(labels, probs.argmax(1)),
                "val_unk_rate": unk_rate(vocab, [t for _, t, _ in val_ex])}
     write_json(out / "run.json", {**run_metadata(cfg, seed, started, cwd=root), "label_order": list(LABELS),
-                                  "embedding_stats": emb_stats, "history": history, **summary})
+                                  "embedding_stats": emb_stats, "history": history,
+                                  **({"leak": data["leak"]} if "leak" in data else {}), **summary})
     return {"seed": seed, **summary}
 
 
@@ -85,6 +86,9 @@ def run_experiment(cfg, root=".", seeds=None, results_dir="results", checkpoint_
     dcfg = cfg["data"]
     data = load_split_data(root / dcfg["split_file"], dcfg["split_sha256"],
                            [root / p for p in dcfg.get("raw_files", DEFAULT_RAW)])
+    if dcfg.get("leak_manifest"):                      # E10: add validation donors to train
+        data = apply_leak_manifest(data, root / dcfg["leak_manifest"], dcfg.get("leak_manifest_sha256"),
+                                   dcfg["split_sha256"])
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     return [run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device)
             for seed in (seeds or cfg["seeds"])]
