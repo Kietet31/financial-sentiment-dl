@@ -21,6 +21,8 @@ import copy
 import importlib.metadata
 import json
 import math
+import os
+import re
 import statistics
 import time
 from datetime import datetime, timezone
@@ -47,6 +49,189 @@ NO_DECAY_TOKENS = ("bias", "LayerNorm.weight", "layer_norm.weight")
 VALID_PSEUDO_MODES = (None, "hard", "soft")
 E6_GRID_TEMPERATURES = (1.0, 2.0, 4.0)
 E6_GRID_ALPHAS = (0.3, 0.5, 0.7)
+FORBIDDEN_LOG_KEYS = ("text", "headline", "headlines", "sentence", "url", "raw_text")
+
+
+def group_transformer_layer_name(param_name: str) -> str:
+    """Group parameter names into canonical transformer layer buckets (embeddings, layer_<i>, pooler, head, other)."""
+    parts = param_name.split(".")
+    if "embeddings" in parts:
+        return "embeddings"
+    match = re.search(r"(?:^|\.)layer\.(\d+)\.", param_name)
+    if match:
+        return f"layer_{int(match.group(1))}"
+    if "pooler" in parts:
+        return "pooler"
+    if is_classifier_head_param(param_name):
+        return "head"
+    return "other"
+
+
+def _grad_to_numpy_1d(grad) -> np.ndarray:
+    """Convert a PyTorch Tensor or array-like gradient cleanly to a 1-D float64 NumPy array."""
+    if hasattr(grad, "detach"):
+        return grad.detach().float().cpu().reshape(-1).numpy().astype(np.float64, copy=False)
+    return np.asarray(grad, dtype=np.float64).reshape(-1)
+
+
+def compute_layer_grad_norms(model, *, include_values: bool = False) -> tuple:
+    """Compute per-layer L2 gradient norms (and optional flattened gradient lists for histograms).
+
+    Works with PyTorch nn.Module models and mock NumPy/FakeParam models for unit tests.
+    Returns: (grad_norms_by_layer, grad_values_by_layer)
+    """
+    sq_by_layer = {}
+    vals_by_layer = {}
+    for name, param in model.named_parameters():
+        grad = getattr(param, "grad", None)
+        if grad is None:
+            continue
+        layer = group_transformer_layer_name(name)
+        flat = _grad_to_numpy_1d(grad)
+        if flat.size == 0:
+            continue
+        sq_by_layer[layer] = sq_by_layer.get(layer, 0.0) + float(np.dot(flat, flat))
+        if include_values:
+            vals_by_layer.setdefault(layer, []).extend(flat.tolist())
+
+    norms = {layer: float(math.sqrt(max(0.0, sq))) for layer, sq in sorted(sq_by_layer.items())}
+    ordered_vals = {layer: vals_by_layer[layer] for layer in sorted(vals_by_layer)}
+    return norms, ordered_vals
+
+
+def _validate_wandb_payload(payload: dict) -> None:
+    """Enforce privacy rule: W&B payloads must contain only numeric/histogram metrics, never raw text."""
+    for key, val in payload.items():
+        lowered = str(key).lower()
+        for bad_tok in FORBIDDEN_LOG_KEYS:
+            if bad_tok in lowered.split("/") or bad_tok == lowered:
+                raise ValueError(f"Refusing to log potentially text-bearing key '{key}' to W&B")
+        if isinstance(val, str):
+            raise ValueError(f"Refusing to log string value under '{key}' to W&B (numeric-only policy)")
+
+
+class TransformerWandbLogger:
+    """Opt-in W&B logger for Transformer epoch metrics and per-layer step gradient diagnostics.
+
+    Disabled by default so standard training/tests do not require wandb installed or network access.
+    """
+
+    def __init__(
+        self,
+        enabled: bool = False,
+        *,
+        project: str = "financial-sentiment-dl",
+        histogram_every: int = 50,
+        wandb_module=None,
+        mode: str = None,
+    ):
+        self.enabled = bool(enabled)
+        self.project = project
+        self.histogram_every = max(1, int(histogram_every))
+        self._wandb = wandb_module
+        self.mode = mode
+        self._run = None
+
+    @classmethod
+    def resolve_enabled(cls, cfg: dict, cli_wandb: bool = False) -> bool:
+        if os.environ.get("WANDB_DISABLED", "").strip().lower() in {"1", "true", "yes"}:
+            return False
+        if cli_wandb:
+            return True
+        if os.environ.get("ENABLE_WANDB", "").strip() == "1":
+            return True
+        return bool((cfg.get("logging") or {}).get("wandb", {}).get("enabled", False))
+
+    def _get_wandb(self):
+        if self._wandb is None:
+            import wandb  # lazy import so local runs without wandb stay unaffected
+
+            self._wandb = wandb
+        return self._wandb
+
+    def start(self, cfg: dict, seed: int) -> None:
+        if not self.enabled:
+            return
+        wb = self._get_wandb()
+        safe_cfg = {
+            "experiment": cfg.get("experiment"),
+            "rq": cfg.get("rq"),
+            "seed": int(seed),
+            "pretrained_name": (cfg.get("model") or {}).get("pretrained_name"),
+            "freeze_encoder": bool((cfg.get("model") or {}).get("freeze_encoder", False)),
+            "split_sha256": (cfg.get("data") or {}).get("split_sha256"),
+            "lr": float((cfg.get("train") or {}).get("lr", 0.0)),
+            "batch_size": int((cfg.get("train") or {}).get("batch_size", 0)),
+            "max_epochs": int((cfg.get("train") or {}).get("max_epochs", 0)),
+        }
+        init_kwargs = {
+            "project": self.project,
+            "group": str(cfg.get("experiment")),
+            "name": f"{cfg.get('experiment')}-seed{seed}",
+            "config": safe_cfg,
+            "reinit": True,
+        }
+        if self.mode:
+            init_kwargs["mode"] = self.mode
+        self._run = wb.init(**init_kwargs)
+
+    def log_step(self, step: int, loss: float, lr: float, model, *, histogram_every: int = None) -> None:
+        if not self.enabled:
+            return
+        every = max(1, int(histogram_every or self.histogram_every))
+        include_hist = (int(step) % every) == 0
+        norms, values = compute_layer_grad_norms(model, include_values=include_hist)
+        wb = self._get_wandb()
+        payload = {
+            "train/step": int(step),
+            "train/step_loss": float(loss),
+            "train/lr": float(lr),
+        }
+        for layer, norm_val in norms.items():
+            payload[f"grad_norm/{layer}"] = float(norm_val)
+        if include_hist and values:
+            for layer, grad_vals in values.items():
+                payload[f"grad_hist/{layer}"] = wb.Histogram(grad_vals)
+        _validate_wandb_payload(payload)
+        target = self._run if (self._run is not None and hasattr(self._run, "log")) else wb
+        target.log(payload, step=int(step))
+
+    def log_epoch(
+        self,
+        epoch: int,
+        train_loss: float,
+        val_loss,
+        val_macro_f1: float,
+        seconds: float,
+        *,
+        step: int = None,
+    ) -> None:
+        if not self.enabled:
+            return
+        wb = self._get_wandb()
+        payload = {
+            "epoch": int(epoch),
+            "train/loss": float(train_loss),
+            "val/macro_f1": float(val_macro_f1),
+            "epoch/seconds": float(seconds),
+        }
+        if val_loss is not None:
+            payload["val/loss"] = float(val_loss)
+        _validate_wandb_payload(payload)
+        target = self._run if (self._run is not None and hasattr(self._run, "log")) else wb
+        if step is not None:
+            target.log(payload, step=int(step))
+        else:
+            target.log(payload)
+
+    def finish(self) -> None:
+        if not self.enabled:
+            return
+        if self._run is not None and hasattr(self._run, "finish"):
+            self._run.finish()
+        elif self._wandb is not None and hasattr(self._wandb, "finish"):
+            self._wandb.finish()
+        self._run = None
 
 
 def is_classifier_head_param(param_name: str) -> bool:
@@ -695,6 +880,7 @@ def train_transformer(
     grad_clip: float = 1.0,
     distill_alpha: float = None,
     distill_temperature: float = None,
+    wandb_logger=None,
 ):
     """Train Transformer with FP16 AMP, linear warmup scheduler, and early stopping on val Macro-F1."""
     import torch
@@ -703,6 +889,7 @@ def train_transformer(
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     loss_fn = loss_fn.to(device)
     history, best_f1, best_epoch, best_state, waited = [], -1.0, 0, None, 0
+    global_step = 0
 
     for epoch in range(1, max_epochs + 1):
         model.train()
@@ -731,12 +918,18 @@ def train_transformer(
                 )
             optimizer.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
-            if grad_clip is not None and grad_clip > 0:
+            wandb_on = wandb_logger is not None and getattr(wandb_logger, "enabled", False)
+            if (grad_clip is not None and grad_clip > 0) or wandb_on:
                 scaler.unscale_(optimizer)
+            if grad_clip is not None and grad_clip > 0:
                 torch.nn.utils.clip_grad_norm_(
                     [p for p in model.parameters() if p.requires_grad],
                     max_norm=float(grad_clip),
                 )
+            global_step += 1
+            if wandb_on:
+                cur_lr = float(optimizer.param_groups[0]["lr"]) if optimizer.param_groups else 0.0
+                wandb_logger.log_step(global_step, float(loss.item()), cur_lr, model)
             scaler.step(optimizer)
             scaler.update()
             if scheduler is not None:
@@ -748,13 +941,24 @@ def train_transformer(
             torch.cuda.synchronize()
         _, probs, labels, val_loss = evaluate_transformer(model, val_loader, device, loss_fn)
         f1 = macro_f1_np(labels, probs.argmax(axis=1))
+        epoch_seconds = round(time.perf_counter() - start, 3)
+        epoch_train_loss = total_loss / max(1, total_n)
         history.append({
             "epoch": epoch,
-            "train_loss": total_loss / max(1, total_n),
+            "train_loss": epoch_train_loss,
             "val_loss": val_loss,
             "val_macro_f1": f1,
-            "seconds": round(time.perf_counter() - start, 3),
+            "seconds": epoch_seconds,
         })
+        if wandb_logger is not None and getattr(wandb_logger, "enabled", False):
+            wandb_logger.log_epoch(
+                epoch,
+                epoch_train_loss,
+                val_loss,
+                f1,
+                epoch_seconds,
+                step=global_step,
+            )
         if f1 > best_f1:
             best_f1, best_epoch, waited = f1, epoch, 0
             best_state = copy.deepcopy({k: v.detach().cpu() for k, v in model.state_dict().items()})
@@ -824,6 +1028,7 @@ def run_transformer_seed(
     device=None,
     model_loader=None,
     tokenizer_loader=None,
+    wandb_logger=None,
 ) -> dict:
     """Train one seed for a Transformer experiment and write run.json + preds_validation.jsonl."""
     import torch
@@ -875,21 +1080,39 @@ def run_transformer_seed(
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
 
-    history, best_epoch = train_transformer(
-        model,
-        train_loader,
-        val_loader,
-        loss_fn,
-        optimizer,
-        scheduler,
-        max_epochs=int(tcfg["max_epochs"]),
-        patience=int(tcfg["early_stopping"]["patience"]),
-        device=device,
-        amp=bool(tcfg.get("mixed_precision", False)),
-        grad_clip=tcfg.get("grad_clip", 1.0),
-        distill_alpha=float(distill_alpha) if distill_alpha is not None else None,
-        distill_temperature=float(distill_temperature) if distill_temperature is not None else None,
-    )
+    active_logger = wandb_logger
+    created_logger = False
+    if active_logger is None and TransformerWandbLogger.resolve_enabled(cfg):
+        wb_cfg = (cfg.get("logging") or {}).get("wandb", {})
+        active_logger = TransformerWandbLogger(
+            enabled=True,
+            project=wb_cfg.get("project", "financial-sentiment-dl"),
+            histogram_every=int(wb_cfg.get("histogram_every", 50)),
+        )
+        created_logger = True
+    if active_logger is not None and getattr(active_logger, "enabled", False):
+        active_logger.start(cfg, seed)
+
+    try:
+        history, best_epoch = train_transformer(
+            model,
+            train_loader,
+            val_loader,
+            loss_fn,
+            optimizer,
+            scheduler,
+            max_epochs=int(tcfg["max_epochs"]),
+            patience=int(tcfg["early_stopping"]["patience"]),
+            device=device,
+            amp=bool(tcfg.get("mixed_precision", False)),
+            grad_clip=tcfg.get("grad_clip", 1.0),
+            distill_alpha=float(distill_alpha) if distill_alpha is not None else None,
+            distill_temperature=float(distill_temperature) if distill_temperature is not None else None,
+            wandb_logger=active_logger,
+        )
+    finally:
+        if created_logger and active_logger is not None:
+            active_logger.finish()
 
     ids, probs, labels, _ = evaluate_transformer(model, val_loader, device)
     out = Path(results_dir) / cfg["experiment"] / f"seed{seed}"
@@ -937,8 +1160,9 @@ def run_transformer_experiment(
     device=None,
     model_loader=None,
     tokenizer_loader=None,
+    wandb_logger=None,
 ) -> list:
-    """Load the frozen split once and train all requested seeds for E5/E6/E7/E8/E12."""
+    """Load the frozen split once and train all requested seeds for E5/E6/E7/E8/E9_E5/E10_E5/E12."""
     import torch
 
     validate_transformer_config(cfg)
@@ -961,6 +1185,7 @@ def run_transformer_experiment(
             device=resolved_device,
             model_loader=model_loader,
             tokenizer_loader=tokenizer_loader,
+            wandb_logger=wandb_logger,
         )
         for seed in (seeds or cfg["seeds"])
     ]
@@ -1096,12 +1321,19 @@ def main():
     )
     parser.add_argument("--seeds", type=int, nargs="+", help="Override the config's seeds")
     parser.add_argument("--e6-grid", action="store_true", help="Run the 9-point E6 (T, alpha) grid on seed 1 first")
+    parser.add_argument("--wandb", action="store_true", help="Opt-in W&B logging (disabled by default)")
+    parser.add_argument("--wandb-project", default="financial-sentiment-dl", help="W&B project name when --wandb is set")
     args = parser.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     if args.e6_grid:
         grid_res = run_e6_grid_search(cfg)
         print(json.dumps(grid_res["selected"]))
     else:
+        if args.wandb:
+            cfg = copy.deepcopy(cfg)
+            wb_sec = cfg.setdefault("logging", {}).setdefault("wandb", {})
+            wb_sec["enabled"] = True
+            wb_sec["project"] = args.wandb_project
         for summary in run_transformer_experiment(cfg, seeds=args.seeds):
             print(json.dumps(summary))
 

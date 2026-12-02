@@ -13,11 +13,15 @@ from models.llm_soft_labels import DEFAULT_HEADLINES, EXPECTED_HEADLINES_SHA256
 from models.transformer import (
     ID2LABEL,
     LABEL2ID,
+    TransformerWandbLogger,
+    _validate_wandb_payload,
     apply_leak_manifest,
+    compute_layer_grad_norms,
     configure_encoder_freezing,
     distillation_kl_loss,
     evaluate_e10_groups,
     format_e6_grid_markdown,
+    group_transformer_layer_name,
     is_classifier_head_param,
     linear_warmup_lr_multiplier,
     load_leak_manifest,
@@ -569,6 +573,103 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         self.assertEqual(grid_data["selected"]["temperature"], 2.0)
         self.assertEqual(grid_data["selected"]["alpha"], 0.7)
         self.assertEqual(grid_data["selected"]["macro_f1"], 0.8072)
+
+    def test_wandb_logger_default_off_and_gradient_logging(self):
+        import numpy as np
+
+        self.assertEqual(group_transformer_layer_name("distilbert.embeddings.word_embeddings.weight"), "embeddings")
+        self.assertEqual(group_transformer_layer_name("distilbert.transformer.layer.3.attention.q_lin.weight"), "layer_3")
+        self.assertEqual(group_transformer_layer_name("bert.encoder.layer.11.output.dense.weight"), "layer_11")
+        self.assertEqual(group_transformer_layer_name("bert.pooler.dense.weight"), "pooler")
+        self.assertEqual(group_transformer_layer_name("classifier.weight"), "head")
+
+        class FakeGradParam:
+            def __init__(self, grad_arr):
+                self.grad = grad_arr
+
+        class FakeGradModel:
+            def __init__(self):
+                self._params = [
+                    ("distilbert.embeddings.word_embeddings.weight", FakeGradParam(np.array([3.0, 4.0]))),
+                    ("distilbert.transformer.layer.0.attention.q_lin.weight", FakeGradParam(np.array([1.0, 0.0]))),
+                    ("classifier.weight", FakeGradParam(np.array([0.0, 2.0]))),
+                ]
+
+            def named_parameters(self):
+                return list(self._params)
+
+        class FakeRun:
+            def __init__(self):
+                self.logged = []
+                self.finished = False
+
+            def log(self, payload, step=None):
+                self.logged.append((step, payload))
+
+            def finish(self):
+                self.finished = True
+
+        class FakeWandb:
+            def __init__(self):
+                self.inits = []
+                self.runs = []
+
+            class Histogram:
+                def __init__(self, values):
+                    self.values = list(values)
+
+            def init(self, **kwargs):
+                self.inits.append(kwargs)
+                run = FakeRun()
+                self.runs.append(run)
+                return run
+
+        # Default config has W&B disabled -> zero calls
+        self.assertFalse(TransformerWandbLogger.resolve_enabled(self.e5))
+        fake_wb_off = FakeWandb()
+        logger_off = TransformerWandbLogger(wandb_module=fake_wb_off)
+        logger_off.start(self.e5, seed=1)
+        logger_off.log_step(1, 0.5, 2e-5, FakeGradModel())
+        logger_off.log_epoch(1, 0.5, 0.4, 0.80, 12.3, step=1)
+        logger_off.finish()
+        self.assertEqual(len(fake_wb_off.inits), 0)
+
+        # Enabled logger logs per-layer L2 norms every step and histograms every 50 steps only
+        fake_wb_on = FakeWandb()
+        logger_on = TransformerWandbLogger(enabled=True, histogram_every=50, wandb_module=fake_wb_on)
+        logger_on.start(self.e8, seed=2)
+        self.assertEqual(len(fake_wb_on.inits), 1)
+        self.assertEqual(fake_wb_on.inits[0]["name"], "E8-seed2")
+        model = FakeGradModel()
+        norms, _ = compute_layer_grad_norms(model)
+        self.assertAlmostEqual(norms["embeddings"], 5.0, places=6)
+
+        logger_on.log_step(1, 0.65, 1e-5, model)
+        logger_on.log_step(50, 0.40, 2e-5, model)
+        logger_on.log_epoch(1, 0.52, 0.41, 0.795, 10.5, step=50)
+        logger_on.finish()
+
+        run = fake_wb_on.runs[0]
+        self.assertTrue(run.finished)
+        self.assertEqual(len(run.logged), 3)
+        step1_payload = run.logged[0][1]
+        self.assertIn("grad_norm/embeddings", step1_payload)
+        self.assertAlmostEqual(step1_payload["grad_norm/embeddings"], 5.0, places=6)
+        self.assertFalse(any(k.startswith("grad_hist/") for k in step1_payload))
+
+        step50_payload = run.logged[1][1]
+        self.assertIn("grad_hist/embeddings", step50_payload)
+        self.assertIsInstance(step50_payload["grad_hist/embeddings"], FakeWandb.Histogram)
+        self.assertEqual(step50_payload["grad_hist/embeddings"].values, [3.0, 4.0])
+
+        epoch_payload = run.logged[2][1]
+        self.assertEqual(epoch_payload["val/macro_f1"], 0.795)
+        self.assertEqual(epoch_payload["train/loss"], 0.52)
+
+        with self.assertRaises(ValueError):
+            _validate_wandb_payload({"headline": "secret text"})
+        with self.assertRaises(ValueError):
+            _validate_wandb_payload({"note": "string values rejected"})
 
 
 if __name__ == "__main__":
