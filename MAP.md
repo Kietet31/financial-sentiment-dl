@@ -81,6 +81,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `results/gpu/{E2,E9_E2}/seed{1,2,3}/`: Colab T4 runs (commit `dc275f7`, clean); `results/rq1_validation.md`: RQ1 table on validation (E9 vs E2 on GPU, exposed vs clean IDs).
 - `train/wandb_log.py` and `tests/test_wandb_log.py`: optional Weights & Biases logging (teacher's request), off unless `WANDB_MODE=online|offline`; per-step gradient norm by module, weight/gradient histograms every 50 steps, per-epoch loss and Macro-F1, final provenance; numbers and IDs only. Key goes in `.env` as `WANDB_API_KEY`.
 - `train/data.py` `apply_leak_manifest` and `tests/test_leak_manifest.py`: E10 overlay — adds validation donors from an ID-only manifest (SHA-256 checked) to train, keeps full validation; used when a config sets `data.leak_manifest`; `run.json` records a `leak` summary.
+- `labeling/gold_final.csv` (**khóa 04/12**, SHA-256 `637c9827…`) and `labeling/adjudication.csv`: the 300 final test gold labels and the 34 team adjudications (`id,final_label,reason`, no headline text); `tests/test_gold_final.py` fails if the locked file changes.
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
 - `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` (and TV1's `tv1_double100.csv`, if present) against `assignment.csv`, and the group-approved additions.
 

@@ -90,12 +90,12 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 
 ### CP7a — Thứ Năm 03/12
 - [ ] PR #24, #25 đã sửa và gộp
-- [ ] Phân xử 34 ID xong, `labeling/adjudication.csv`
+- [x] Phân xử 34 ID xong, `labeling/adjudication.csv` (04/12, cả ba thành viên trên cuộc gọi)
 - [ ] Thiết kế E9 chốt (a/b); `random_split.jsonl` + SHA-256
 - [ ] Loader E10 trên `main`
 
 ### CP7 ◆ — Thứ Sáu 04/12
-- [ ] Gold khóa: `labeling/gold_final.csv` + SHA-256
+- [x] Gold khóa: `labeling/gold_final.csv` + SHA-256 `637c9827…` (04/12)
 - [ ] E9, E10 cho E2 và E5; E8
 - [ ] `results/final_configs.md` (mọi lựa chọn đã chốt)
 - [ ] PLAN.md tuần 5 đã đánh dấu `[x]`
