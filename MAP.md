@@ -78,6 +78,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `scripts/gold_agreement.py`, `tests/test_gold_agreement.py`: agreement, Cohen kappa and confusion counts between two label files; `results/labeling/agreement_tv2_vs_group.json` (TV2 vs group, 112 IDs).
 - `notebooks/week5_rnn_e2_e9_e10_colab.ipynb`: Colab T4 runner for TV2 — reruns E2 on GPU as the baseline, then E9_E2 and E10_E2 (5/10/20%, skipped until the manifests are on `main`); checks data SHA-256 and a clean tree, logs to W&B when the `WANDB_API_KEY` secret is set, writes to `results/gpu/` and zips them for download.
 - `configs/E9_E2.yaml`: E2 on `data/splits/random_split.jsonl` (RQ1).
+- `results/gpu/{E2,E9_E2}/seed{1,2,3}/`: Colab T4 runs (commit `dc275f7`, clean); `results/rq1_validation.md`: RQ1 table on validation (E9 vs E2 on GPU, exposed vs clean IDs).
 - `train/wandb_log.py` and `tests/test_wandb_log.py`: optional Weights & Biases logging (teacher's request), off unless `WANDB_MODE=online|offline`; per-step gradient norm by module, weight/gradient histograms every 50 steps, per-epoch loss and Macro-F1, final provenance; numbers and IDs only. Key goes in `.env` as `WANDB_API_KEY`.
 - `train/data.py` `apply_leak_manifest` and `tests/test_leak_manifest.py`: E10 overlay — adds validation donors from an ID-only manifest (SHA-256 checked) to train, keeps full validation; used when a config sets `data.leak_manifest`; `run.json` records a `leak` summary.
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.

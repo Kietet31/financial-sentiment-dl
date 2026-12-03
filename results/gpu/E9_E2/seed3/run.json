@@ -1,0 +1,184 @@
+{
+  "commit": "dc275f7ea6108392ba7d9a4d5a27a5dda12edc6d",
+  "working_tree_dirty": false,
+  "config": {
+    "experiment": "E9_E2",
+    "rq": "RQ1",
+    "data": {
+      "dataset": "zeroshot/twitter-financial-news-sentiment",
+      "split_file": "data/splits/random_split.jsonl",
+      "split_sha256": "1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b",
+      "max_len": 64
+    },
+    "model": {
+      "name": "bilstm_attention",
+      "embedding": "glove.6B.100d",
+      "embedding_trainable": true,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": true,
+      "pooling": "attention",
+      "dropout": 0.3
+    },
+    "train": {
+      "loss": "weighted_ce",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 64,
+      "max_epochs": 20,
+      "early_stopping": {
+        "metric": "val_macro_f1",
+        "patience": 3
+      },
+      "mixed_precision": true
+    },
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": 3,
+  "python": "3.13.16",
+  "libraries": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.3"
+  },
+  "gpu": "Tesla T4",
+  "started_at_utc": "2026-12-03T18:28:00.800733+00:00",
+  "finished_at_utc": "2026-12-03T18:28:49.222522+00:00",
+  "elapsed_seconds": 48.422,
+  "label_order": [
+    "bearish",
+    "neutral",
+    "bullish"
+  ],
+  "embedding_stats": {
+    "embedding": "glove.6B.100d",
+    "vocab_size": 13379,
+    "dim": 100,
+    "found_in_glove": 11416,
+    "type_oov_rate": 0.1465,
+    "train_token_oov_rate": 0.0269,
+    "top_oov": [
+      "marketscreener",
+      "brexit",
+      "covid",
+      "wework",
+      "",
+      "cybertruck",
+      "cnbcmakeit",
+      "jimcramer",
+      "abbvie",
+      "londonstockexchange",
+      "bopinion",
+      "tradingnation",
+      "luckin",
+      "️",
+      "�",
+      "tictoc",
+      "usmca",
+      "vaping",
+      "ytd",
+      "grubhub"
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9155643230099095,
+      "val_loss": 0.7151516490578984,
+      "val_macro_f1": 0.6742137406873364,
+      "seconds": 2.976
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6996660959093796,
+      "val_loss": 0.6240039238178949,
+      "val_macro_f1": 0.7108010787260949,
+      "seconds": 4.18
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5638325415745311,
+      "val_loss": 0.58430832471347,
+      "val_macro_f1": 0.7048793060852733,
+      "seconds": 3.026
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4621596237630498,
+      "val_loss": 0.5626875998120545,
+      "val_macro_f1": 0.7282801535212654,
+      "seconds": 3.108
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.39606083473526427,
+      "val_loss": 0.5434096039240085,
+      "val_macro_f1": 0.7507624900832527,
+      "seconds": 2.989
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.32210024927872954,
+      "val_loss": 0.5556043652034485,
+      "val_macro_f1": 0.7546382988220696,
+      "seconds": 4.273
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.273161484390151,
+      "val_loss": 0.6383009983766419,
+      "val_macro_f1": 0.7692548763140894,
+      "seconds": 3.023
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.22265967742413556,
+      "val_loss": 0.6149022161694361,
+      "val_macro_f1": 0.7568740446475456,
+      "seconds": 2.986
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.19476546161702213,
+      "val_loss": 0.6971058485762225,
+      "val_macro_f1": 0.75862166757305,
+      "seconds": 2.978
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.1659710298420955,
+      "val_loss": 0.7211443007092181,
+      "val_macro_f1": 0.772590861991938,
+      "seconds": 3.899
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.13221747903555991,
+      "val_loss": 0.7683874153678208,
+      "val_macro_f1": 0.7715746298617155,
+      "seconds": 3.371
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.1290703416798754,
+      "val_loss": 0.7557664533223206,
+      "val_macro_f1": 0.7652747739879707,
+      "seconds": 3.064
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.11308929131393419,
+      "val_loss": 0.901498751141784,
+      "val_macro_f1": 0.7630851958372687,
+      "seconds": 2.995
+    }
+  ],
+  "best_epoch": 10,
+  "val_macro_f1": 0.772590861991938,
+  "val_unk_rate": 0.0552
+}

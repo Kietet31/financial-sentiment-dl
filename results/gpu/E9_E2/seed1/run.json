@@ -1,0 +1,170 @@
+{
+  "commit": "dc275f7ea6108392ba7d9a4d5a27a5dda12edc6d",
+  "working_tree_dirty": false,
+  "config": {
+    "experiment": "E9_E2",
+    "rq": "RQ1",
+    "data": {
+      "dataset": "zeroshot/twitter-financial-news-sentiment",
+      "split_file": "data/splits/random_split.jsonl",
+      "split_sha256": "1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b",
+      "max_len": 64
+    },
+    "model": {
+      "name": "bilstm_attention",
+      "embedding": "glove.6B.100d",
+      "embedding_trainable": true,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": true,
+      "pooling": "attention",
+      "dropout": 0.3
+    },
+    "train": {
+      "loss": "weighted_ce",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 64,
+      "max_epochs": 20,
+      "early_stopping": {
+        "metric": "val_macro_f1",
+        "patience": 3
+      },
+      "mixed_precision": true
+    },
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": 1,
+  "python": "3.13.16",
+  "libraries": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.3"
+  },
+  "gpu": "Tesla T4",
+  "started_at_utc": "2026-12-03T18:26:35.752387+00:00",
+  "finished_at_utc": "2026-12-03T18:27:20.108662+00:00",
+  "elapsed_seconds": 44.356,
+  "label_order": [
+    "bearish",
+    "neutral",
+    "bullish"
+  ],
+  "embedding_stats": {
+    "embedding": "glove.6B.100d",
+    "vocab_size": 13379,
+    "dim": 100,
+    "found_in_glove": 11416,
+    "type_oov_rate": 0.1465,
+    "train_token_oov_rate": 0.0269,
+    "top_oov": [
+      "marketscreener",
+      "brexit",
+      "covid",
+      "wework",
+      "",
+      "cybertruck",
+      "cnbcmakeit",
+      "jimcramer",
+      "abbvie",
+      "londonstockexchange",
+      "bopinion",
+      "tradingnation",
+      "luckin",
+      "️",
+      "�",
+      "tictoc",
+      "usmca",
+      "vaping",
+      "ytd",
+      "grubhub"
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9150829048467434,
+      "val_loss": 0.7672827683102146,
+      "val_macro_f1": 0.6451575939642153,
+      "seconds": 3.041
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.702930324362315,
+      "val_loss": 0.6841379613399772,
+      "val_macro_f1": 0.662202716152298,
+      "seconds": 2.999
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5687475813221883,
+      "val_loss": 0.5638035603870166,
+      "val_macro_f1": 0.736195033302744,
+      "seconds": 4.237
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4669887026186717,
+      "val_loss": 0.5405379073836829,
+      "val_macro_f1": 0.7394970057392124,
+      "seconds": 3.018
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.3832757951849477,
+      "val_loss": 0.5286115233223243,
+      "val_macro_f1": 0.7556037675836741,
+      "seconds": 3.028
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3283047153430294,
+      "val_loss": 0.5853195177450452,
+      "val_macro_f1": 0.7526910337844109,
+      "seconds": 3.039
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.26749296070523054,
+      "val_loss": 0.5960061084884695,
+      "val_macro_f1": 0.7711645244664113,
+      "seconds": 3.991
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.23571975486180585,
+      "val_loss": 0.6290951176504394,
+      "val_macro_f1": 0.7748442744160572,
+      "seconds": 3.071
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.199745549695094,
+      "val_loss": 0.6595212716020598,
+      "val_macro_f1": 0.757458863155657,
+      "seconds": 5.232
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.1699931809453568,
+      "val_loss": 0.6879634018852216,
+      "val_macro_f1": 0.7713190992078317,
+      "seconds": 3.479
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.151438261996359,
+      "val_loss": 0.7319741236770838,
+      "val_macro_f1": 0.768119931651485,
+      "seconds": 3.639
+    }
+  ],
+  "best_epoch": 8,
+  "val_macro_f1": 0.7748442744160572,
+  "val_unk_rate": 0.0552
+}
