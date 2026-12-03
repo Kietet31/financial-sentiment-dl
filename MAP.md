@@ -39,7 +39,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 | Thư mục | Nội dung | Phụ trách |
 | --- | --- | --- |
-| `plan/` | Checklist TV1: `plan_tv1_week2.md` và `plan_tv1_week3.md` | TV1 |
+| `plan/` | Checklist TV1: `plan_tv1_week2.md`, `plan_tv1_week3.md` và `plan_tv1_week4.md` | TV1 |
 | `context/` | Quyết định đã chốt và lý do (`decisions.md`) | Cả nhóm |
 | `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss), `E10_E2_{05,10,20}.yaml` (E10 rò rỉ trên E2, đọc manifest của TV1); `E5.yaml` (DistilBERT fine-tune); `E6.yaml` (DistilBERT + chưng cất nhãn mềm LLM); `E7.yaml` (DistilBERT đóng băng encoder); `E12.yaml` (DistilBERT + nhãn cứng LLM) | Theo RQ |
 | `data/` | Script tải dữ liệu, `splits/` (split + SHA-256); quy tắc trong `data/README.md` | TV1 |
@@ -73,7 +73,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `labeling/trial30_ids.csv`: 30 trial IDs (ID only; URLs removed 02/12 because their slugs repeat the 2026 headline text) sampled from the 2026 candidate pool; exclude these IDs when selecting the final test set.
 - `data/raw/headlines_2026/trial30_to_read.txt`, `trial30_blank.csv`: local-only reading copy and blank annotation template for the 30 trial IDs.
 - `labeling/llm_annotations/`: LLM-made labels kept for the record, **not gold** (see its `README.md`): `trial/tv1.csv`, `tv2.csv`, `tv3.csv` (trial 30), `trial_agreement.json` and `trial_adjudication.csv` (computed from those files), `round1/tv3.csv` (68 test headlines). Not to be opened while hand-labeling or compared with gold before week 6.
-- `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI. `tv2_round1.csv` (68) and `tv2_missing120.csv` (120 IDs no other gold file covers) are TV2's; the group-approved file comes from PR #25.
+- `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI. `tv2_round1.csv` (68) and `tv2_missing120.csv` (120 IDs no other gold file covers) are TV2's; `group_approved_week4.csv` holds the 112 group-approved additions as `id,label` (PR #25; source reasons stored locally by TV1).
 - `labeling/second/tv2_on_group112.csv`: TV2's hand labels on the 112 IDs the group-approved file covers; second-annotator data for agreement, not gold (decision 02/12).
 - `scripts/gold_agreement.py`, `tests/test_gold_agreement.py`: agreement, Cohen kappa and confusion counts between two label files; `results/labeling/agreement_tv2_vs_group.json` (TV2 vs group, 112 IDs).
 - `notebooks/week5_rnn_e2_e9_e10_colab.ipynb`: Colab T4 runner for TV2 — reruns E2 on GPU as the baseline, then E9_E2 and E10_E2 (5/10/20%, skipped until the manifests are on `main`); checks data SHA-256 and a clean tree, logs to W&B when the `WANDB_API_KEY` secret is set, writes to `results/gpu/` and zips them for download.
@@ -81,7 +81,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `train/wandb_log.py` and `tests/test_wandb_log.py`: optional Weights & Biases logging (teacher's request), off unless `WANDB_MODE=online|offline`; per-step gradient norm by module, weight/gradient histograms every 50 steps, per-epoch loss and Macro-F1, final provenance; numbers and IDs only. Key goes in `.env` as `WANDB_API_KEY`.
 - `train/data.py` `apply_leak_manifest` and `tests/test_leak_manifest.py`: E10 overlay — adds validation donors from an ID-only manifest (SHA-256 checked) to train, keeps full validation; used when a config sets `data.leak_manifest`; `run.json` records a `leak` summary.
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
-- `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` against `assignment.csv`.
+- `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` (and TV1's `tv1_double100.csv`, if present) against `assignment.csv`, and the group-approved additions.
 
 ## Week 2 TV3 files
 
@@ -108,9 +108,21 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `results/E0/seed1/`: E0 validation predictions and run provenance.
 - `scripts/pick300.py`, `tests/test_pick300.py`: seeded selection and balanced two-round human assignment of 300 RSS IDs (input remains local).
 - `scripts/audit_leakage_capacity.py`, `tests/test_audit_leakage_capacity.py`, `results/feasibility/E10_frozen_split.md`: ID-only feasibility audit of frozen-split clusters.
-- `labeling/test300_ids.csv`, `labeling/assignment.csv`, `labeling/test300_selection.json`: selected RSS IDs and URLs, two-round assignments, and selection provenance (no headline text).
+- `labeling/test300_ids.csv`, `labeling/assignment.csv`, `labeling/test300_selection.json`: selected RSS IDs (ID only; URLs removed because their slugs repeat headline text), two-round assignments, and selection provenance (no headline text).
 - `data/raw/headlines_2026/labeling_packets/`: local-only reading copies and blank label templates for each annotator and round; headline text remains local and must not be staged.
-- `scripts/make_leakage.py`, `tests/test_make_leakage.py`, `tests/test_make_leakage_cli.py`: validation-only ID overlay manifest preparation with explicit donors, hash checks, and synthetic tests; not yet integrated with training.
+- `data/raw/headlines_2026/labeling_packets/double100_group_labels.csv`: local 100-ID group annotation file with normalized labels.
+- `data/raw/headlines_2026/labeling_packets/group_pending_ids.txt`: local list of selected IDs missing from both known annotation sources, in selection order.
+- `data/raw/headlines_2026/labeling_packets/group_next45_{read,blank}.csv`: local reading packet and blank annotation form for the first 45 missing IDs.
+- `data/raw/headlines_2026/labeling_packets/group145_labels.csv`: local combined 100 + 45 ID and label file. Original annotation files retain the reasons and issue notes.
+- `data/raw/headlines_2026/labeling_packets/group_review_rows.txt`: local review list with source file paths, row numbers and flags for the two group annotation packets.
+- `data/raw/headlines_2026/labeling_packets/group_conflicting_ids.txt`: local list of IDs whose recorded label differs between group annotations and repository gold.
+- `scripts/make_leakage.py`, `tests/test_make_leakage.py`, `tests/test_make_leakage_cli.py`: seeded validation-only ID overlays, hash checks and synthetic tests; used in training through `train.data.apply_leak_manifest` (E2) and `models/transformer.py` (E5).
+
+## Week 4 TV1 files
+
+- `results/E10/README.md`, `results/E10/manifests/`: hướng dẫn E10, overlay ID và SHA-256.
+- `report/ch3_data.md`: bản nháp chương dữ liệu và giới hạn thực nghiệm.
+- `results/E0/seed1/run_previous_20261122.json`: metadata lần chạy E0 trước, giữ lại để đối chiếu.
 
 ## Week 4 TV3 files
 
