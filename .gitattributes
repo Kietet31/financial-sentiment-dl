@@ -7,3 +7,5 @@ results/feasibility/run.json text eol=lf
 results/feasibility/manual_check_100.csv text eol=crlf
 results/E10/manifests/*.json text eol=lf
 results/E10/manifests/SHA256SUMS text eol=lf
+labeling/gold_final.csv text eol=lf
+labeling/adjudication.csv text eol=lf
