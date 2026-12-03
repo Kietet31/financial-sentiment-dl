@@ -66,7 +66,7 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 | 2.22 | E10 cho E2: 5/10/20%, 3 seed | `configs/E10_E2_{05,10,20}.yaml`, `results/E10_E2_*` | Copy E2, chỉ thêm manifest; báo Macro-F1 toàn validation, nhóm lộ, nhóm sạch; so ghép cặp với E2 | CP7 |
 | 2.23 | E9 cho E2, 3 seed | `configs/E9_E2.yaml`, `results/gpu/E9_E2` | Copy E2, chỉ đổi `split_file` + SHA; chạy trên Colab GPU cùng E2 mốc chạy lại trên GPU (`notebooks/week5_rnn_e2_e9_e10_colab.ipynb`). `random_split.jsonl` đã có từ 14/11 (TV1) | ✅ 04/12 (Colab T4; `results/rq1_validation.md`) |
 | 2.24 | Bảng RQ1 tạm (validation) | `results/rq1_validation.md` | E2 sạch, E10 5/10/20%, E9; CI ghép cặp | CP7 |
-| 2.25 | Danh sách cấu hình chốt cho tuần 6 | `results/final_configs.md` | Mỗi thí nghiệm: config, commit, SHA split; mô hình nào chạy trên tập test nào | CP7 |
+| 2.25 | Danh sách cấu hình chốt cho tuần 6 | `results/final_configs.md` | Mỗi thí nghiệm: config, commit, SHA split; mô hình nào chạy trên tập test nào | ✅ 04/12 |
 | 2.26 | Ghi log W&B (thầy yêu cầu), có gradient | `train/wandb_log.py` + test với W&B giả | Mỗi epoch: loss, Macro-F1; mỗi bước: chuẩn gradient theo tầng; histogram mỗi 50 bước; chỉ số và ID, không văn bản; tắt mặc định | ✅ 02/12 (chờ khóa W&B của trưởng nhóm để chạy online) |
 | 2.27 | Bộ robustness (viết sẵn, chạy trên validation) | `evaluate/robustness.py` + test | Biến đổi có seed: lỗi chính tả, đổi mã cổ phiếu, viết hoa; chỉ trên validation tuần này | S5 |
 
@@ -97,5 +97,5 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 ### CP7 ◆ — Thứ Sáu 04/12
 - [x] Gold khóa: `labeling/gold_final.csv` + SHA-256 `637c9827…` (04/12)
 - [ ] E9, E10 cho E2 và E5; E8
-- [ ] `results/final_configs.md` (mọi lựa chọn đã chốt)
+- [x] `results/final_configs.md` (mọi lựa chọn đã chốt, 04/12; còn E5/E7 chạy lại sạch, E8, E10)
 - [ ] PLAN.md tuần 5 đã đánh dấu `[x]`
