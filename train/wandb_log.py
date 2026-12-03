@@ -59,6 +59,10 @@ class WandbLogger:
 
     def __init__(self, cfg, seed, model, wandb_module=None, hist_every=50, project=PROJECT):
         if wandb_module is None:
+            try:                                  # Python 3.12+ has no distutils; wandb's docker-pycreds
+                import setuptools  # noqa: F401  # still imports it, and setuptools provides a copy
+            except ImportError:
+                pass
             import wandb as wandb_module          # imported only when logging is on
         self.wandb = wandb_module
         self.step_no = 0
