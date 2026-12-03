@@ -75,5 +75,5 @@ cũ, và dùng **checkpoint mới** cho test. Không chọn giữa hai lần ch�
 
 1. TV3: chạy lại E5, E7 sạch; chạy E8, E9_E5, E10_E5; gộp PR #30; lưu checkpoint Transformer vào Drive.
 2. TV2: chạy E10_E2 trên Colab (notebook `week5_rnn_e2_e9_e10_colab.ipynb`, phiên mới).
-3. TV1: script chạy test (1.25) — nhận danh sách checkpoint ở bảng trên, kiểm tra SHA-256 split và gold, ghi
-   `preds_test_{T1,T2,T3}.jsonl` cho từng seed, rồi chấm và so sánh theo bảng "So sánh chính".
+3. TV1: script chạy test (1.25) — kiểm tra SHA-256 split, gold và PhraseBank,
+   đọc dự đoán ở `results/test/<E>/seed<k>/preds_T{1,2,3}.jsonl` (định dạng trong `docs/guides/TV1-tuan5.md`), rồi chấm và so sánh theo bảng "So sánh chính".
