@@ -41,12 +41,14 @@ def double_assigned_ids(path=ASSIGNMENT):
 
 class GoldLabelTest(unittest.TestCase):
     def test_gold_files_match_assignment(self):
-        files = sorted(path for path in GOLD_DIR.glob("*.csv") if path != GROUP_ADDITIONS)
-        self.assertTrue(files, "No gold files found")
+        # Round files (and TV1's double-annotation file, if present) follow the assignment exactly.
+        # The group-approved file is checked below; tv2_missing120.csv in test_gold_coverage.py.
+        files = sorted(p for p in GOLD_DIR.glob("*.csv")
+                       if re.fullmatch(r"tv[123]_round[12]\.csv", p.name) or p.name == "tv1_double100.csv")
+        self.assertTrue(files, "No gold round files found")
         for path in files:
             with self.subTest(file=path.name):
                 m = re.fullmatch(r"(tv[123])_round([12])\.csv", path.name)
-                self.assertTrue(m or path.name == "tv1_double100.csv", f"Unexpected gold file name {path.name}")
                 fields, rows = read_gold(path)
                 self.assertEqual(fields, ["id", "label", "reason"])
                 expected = double_assigned_ids() if path.name == "tv1_double100.csv" else assigned_ids(m[1], m[2])

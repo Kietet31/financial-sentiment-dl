@@ -36,8 +36,8 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['id', 'url'])
-        writer.writerows(selected)
+        writer.writerow(['id'])  # URL slugs repeat the 2026 headline text, so only IDs are committed
+        writer.writerows((identifier,) for identifier, _ in selected)
     print(f'Selected {len(selected)} IDs; exclude them from the final test pool.')
 
 

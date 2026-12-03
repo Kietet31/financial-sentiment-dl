@@ -1,0 +1,33 @@
+# E9 on E2 — random split instead of the cluster split (RQ1). Copy of E2.yaml with exactly one change
+# (marked CHANGED): the split file. Scores are on the random split's own validation set.
+experiment: E9_E2
+rq: RQ1
+
+data:
+  dataset: zeroshot/twitter-financial-news-sentiment
+  split_file: data/splits/random_split.jsonl    # CHANGED: random 70/15/15, no clusters (TV1, 14/11)
+  split_sha256: 1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b  # data/splits/SHA256SUMS
+  max_len: 64
+
+model:
+  name: bilstm_attention
+  embedding: glove.6B.100d          # E4: random
+  embedding_trainable: true
+  hidden_size: 128
+  num_layers: 2
+  bidirectional: true
+  pooling: attention                # E3: max
+  dropout: 0.3
+
+train:
+  loss: weighted_ce                 # E13: focal (gamma 2)
+  optimizer: adam
+  lr: 1.0e-3
+  batch_size: 64
+  max_epochs: 20
+  early_stopping:
+    metric: val_macro_f1
+    patience: 3
+  mixed_precision: true
+
+seeds: [1, 2, 3]

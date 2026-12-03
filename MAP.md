@@ -41,20 +41,20 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | --- | --- | --- |
 | `plan/` | Checklist TV1: `plan_tv1_week2.md`, `plan_tv1_week3.md` và `plan_tv1_week4.md` | TV1 |
 | `context/` | Quyết định đã chốt và lý do (`decisions.md`) | Cả nhóm |
-| `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss); `E5.yaml` (DistilBERT fine-tune); `E7.yaml` (DistilBERT đóng băng encoder) | Theo RQ |
+| `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss), `E10_E2_{05,10,20}.yaml` (E10 rò rỉ trên E2, đọc manifest của TV1); `E5.yaml` (DistilBERT fine-tune); `E6.yaml` (DistilBERT + chưng cất nhãn mềm LLM); `E7.yaml` (DistilBERT đóng băng encoder); `E12.yaml` (DistilBERT + nhãn cứng LLM) | Theo RQ |
 | `data/` | Script tải dữ liệu, `splits/` (split + SHA-256); quy tắc trong `data/README.md` | TV1 |
 | `labeling/` | Hướng dẫn gán nhãn, nhãn test 2026 (không kèm văn bản), kappa | TV1 |
-| `models/` | TextCNN, BiLSTM-Attention, Transformer (`transformer.py` cho E5, E7, E8), nhãn mềm LLM (`llm_soft_labels.py`), chưng cất; `tokenizer.py` tách từ, `embeddings.py` từ điển + GloVe cho RNN/CNN; `registry.py` tên mô hình → hàm dựng; `textcnn.py` (E1); `bilstm_attention.py` (E2, E3) | TV2, TV3 |
+| `models/` | TextCNN, BiLSTM-Attention, Transformer (`transformer.py` cho E5, E6, E7, E8, E12), nhãn mềm LLM (`llm_soft_labels.py`), chưng cất; `tokenizer.py` tách từ, `embeddings.py` từ điển + GloVe cho RNN/CNN; `registry.py` tên mô hình → hàm dựng; `textcnn.py` (E1); `bilstm_attention.py` (E2, E3) | TV2, TV3 |
 | `train/` | Vòng huấn luyện chung: `data.py` đọc split (kiểm SHA-256), `losses.py`, `loop.py`, `runlog.py`, `run.py` (`python -m train.run --config ...`) | TV2 |
 | `evaluate/` | Metric (`metrics.py`), bootstrap, McNemar, robustness | TV1, TV3 |
 | `inference/` | ONNX, latency, FastAPI, Dockerfile | TV3, TV2 |
 | `app/` | Demo Gradio | TV3 |
-| `notebooks/` | Notebook thiết lập Colab (`notebooks/colab_setup.ipynb`), đánh giá prompt P1/P2/P3 (`notebooks/llm_prompts.ipynb`), và chạy E5/E7 + nhãn mềm P2 (`notebooks/week3_transformer_and_soft_labels.ipynb`) | TV3 |
+| `notebooks/` | Notebook thiết lập Colab (`notebooks/colab_setup.ipynb`), đánh giá prompt P1/P2/P3 (`notebooks/llm_prompts.ipynb`), chạy E5/E7 + nhãn mềm P2 (`notebooks/week3_transformer_and_soft_labels.ipynb`), và chạy E12/E6 (`notebooks/week4_e12_and_e6_distillation.ipynb`) | TV3 |
 | `scripts/` | EDA, tiện ích dữ liệu; `review_pairs.py` chia kiểm tay 100 cặp gần trùng cho nhiều người rồi gộp kết quả (TV2 thêm, TV1 duyệt); `dedup.py` cặp/cụm gần trùng, `export_headlines.py` xuất tiêu đề 2026 từ pipeline (TV2) | TV1 |
 | `tests/` | Test nhỏ cho từng thay đổi hành vi (`python -m unittest`) | Cả nhóm |
-| `report/` | Bản nháp các chương báo cáo (tiếng Việt): `ch2_rnn_cnn.md` (TV2) | Theo chương |
-| `results/` | Bảng kết quả, log, hình (không checkpoint); `results/smoke/` (`env.json`, `distilbert.json`, `qwen.json`, `gpu_budget.md`, `contribution_report.md`); `results/E1`–`E4/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`, `vocab.json`), `results/rq2_validation.md` (bảng RQ2 tạm + so ghép cặp E3/E4 với E2); `results/E5/seed{1,2,3}/` và `results/E7/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`); `results/llm_soft_labels/` (`p2_soft_labels.jsonl`, `run.json`) | Cả nhóm |
-| `docs/` | Proposal, kế hoạch chi tiết (PDF); `WEEK1.md`–`WEEK4.md` việc chi tiết + checkpoint từng tuần; `guides/` hướng dẫn từng bước cho từng thành viên; `meetings/` chương trình + bộ câu hỏi họp "hiểu bài"; `WEEK1.md`, `WEEK2.md` việc chi tiết + checkpoint từng tuần | Cả nhóm |
+| `report/` | Bản nháp các chương báo cáo (tiếng Việt): `ch2_rnn_cnn.md` (TV2), `ch2_transformer.md` (TV3) | Theo chương |
+| `results/` | Bảng kết quả, log, hình (không checkpoint); `results/smoke/` (`env.json`, `distilbert.json`, `qwen.json`, `gpu_budget.md`, `contribution_report.md`); `results/E1`–`E4/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`, `vocab.json`), `results/rq2_validation.md` (bảng RQ2 tạm + so ghép cặp E3/E4 với E2); `results/E5/seed{1,2,3}/`, `results/E6/seed{1,2,3}/` (kèm `grid.md`, `grid.json`, `grid/T*_alpha*/seed1/`), `results/E7/seed{1,2,3}/`, và `results/E12/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`); `results/llm_soft_labels/` (`p2_soft_labels.jsonl`, `run.json`) | Cả nhóm |
+| `docs/` | Proposal, kế hoạch chi tiết (PDF); `WEEK1.md`–`WEEK5.md` việc chi tiết + checkpoint từng tuần; `guides/` hướng dẫn từng bước cho từng thành viên; `meetings/` chương trình + bộ câu hỏi họp "hiểu bài"; `WEEK1.md`, `WEEK2.md` việc chi tiết + checkpoint từng tuần | Cả nhóm |
 | `.claude/` | Cấu hình Claude Code dùng chung (`settings.json`) | Cả nhóm |
 
 ## Week 2 TV1 files
@@ -70,11 +70,18 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `tests/test_review_gate.py`: checks that split generation requires the completed sampled review.
 - `configs/E0.yaml`, `models/tfidf_lr.py`, `tests/test_tfidf_lr.py`: E0 baseline and checks.
 
-- `labeling/trial30_ids.csv`: 30 trial IDs and URLs sampled from the 2026 candidate pool; exclude these IDs when selecting the final test set.
+- `labeling/trial30_ids.csv`: 30 trial IDs (ID only; URLs removed 02/12 because their slugs repeat the 2026 headline text) sampled from the 2026 candidate pool; exclude these IDs when selecting the final test set.
 - `data/raw/headlines_2026/trial30_to_read.txt`, `trial30_blank.csv`: local-only reading copy and blank annotation template for the 30 trial IDs.
 - `labeling/llm_annotations/`: LLM-made labels kept for the record, **not gold** (see its `README.md`): `trial/tv1.csv`, `tv2.csv`, `tv3.csv` (trial 30), `trial_agreement.json` and `trial_adjudication.csv` (computed from those files), `round1/tv3.csv` (68 test headlines). Not to be opened while hand-labeling or compared with gold before week 6.
-- `labeling/gold/`: human gold label files with reasons for annotation rounds. `group_approved_week4.csv` contains 112 group-approved additions as `id,label`; the source reasons are stored locally.
-- `tests/test_gold_labels.py`: validates annotation rounds and group-approved additions against `assignment.csv`.
+- `labeling/gold/`: human gold labels (`id,label,reason`), hand-labeled without AI. `tv2_round1.csv` (68) and `tv2_missing120.csv` (120 IDs no other gold file covers) are TV2's; `group_approved_week4.csv` holds the 112 group-approved additions as `id,label` (PR #25; source reasons stored locally by TV1).
+- `labeling/second/tv2_on_group112.csv`: TV2's hand labels on the 112 IDs the group-approved file covers; second-annotator data for agreement, not gold (decision 02/12).
+- `scripts/gold_agreement.py`, `tests/test_gold_agreement.py`: agreement, Cohen kappa and confusion counts between two label files; `results/labeling/agreement_tv2_vs_group.json` (TV2 vs group, 112 IDs).
+- `notebooks/week5_rnn_e2_e9_e10_colab.ipynb`: Colab T4 runner for TV2 — reruns E2 on GPU as the baseline, then E9_E2 and E10_E2 (5/10/20%, skipped until the manifests are on `main`); checks data SHA-256 and a clean tree, logs to W&B when the `WANDB_API_KEY` secret is set, writes to `results/gpu/` and zips them for download.
+- `configs/E9_E2.yaml`: E2 on `data/splits/random_split.jsonl` (RQ1).
+- `train/wandb_log.py` and `tests/test_wandb_log.py`: optional Weights & Biases logging (teacher's request), off unless `WANDB_MODE=online|offline`; per-step gradient norm by module, weight/gradient histograms every 50 steps, per-epoch loss and Macro-F1, final provenance; numbers and IDs only. Key goes in `.env` as `WANDB_API_KEY`.
+- `train/data.py` `apply_leak_manifest` and `tests/test_leak_manifest.py`: E10 overlay — adds validation donors from an ID-only manifest (SHA-256 checked) to train, keeps full validation; used when a config sets `data.leak_manifest`; `run.json` records a `leak` summary.
+- `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
+- `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` (and TV1's `tv1_double100.csv`, if present) against `assignment.csv`, and the group-approved additions.
 
 ## Week 2 TV3 files
 
@@ -101,7 +108,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `results/E0/seed1/`: E0 validation predictions and run provenance.
 - `scripts/pick300.py`, `tests/test_pick300.py`: seeded selection and balanced two-round human assignment of 300 RSS IDs (input remains local).
 - `scripts/audit_leakage_capacity.py`, `tests/test_audit_leakage_capacity.py`, `results/feasibility/E10_frozen_split.md`: ID-only feasibility audit of frozen-split clusters.
-- `labeling/test300_ids.csv`, `labeling/assignment.csv`, `labeling/test300_selection.json`: selected RSS IDs and URLs, two-round assignments, and selection provenance (no headline text).
+- `labeling/test300_ids.csv`, `labeling/assignment.csv`, `labeling/test300_selection.json`: selected RSS IDs (ID only; URLs removed because their slugs repeat headline text), two-round assignments, and selection provenance (no headline text).
 - `data/raw/headlines_2026/labeling_packets/`: local-only reading copies and blank label templates for each annotator and round; headline text remains local and must not be staged.
 - `data/raw/headlines_2026/labeling_packets/double100_group_labels.csv`: local 100-ID group annotation file with normalized labels.
 - `data/raw/headlines_2026/labeling_packets/group_pending_ids.txt`: local list of selected IDs missing from both known annotation sources, in selection order.
@@ -109,10 +116,20 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `data/raw/headlines_2026/labeling_packets/group145_labels.csv`: local combined 100 + 45 ID and label file. Original annotation files retain the reasons and issue notes.
 - `data/raw/headlines_2026/labeling_packets/group_review_rows.txt`: local review list with source file paths, row numbers and flags for the two group annotation packets.
 - `data/raw/headlines_2026/labeling_packets/group_conflicting_ids.txt`: local list of IDs whose recorded label differs between group annotations and repository gold.
-- `scripts/make_leakage.py`, `tests/test_make_leakage.py`, `tests/test_make_leakage_cli.py`: seeded validation-only ID overlays, hash checks and synthetic tests; not yet integrated with training.
+- `scripts/make_leakage.py`, `tests/test_make_leakage.py`, `tests/test_make_leakage_cli.py`: seeded validation-only ID overlays, hash checks and synthetic tests; used in training through `train.data.apply_leak_manifest` (E2) and `models/transformer.py` (E5).
 
 ## Week 4 TV1 files
 
 - `results/E10/README.md`, `results/E10/manifests/`: hướng dẫn E10, overlay ID và SHA-256.
 - `report/ch3_data.md`: bản nháp chương dữ liệu và giới hạn thực nghiệm.
 - `results/E0/seed1/run_previous_20261122.json`: metadata lần chạy E0 trước, giữ lại để đối chiếu.
+
+## Week 4 TV3 files
+
+- `configs/E12.yaml` and `configs/E6.yaml`: DistilBERT + P2 hard pseudo-labels (`pseudo_mode: hard`) and DistilBERT + P2 soft-label knowledge distillation (`pseudo_mode: soft`, `distill_alpha: 0.7`, `distill_temperature: 2.0`) configs.
+- `models/transformer.py` and `tests/test_transformer.py`: extended with `load_pseudo_labeled_examples` (hard argmax and temperature-scaled soft targets `softmax(letter_logp / T)`, strict SHA-256 check and 330 trial/test + FNS split exclusion guards), `distillation_kl_loss` ($\alpha \cdot T^2 \cdot \mathrm{KL}$), FNS-train-only class weights preservation, and 9-point validation grid search runner `run_e6_grid_search`.
+- `results/E12/seed{1,2,3}/{run.json,preds_validation.jsonl}`: Three-seed Tesla T4 validation outputs (`working_tree_dirty: false`) for hard pseudo-label student `E12` (`Macro-F1 = 0.8089 ± 0.0080`).
+- `results/E6/grid.md`, `results/E6/grid.json`, `results/E6/grid/T*_alpha*/seed1/{run.json,preds_validation.jsonl}`, and `results/E6/seed{1,2,3}/{run.json,preds_validation.jsonl}`: 9-point $(T \in \{1,2,4\} \times \alpha \in \{0.3,0.5,0.7\})$ validation grid search on seed 1 (selecting $T^*=2.0, \alpha^*=0.7$ with `val_macro_f1 = 0.8072`) and three-seed Tesla T4 validation outputs (`working_tree_dirty: false`) for soft-label distillation student `E6` (`Macro-F1 = 0.8051 ± 0.0060`).
+- `notebooks/week4_e12_and_e6_distillation.ipynb`: Colab T4 runner notebook for Tasks 3.13 (`E12` 3 seeds) and 3.14 (`E6` 9-point validation grid + 3 seeds) enforcing `working_tree_dirty: false`.
+- `report/ch2_transformer.md`: Chapter 2 draft (Vietnamese) covering Transformer & self-attention, DistilBERT (`E5` vs. `E7`), LLM `P2` logit extraction, and hard/soft distillation (`E12` vs. `E6`) with verified validation metrics.
+- `results/rq3_week4_contribution_report.md`: TV3 Week 4 (Sprint S2) completion, validation, and empirical evaluation report.

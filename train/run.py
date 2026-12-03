@@ -19,8 +19,9 @@ import models.bilstm_attention  # noqa: F401  (registers "bilstm_attention")
 import models.textcnn  # noqa: F401  (registers "textcnn")
 from models.embeddings import build_vocab, glove_embeddings, random_embeddings, unk_rate
 from models.registry import MODELS, register_model  # noqa: F401  (register_model re-exported for tests)
-from train.data import DEFAULT_RAW, LABELS, load_split_data
+from train.data import DEFAULT_RAW, LABELS, apply_leak_manifest, load_split_data
 from train.losses import build_loss
+from train.wandb_log import make_logger
 from train.loop import evaluate, make_loader, macro_f1, set_seed, train_model
 from train.runlog import run_metadata, write_json
 
@@ -61,10 +62,11 @@ def run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device):
     optimizer = torch.optim.Adam(model.parameters(), lr=tcfg["lr"])
     train_loader = make_loader(train_ex, encode, tcfg["batch_size"], shuffle=True, seed=seed)
     val_loader = make_loader(val_ex, encode, tcfg["batch_size"], shuffle=False, seed=seed)
+    logger = make_logger(cfg, seed, model)              # no-op unless WANDB_MODE=online/offline
     history, best_epoch = train_model(
         model, train_loader, val_loader, loss_fn, optimizer,
         max_epochs=tcfg["max_epochs"], patience=tcfg["early_stopping"]["patience"], device=device,
-        amp=tcfg.get("mixed_precision", False), grad_clip=tcfg.get("grad_clip"))
+        amp=tcfg.get("mixed_precision", False), grad_clip=tcfg.get("grad_clip"), logger=logger)
     ids, probs, labels, _ = evaluate(model, val_loader, device)
     out = Path(results_dir) / cfg["experiment"] / f"seed{seed}"
     write_preds(out / "preds_validation.jsonl", ids, probs)
@@ -74,8 +76,13 @@ def run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device):
     torch.save(model.state_dict(), ckpt)
     summary = {"best_epoch": best_epoch, "val_macro_f1": macro_f1(labels, probs.argmax(1)),
                "val_unk_rate": unk_rate(vocab, [t for _, t, _ in val_ex])}
-    write_json(out / "run.json", {**run_metadata(cfg, seed, started, cwd=root), "label_order": list(LABELS),
-                                  "embedding_stats": emb_stats, "history": history, **summary})
+    meta = run_metadata(cfg, seed, started, cwd=root)
+    leak = {"leak": data["leak"]} if "leak" in data else {}
+    write_json(out / "run.json", {**meta, "label_order": list(LABELS), "embedding_stats": emb_stats,
+                                  "history": history, **leak, **summary})
+    logger.finish({**summary, **leak, "commit": meta.get("commit"),
+                   "working_tree_dirty": meta.get("working_tree_dirty"),
+                   "split_sha256": cfg["data"]["split_sha256"], "libraries": meta.get("libraries")})
     return {"seed": seed, **summary}
 
 
@@ -85,6 +92,9 @@ def run_experiment(cfg, root=".", seeds=None, results_dir="results", checkpoint_
     dcfg = cfg["data"]
     data = load_split_data(root / dcfg["split_file"], dcfg["split_sha256"],
                            [root / p for p in dcfg.get("raw_files", DEFAULT_RAW)])
+    if dcfg.get("leak_manifest"):                      # E10: add validation donors to train
+        data = apply_leak_manifest(data, root / dcfg["leak_manifest"], dcfg.get("leak_manifest_sha256"),
+                                   dcfg["split_sha256"])
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     return [run_seed(cfg, data, seed, root, results_dir, checkpoint_dir, device)
             for seed in (seeds or cfg["seeds"])]
