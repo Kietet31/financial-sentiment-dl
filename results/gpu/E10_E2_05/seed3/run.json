@@ -1,0 +1,191 @@
+{
+  "commit": "60f0369804b6e1ca639a4b571c6d73a7af62edd4",
+  "working_tree_dirty": false,
+  "config": {
+    "experiment": "E10_E2_05",
+    "rq": "RQ1",
+    "data": {
+      "dataset": "zeroshot/twitter-financial-news-sentiment",
+      "split_file": "data/splits/cluster_split.jsonl",
+      "split_sha256": "8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa",
+      "max_len": 64,
+      "leak_manifest": "results/E10/manifests/leakage_5.json",
+      "leak_manifest_sha256": "447ee2b49cdd8debc4ef9a935fcbd1e06331ed6f89ff87dd8469265a149e77bb"
+    },
+    "model": {
+      "name": "bilstm_attention",
+      "embedding": "glove.6B.100d",
+      "embedding_trainable": true,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": true,
+      "pooling": "attention",
+      "dropout": 0.3
+    },
+    "train": {
+      "loss": "weighted_ce",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 64,
+      "max_epochs": 20,
+      "early_stopping": {
+        "metric": "val_macro_f1",
+        "patience": 3
+      },
+      "mixed_precision": true
+    },
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": 3,
+  "python": "3.13.16",
+  "libraries": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.3"
+  },
+  "gpu": "Tesla T4",
+  "started_at_utc": "2026-12-03T19:42:04.780122+00:00",
+  "finished_at_utc": "2026-12-03T19:42:56.664794+00:00",
+  "elapsed_seconds": 51.885,
+  "label_order": [
+    "bearish",
+    "neutral",
+    "bullish"
+  ],
+  "embedding_stats": {
+    "embedding": "glove.6B.100d",
+    "vocab_size": 13325,
+    "dim": 100,
+    "found_in_glove": 11378,
+    "type_oov_rate": 0.1459,
+    "train_token_oov_rate": 0.0272,
+    "top_oov": [
+      "marketscreener",
+      "brexit",
+      "covid",
+      "",
+      "cybertruck",
+      "wework",
+      "londonstockexchange",
+      "cnbcmakeit",
+      "abbvie",
+      "bopinion",
+      "jimcramer",
+      "luckin",
+      "vaping",
+      "️",
+      "nysemkt",
+      "ringcentral",
+      "usmca",
+      "viagogo",
+      "funko",
+      "tictoc"
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9211052869351978,
+      "val_loss": 0.7619743071276006,
+      "val_macro_f1": 0.6307669446081566,
+      "seconds": 3.691
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7052035764904322,
+      "val_loss": 0.6439715678934143,
+      "val_macro_f1": 0.6681469879984846,
+      "seconds": 4.002
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5615672857976267,
+      "val_loss": 0.6093505338907641,
+      "val_macro_f1": 0.6881648126919604,
+      "seconds": 3.176
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4741162727766794,
+      "val_loss": 0.6095277123914492,
+      "val_macro_f1": 0.7236214893773102,
+      "seconds": 3.166
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.3874370614026749,
+      "val_loss": 0.6038168430794291,
+      "val_macro_f1": 0.7274053206719401,
+      "seconds": 3.804
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3286167817224931,
+      "val_loss": 0.6122083232630438,
+      "val_macro_f1": 0.746618092838634,
+      "seconds": 3.934
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2824917451705487,
+      "val_loss": 0.5890488952964061,
+      "val_macro_f1": 0.7462639507149845,
+      "seconds": 3.218
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.24365435777659294,
+      "val_loss": 0.6121352229752001,
+      "val_macro_f1": 0.746991433613403,
+      "seconds": 3.172
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.21491042211559425,
+      "val_loss": 0.661024945981006,
+      "val_macro_f1": 0.758469394086454,
+      "seconds": 3.818
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.17704696666927183,
+      "val_loss": 0.8429937813283345,
+      "val_macro_f1": 0.7652716134526965,
+      "seconds": 3.983
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.1518594845454353,
+      "val_loss": 0.743458473461091,
+      "val_macro_f1": 0.7583785694340631,
+      "seconds": 3.192
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.12616245844523552,
+      "val_loss": 0.8830233554245039,
+      "val_macro_f1": 0.7639140831966982,
+      "seconds": 3.155
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.1060174968720733,
+      "val_loss": 0.8829399165263194,
+      "val_macro_f1": 0.7501947389383092,
+      "seconds": 3.873
+    }
+  ],
+  "leak": {
+    "manifest_sha256": "447ee2b49cdd8debc4ef9a935fcbd1e06331ed6f89ff87dd8469265a149e77bb",
+    "n_donors": 39,
+    "n_exposed": 90
+  },
+  "best_epoch": 10,
+  "val_macro_f1": 0.7652716134526965,
+  "val_unk_rate": 0.0555
+}

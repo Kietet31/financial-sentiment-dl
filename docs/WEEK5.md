@@ -63,9 +63,9 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 | # | Việc | Đầu ra | Xong khi | CP |
 | --- | --- | --- | --- | --- |
 | 2.21 | Loader đọc manifest E10 | `train/data.py` (`data.leak_manifest`) + test | Giữ train gốc, thêm donor validation vào train; chấm đủ 1.791 ID validation; kiểm tra SHA-256 manifest; dùng chung cho E5 (TV3) | ✅ 02/12 (`apply_leak_manifest`; TV3 gọi sau `load_split_data`) |
-| 2.22 | E10 cho E2: 5/10/20%, 3 seed | `configs/E10_E2_{05,10,20}.yaml`, `results/E10_E2_*` | Copy E2, chỉ thêm manifest; báo Macro-F1 toàn validation, nhóm lộ, nhóm sạch; so ghép cặp với E2 | CP7 |
+| 2.22 | E10 cho E2: 5/10/20%, 3 seed | `configs/E10_E2_{05,10,20}.yaml`, `results/E10_E2_*` | Copy E2, chỉ thêm manifest; báo Macro-F1 toàn validation, nhóm lộ, nhóm sạch; so ghép cặp với E2 | ✅ 04/12 (Colab T4, `results/rq1_validation.md`) |
 | 2.23 | E9 cho E2, 3 seed | `configs/E9_E2.yaml`, `results/gpu/E9_E2` | Copy E2, chỉ đổi `split_file` + SHA; chạy trên Colab GPU cùng E2 mốc chạy lại trên GPU (`notebooks/week5_rnn_e2_e9_e10_colab.ipynb`). `random_split.jsonl` đã có từ 14/11 (TV1) | ✅ 04/12 (Colab T4; `results/rq1_validation.md`) |
-| 2.24 | Bảng RQ1 tạm (validation) | `results/rq1_validation.md` | E2 sạch, E10 5/10/20%, E9; CI ghép cặp | CP7 |
+| 2.24 | Bảng RQ1 tạm (validation) | `results/rq1_validation.md` | E2 sạch, E10 5/10/20%, E9; CI ghép cặp | ✅ 04/12 (phần BiLSTM; E5 chờ TV3) |
 | 2.25 | Danh sách cấu hình chốt cho tuần 6 | `results/final_configs.md` | Mỗi thí nghiệm: config, commit, SHA split; mô hình nào chạy trên tập test nào | ✅ 04/12 |
 | 2.26 | Ghi log W&B (thầy yêu cầu), có gradient | `train/wandb_log.py` + test với W&B giả | Mỗi epoch: loss, Macro-F1; mỗi bước: chuẩn gradient theo tầng; histogram mỗi 50 bước; chỉ số và ID, không văn bản; tắt mặc định | ✅ 02/12 (chờ khóa W&B của trưởng nhóm để chạy online) |
 | 2.27 | Bộ robustness (viết sẵn, chạy trên validation) | `evaluate/robustness.py` + test | Biến đổi có seed: lỗi chính tả, đổi mã cổ phiếu, viết hoa; chỉ trên validation tuần này | S5 |
