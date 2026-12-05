@@ -22,10 +22,12 @@ TV1 phụ trách dữ liệu và thống kê. Giai đoạn S3 theo lịch bù l�
 - [x] **Viết `evaluate/run_test.py`.** Chỉ cho phép gọi tay với `--final-run`, từ chối nếu đã có `RUN_ONCE.json`. Kiểm tra đủ file và đúng ID theo bảng cấu hình đã chốt trước khi chấm. Dùng chung `evaluate.metrics.score` và `evaluate.stats.compare` cho Macro-F1, F1 từng lớp, ma trận nhầm lẫn, bootstrap ghép cặp và McNemar. Với suy giảm T1–T2 của E2 và E5, dùng bootstrap độc lập. Chỉ thực hiện các so sánh đã chốt. [Cấu hình và so sánh đã chốt](../results/final_configs.md)
 - [x] **Ghi kết quả và thông tin lần chạy.** Sinh `results/test/test_scores.json`, `test_results.md` và `RUN_ONCE.json` theo hướng dẫn. Bảng tiếng Việt ghi trung bình ± độ lệch chuẩn qua các seed và CI theo từng seed. Ghi thời điểm UTC, commit, trạng thái cây làm việc và SHA-256 của đầu vào.
 - [x] **Thêm `tests/test_run_test.py` với dữ liệu giả.** Kiểm tra hash hoặc số mẫu sai, thiếu cờ xác nhận, đã có dấu chạy, thiếu file dự đoán, CI bootstrap độc lập trên ví dụ nhỏ và một lượt chấm giả đủ ba đầu ra. Chạy bộ unit test theo hướng dẫn 1.25.
-- [ ] **Bàn giao qua PR lấy `main` làm base.** Cập nhật `MAP.md` cho các file mới, trạng thái 1.25 trong `docs/WEEK5.md` và quy trình hai giai đoạn trong `context/decisions.md`. Kiểm tra staged diff để tránh đưa dữ liệu thô, tiêu đề 2026, checkpoint hoặc bí mật vào repo.
+- [ ] **Bàn giao qua PR lấy `main` làm base.** Đã mở [PR #44](https://github.com/thienandinh29/financial-sentiment-dl/pull/44), cập nhật `MAP.md`, `docs/WEEK5.md`, `context/decisions.md` và rà staged diff. PR chờ thành viên khác review trước khi gộp.
 
 ## Điều kiện chuyển sang tuần 6
 
 - [ ] Xác nhận đủ checkpoint và file dự đoán theo cấu hình đã chốt trước khi chấm. TV1 phụ trách E0 (`seed1`) trên T1–T3 trong S4, fit lại TF-IDF và Logistic Regression chỉ trên train. Lần chấm thật dự kiến **07/12**, gọi tay đúng một lần sau khi nhóm bàn giao đủ đầu vào. Trong tuần 5 chỉ dùng validation cho thực nghiệm và dữ liệu giả để kiểm tra công cụ chấm.
 
 Ảnh chụp kết quả E5 từ PR #30 đã được tổng hợp cho RQ1. Trạng thái bàn giao checkpoint và dự đoán tuần 6 được kiểm tra riêng.
+
+Đã chuẩn bị PhraseBank AllAgree cục bộ từ revision cố định. Cả sáu file nguồn T1–T3 đều khớp SHA-256. Kiểm tra này chỉ đọc hash. [Thông tin lần tải](../results/downloads/phrasebank.json)
