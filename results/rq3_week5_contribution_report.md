@@ -1,66 +1,38 @@
-# Báo cáo Đóng góp Tuần 5 (TV3 — Transformer, E8 FinBERT, E9/E10 Leakage, W&B & ONNX)
+# Báo cáo Trạng thái Tuần 5 của TV3 (Đối chiếu `docs/guides/TV3-tuan5.md`, 04/12/2026)
 
-Tài liệu này báo cáo trung thực hiện trạng và kết quả thực nghiệm (toàn bộ chỉ trên **tập validation `1,791` mẫu**, **tuyệt đối chưa chạy hay chạm tập test**) cho **5 nhiệm vụ Tuần 5 của TV3** theo `docs/WEEK5.md` trên nhánh `tv3/week5`.
+Tài liệu này cập nhật trung thực hiện trạng Tuần 5 của TV3 theo **hướng dẫn mới nhất ngày 04/12/2026** ([TV3-tuan5.md](file:///c:/Users/ASUS/financial-sentiment-dl/docs/guides/TV3-tuan5.md)) trên nhánh `tv3/week5`.
 
 > [!WARNING]
-> 1. **INT8 Parity Fail (`E5_seed1_benchmark.json`):** `ONNX INT8` đạt latency `13.6939 ms` nhưng **`passed: false`** do `argmax_agreement = 0.948632 < 0.98` và `max_abs_logit_diff = 2.96965891 > 0.25`. Vì vậy **`onnx_fp32`** (`33.9219 ms`, `passed: true`) mới là định dạng đạt chuẩn triển khai.
-> 2. **Provenance Colab (`working_tree_dirty: true`):** Các artifact GPU từ Colab (`NVIDIA L4`, commit `0f4f290ac7`) ghi nhận `working_tree_dirty: true` vì `data/download.py` chạm `results/downloads/fns.json`, notebook Colab lấy tạm manifest từ `origin/week4_tv1` và tự vá tạm `_LogitsWrapper` trong `scripts/export_onnx.py`. Tất cả bản vá cần thiết đã được đưa chuẩn vào repo và sửa notebook để các lần chạy sau luôn giữ `working_tree_dirty: false`.
+> Máy cục bộ (Windows CPU) **không có GPU CUDA, không gắn được Google Drive (`MyDrive/fsdl_checkpoints/`), và không cài PyTorch/W&B**. Vì vậy mọi bước sửa repo, gộp `main`, archive bản dirty cũ, vá `setuptools` cho W&B và chuẩn bị notebook Colab đã hoàn tất cục bộ; **phần chạy GPU thực tế từ commit sạch, lưu 15 checkpoint lên Drive, log W&B `online` và cập nhật số liệu mới vào `results/final_configs.md` đang ở trạng thái Blocked (chờ người dùng chạy Colab)**.
 
 ---
 
-## 1. Bảng Trạng thái 5 Nhiệm vụ Tuần 5 (`docs/WEEK5.md`)
+## 1. Khác biệt chính giữa Báo cáo Cũ (`02/12`) và Hướng dẫn Mới (`04/12`)
 
-| Mã việc | Nhiệm vụ | Bằng chứng đã xác minh | Ghi chú / Hạng mục còn lại | Trạng thái |
-| :---: | :--- | :--- | :--- | :---: |
-| **3.18** | **Sửa PR #24 (`tv3/week4 -> main`)** | PR #24 **đã được trưởng nhóm gộp vào `main`** (`fe10e0e`); `tv3/week5` đã gộp lại `origin/main` (`dc275f7`) và giữ đủ hai bên trong `MAP.md`. | Câu hỏi riêng về provenance 51 dòng `double100_tv2.csv` (ai gán, gán khi nào) do con người trả lời trực tiếp nếu cần, không suy đoán. | **Complete (PR #24 merged; human question left to author)** |
-| **3.19** | **`E8` FinBERT (`ProsusAI/finbert`), 3 seeds** | `configs/E8.yaml` (copy `E5.yaml`, chỉ đổi `pretrained_name`), `ID2LABEL`/`LABEL2ID` chuẩn, `results/E8/seed{1,2,3}/{run.json,preds_validation.jsonl}`: **`0.8308 ± 0.0036`** (validation `1,791` mẫu; không chấm trên PhraseBank). | `working_tree_dirty: true` trên Colab L4 (`fns.json` thay đổi sau `data/download.py`). | **Complete (validation artifacts verified; dirty-flag caveat noted)** |
-| **3.20** | **`E9_E5` & `E10_E5_{05,10,20}`, 3 seeds mỗi cấu hình** | `configs/E9_E5.yaml` (`random_split.jsonl`, `SHA-256: 1d598f73...`) $\to$ **`0.8260 ± 0.0061`**; `configs/E10_E5_{05,10,20}.yaml` + `results/E10_E5_{05,10,20}/seed{1,2,3}/` (`0.8042 / 0.8095 / 0.8121`) + `subgroup_summary.json` đã tính lại khớp `results/E5/` gốc (`0.7968 / 0.8053 / 0.8068`). | Cần lưu ý `working_tree_dirty: true` do lấy tạm manifest TV1 (`origin/week4_tv1`); PR #25 vẫn chưa gộp lên `main`. | **Complete (validation + subgroup tables verified against committed E5)** |
-| **3.21** | **Opt-in W&B Logger cho Transformer** | `models/transformer.py` (`TransformerWandbLogger`, hỗ trợ cả `WANDB_MODE=online|offline` theo review PR #30 và `--wandb`, log `grad_norm/total` + từng tầng mỗi bước, histogram mỗi 50 bước, `reinit="finish_previous"`, chặn khóa văn bản) + unit test giả lập W&B. | Output Colab W&B offline `ch0l6ui2` chứng minh `wandb.init`, history sparklines (`epoch`, `grad_norm/embeddings`, `grad_norm/head`, `grad_norm/layer_0..5`) và summary cuối, nhưng file nhị phân `.wandb` không được đính kèm nên chưa kiểm tra trực tiếp `grad_hist/*` 50-step từ file offline (chỉ kiểm chứng qua mock unit test + code). | **Complete (code & mock tests; offline `.wandb` binary partial evidence)** |
-| **3.22** | **Xuất ONNX & benchmark CPU latency** | `scripts/export_onnx.py` (đã vá `_LogitsWrapper`, thêm `onnx_artifact_size_mb` cộng `.onnx.data`, `recommend_deployment_format`, `--preprocess-int8`, `--int8-op-types`), `tests/test_export_onnx.py`, `results/onnx/E5_seed1_benchmark.json`: PyTorch `61.4212 ms`, ONNX FP32 `33.9219 ms` (`passed: true`), ONNX INT8 `13.6939 ms` (**`passed: false`**, `argmax_agreement = 0.948632`). | Cần báo rõ INT8 **chưa đạt ngưỡng parity (`0.98`)**; triển khai chỉ dùng `onnx_fp32` trừ khi chạy thử `--preprocess-int8 --int8-op-types MatMul` đạt parity sau này. | **Partially complete (benchmark & pipeline verified; INT8 fails parity gate)** |
+1. **Bắt buộc chạy sạch đồng bộ trên một loại GPU:** Các kết quả cũ `E5`/`E7` (`a53d388`, T4, `working_tree_dirty: true`) và các kết quả Colab L4 ngày `02/12` (`0f4f290`, L4, `working_tree_dirty: true`) không được dùng làm kết quả chính thức hay đưa vào `results/final_configs.md`. Hướng dẫn `04/12` yêu cầu:
+   - Lưu trữ bản cũ vào `results/archive/` (không xóa);
+   - Chạy lại **cùng một commit sạch (`working_tree_dirty: false`) và cùng một loại GPU** (`T4` hoặc `L4`; nếu chọn `L4` phải chạy lại cả `E6` và `E12` trên `L4`);
+   - Lưu đủ **15 checkpoint** (`{E5, E6, E7, E8, E12}/seed{1,2,3}/best.pt`) vào Google Drive (`MyDrive/fsdl_checkpoints/`);
+   - Bật W&B `online` kèm bản vá `import setuptools` cho Python 3.13 trên Colab.
 
 ---
 
-## 2. Kết quả Thực nghiệm Tuần 5 trên Tập Validation (`1,791` mẫu)
+## 2. Trạng thái Từng Hạng mục (`docs/guides/TV3-tuan5.md` & `docs/WEEK5.md`)
 
-### 2.1. Tổng hợp `E5` (Tuần 3 baseline) vs `E8`, `E9_E5`, `E10_E5_{05,10,20}`
-
-| Thí nghiệm | Split / Thiết lập | Seed 1 | Seed 2 | Seed 3 | Mean ± SD (Val Macro-F1) | Bearish F1 | Neutral F1 | Bullish F1 | Mean Time (s) / Peak VRAM |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`E5`** *(mốc Tuần 3)* | `cluster_split` (sạch) | `0.7968` | `0.8053` | `0.8068` | **`0.8030 ± 0.0054`** | `0.7324` | `0.8915` | `0.7851` | `84.3 s` / `1.64 GB` |
-| **`E8`** *(FinBERT)* | `cluster_split` (`ProsusAI/finbert`) | `0.8328` | `0.8330` | `0.8267` | **`0.8308 ± 0.0036`** | `0.7786` | `0.9073` | `0.8066` | `118.7 s` / `2.86 GB` |
-| **`E9_E5`** *(Random Split)* | `random_split` (rò rỉ cận trùng tự nhiên) | `0.8253` | `0.8203` | `0.8323` | **`0.8260 ± 0.0061`** | `0.7632` | `0.9119` | `0.8028` | `69.0 s` / `1.65 GB` |
-| **`E10_E5_05`** | `cluster_split` + 5% rò rỉ (`39` donors $\to$ `90` exposed) | `0.8060` | `0.8063` | `0.8003` | **`0.8042 ± 0.0034`** | `0.7452` | `0.8888` | `0.7785` | `64.5 s` / `1.65 GB` |
-| **`E10_E5_10`** | `cluster_split` + 10% rò rỉ (`113` donors $\to$ `180` exposed) | `0.8132` | `0.8028` | `0.8125` | **`0.8095 ± 0.0058`** | `0.7457` | `0.8934` | `0.7895` | `66.4 s` / `1.65 GB` |
-| **`E10_E5_20`** | `cluster_split` + 20% rò rỉ (`292` donors $\to$ `359` exposed) | `0.8136` | `0.8083` | `0.8145` | **`0.8121 ± 0.0034`** | `0.7453` | `0.8920` | `0.7991` | `66.3 s` / `1.65 GB` |
-
-- **Đối chiếu ghép cặp `E8 - E5` (`evaluate.stats.compare`, `1,000` bootstrap trên `1,791` mẫu validation):**
-  - Seed 1: `+0.0360` (`95% CI: [0.0174, 0.0517]`, Exact McNemar `p = 9.174e-05`)
-  - Seed 2: `+0.0277` (`95% CI: [0.0094, 0.0448]`, Exact McNemar `p = 0.002518`)
-  - Seed 3: `+0.0199` (`95% CI: [0.0040, 0.0398]`, Exact McNemar `p = 0.04498`)
-  - $\to$ `ProsusAI/finbert` cải thiện có ý nghĩa thống kê trên validation FNS (`+2.78 pp` trung bình), đặc biệt ở `bearish` (`0.7324` $\to$ `0.7786`). *(Nhắc lại quy tắc `SPEC.md`: không đánh giá `E8` trên PhraseBank).*
-- **`E9_E5` (`random_split`) vs `E5` (`cluster_split`):** Khác tập con đánh giá (`1,791` mẫu ngẫu nhiên vs `1,791` mẫu phân cụm), `E9_E5` đạt `0.8260 ± 0.0061` (cao hơn `E5` `+2.30 pp`), phù hợp với hiện tượng rò rỉ cận trùng tự nhiên train–validation (`138` cặp trong `data/splits/summary.json`).
-
-### 2.2. Phân tích Phân nhóm `E10_E5_{05,10,20}` (Đã tính lại chuẩn theo `results/E5/` chính thức)
-
-| Cấu hình | Toàn validation (`n=1,791`)<br>Leaked (`Δ vs E5`) | Nhóm lộ (`exposed`, `n=90/180/359`)<br>Base $\to$ Leaked (`Δ`) | Bản sao chính xác (`exact`, `n=39/113/292`)<br>Base $\to$ Leaked (`Δ`) | Gần trùng (`near_only`, `n=51/67/67`)<br>Base $\to$ Leaked (`Δ`) | Nhóm sạch (`clean`, `n=1,701/1,611/1,432`)<br>Base $\to$ Leaked (`Δ`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **`E10_E5_05`** | `0.8042` (`+0.0012`) | `0.8283` $\to$ `0.9091` (**`+0.0808`**) | `0.8376` $\to$ `0.9482` (**`+0.1106`**) | `0.8191` $\to$ `0.8773` (`+0.0582`) | `0.8015` $\to$ `0.7982` (`-0.0034`) |
-| **`E10_E5_10`** | `0.8095` (`+0.0065`) | `0.8076` $\to$ `0.8817` (**`+0.0741`**) | `0.8196` $\to$ `0.9235` (**`+0.1038`**) | `0.7888` $\to$ `0.8182` (`+0.0294`) | `0.8025` $\to$ `0.8016` (`-0.0008`) |
-| **`E10_E5_20`** | `0.8121` (`+0.0092`) | `0.8338` $\to$ `0.9245` (**`+0.0907`**) | `0.8439` $\to$ `0.9441` (**`+0.1003`**) | `0.7888` $\to$ `0.8434` (`+0.0547`) | `0.7951` $\to$ `0.7844` (`-0.0107`) |
-
-- **Kết luận khoa học rõ rệt:** Độ thổi phồng Macro-F1 khi rò rỉ validation tập trung hoàn toàn ở nhóm `exposed` (`+7.41` đến `+9.07 pp`), mạnh nhất ở `exact` (`+10.03` đến `+11.06 pp`, `p_McNemar = 0.0` cả 3 seeds ở mức 20%), trong khi nhóm `clean` không những không cải thiện mà giảm nhẹ ở mức 20% (`-1.07 pp`).
-- *(Ghi chú đính chính dữ liệu:* Trong lúc chạy Colab, cell W&B demo trước đó đã ghi đè `results/E5/seed1/` tạm thời thành `0.7975` trước khi tính `subgroup_summary.json`. Trong repo này, `subgroup_summary.json` cả 3 mức đã được tính lại hoàn toàn bằng code đối chiếu với `results/E5/seed{1,2,3}/preds_validation.jsonl` gốc đã khóa = `0.7968 / 0.8053 / 0.8068`).*
+| Hạng mục | Trạng thái | Bằng chứng & File liên quan | Phần còn thiếu (cần Colab / Drive) |
+| :--- | :---: | :--- | :--- |
+| **3.18 & Bước 1: Gộp `main` (`5c4588b`) vào `tv3/week5`** | **Complete** *(riêng câu hỏi nhân sự PR #24 để tác giả tự trả lời)* | PR #24 đã gộp vào `main` (`fe10e0e`). Merge commit `306ec34` đưa đủ `labeling/gold_final.csv`, `results/E10/manifests/leakage_{5,10,20}.json`, `results/final_configs.md`, `docs/guides/TV3-tuan5.md`, `train/wandb_log.py` vào `tv3/week5`. | Câu hỏi riêng về ai đã gán 51 dòng `double100_tv2.csv` và khi nào: chưa có bằng chứng trong repo, không suy đoán. |
+| **Bước 2: Archive bản dirty cũ** | **Complete** | Commit `0ffe885`: chuyển nguyên vẹn sang [results/archive/](file:///c:/Users/ASUS/financial-sentiment-dl/results/archive/E5_dirty_a53d388/seed1/run.json) (`E5_dirty_a53d388`, `E7_dirty_a53d388`, `E8_dirty_0f4f290_L4`, `E9_E5_dirty_0f4f290_L4`, `E10_E5_{05,10,20}_dirty_0f4f290_L4`), ghi dòng quyết định trong `context/decisions.md`. | — |
+| **Bước 3–5 & 3.19 / 3.20: Chạy sạch `E5`, `E7`, `E8`, `E9_E5`, `E10_E5_{05,10,20}` + `E6`/`E12` & lưu Drive** | **Blocked (chờ Colab GPU + Drive)** | Code, config, test và notebook [week5_e8_e9_e10_and_onnx.ipynb](file:///c:/Users/ASUS/financial-sentiment-dl/notebooks/week5_e8_e9_e10_and_onnx.ipynb) sẵn sàng chạy từ commit sạch, ghi ra `/content/week5_clean_results` để giữ `working_tree_dirty: false`. | Người dùng cần chạy Ô 1–6 trên Colab GPU (ước lượng ~35–50 phút tùy T4/L4), xác minh 15 file `best.pt` (~4.6 GB) trên Drive và tích hợp ZIP mới về repo. |
+| **Bước 6 & 3.21: W&B (`setuptools` + `WANDB_MODE=online`)** | **Partially complete (Code xong; run W&B sạch chờ Colab)** | Commit `c421354`: `TransformerWandbLogger` đã import `setuptools` trước `wandb`, bật qua `WANDB_MODE=online|offline` và `--wandb`, gắn `tags`, log `grad_norm/total` + từng tầng mỗi bước, histogram mỗi 50 bước, pass unit test giả lập. | Chạy `online` thực tế trên Colab với Secret `WANDB_API_KEY` cho các lần chạy sạch mới. |
+| **3.22: ONNX Export & CPU Latency Benchmark** | **Partially complete (Script xong; INT8 parity fail ở bản benchmark L4 cũ)** | [scripts/export_onnx.py](file:///c:/Users/ASUS/financial-sentiment-dl/scripts/export_onnx.py), [tests/test_export_onnx.py](file:///c:/Users/ASUS/financial-sentiment-dl/tests/test_export_onnx.py), [results/onnx/E5_seed1_benchmark.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/onnx/E5_seed1_benchmark.json): `ONNX FP32` (`33.92 ms`, `passed: true`); `ONNX INT8` (`13.69 ms`, **`passed: false`**, `argmax_agreement = 0.948632 < 0.98`). | Tùy chọn chạy lại benchmark trên checkpoint `E5/seed1/best.pt` sạch mới ở Ô 6 (không chặn khóa test Tuần 6). |
+| **Bước 7: Cập nhật `results/final_configs.md` & PR #30** | **Partially complete (PR #30 sẽ cập nhật ngay; `final_configs.md` chờ kết quả sạch)** | Branch `tv3/week5` chuẩn bị đẩy commit sạch; không điền số dirty cũ vào `results/final_configs.md`. | Chỉ điền cột "Lần chạy validation" của `E5, E7, E8, E9_E5, E10_E5_*` (và `E6, E12` nếu chạy lại) vào `results/final_configs.md` sau khi tích hợp ZIP sạch. |
 
 ---
 
-## 3. Kết quả ONNX Export & Benchmark CPU (`results/onnx/E5_seed1_benchmark.json`)
+## 3. Kiểm chứng Trạng thái Checkpoint (`E5`, `E6`, `E7`, `E8`, `E12`)
 
-Benchmark chạy trên `1,791` mẫu validation (parity) và batch-1 CPU latency (`num_threads = 1`, `warmup = 20`, `num_samples = 200`):
-
-| Biến thể | Val Macro-F1 | Median CPU Latency | P95 Latency | Max \|Δ logit\| | Argmax Agreement | Parity Threshold (`passed`) | Ghi chú kích thước |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **PyTorch FP32 (CPU)** | `0.7975` | `61.4212 ms` | `77.0750 ms` | — | — | Baseline | Checkpoint trên Colab L4 run (`seed1` mới) |
-| **ONNX FP32 (CPU)** | `0.7975` | `33.9219 ms` (**`1.81x`**) | `58.1331 ms` | `2.289e-05` | `1.000000` | **`true`** | `onnx_fp32_size_mb: 0.06` *(lỗi ghi nhận của PyTorch 2.x khi lưu weight ra sidecar `.onnx.data` ngoài; đã sửa bằng `onnx_artifact_size_mb` cho các lần sau)* |
-| **ONNX INT8 (dynamic QInt8)** | `0.7957` | `13.6939 ms` (**`4.49x`**) | `24.3658 ms` | **`2.969659`** | **`0.948632`** | **`false`** | `64.112 MB`; `5.14%` mẫu validation bị lật nhãn dù Macro-F1 tổng chỉ giảm `0.18 pp` $\to$ **không đạt cổng parity** (`>= 0.98`) |
-
-- Vì `argmax_agreement = 0.948632 < 0.98` và `max_abs_prob_diff = 0.769910`, `scripts/export_onnx.py` đã bổ sung `recommend_deployment_format()` luôn chọn **`onnx_fp32`** thay vì `onnx_int8` khi INT8 không qua parity, đồng thời bổ sung tùy chọn `--preprocess-int8 --int8-op-types MatMul` để thử giảm sai số lượng tử hóa nếu muốn dùng INT8 trong Sprint sau.
+- **Máy cục bộ Windows hiện tại:** Thư mục `checkpoints/` **không tồn tại** (`NO LOCAL checkpoints/ DIR`).
+- **`E5`, `E7`:** Bắt buộc **chạy lại từ commit sạch** và lưu `seed{1,2,3}/best.pt` lên Google Drive (`/content/drive/MyDrive/fsdl_checkpoints/`).
+- **`E8`:** Chưa có checkpoint trên Drive; chạy sạch 3 seeds và lưu lên Drive.
+- **`E6`, `E12`:** Lần chạy Tuần 4 trước (`1606687`, Tesla T4, `working_tree_dirty: false`) được lưu tạm trong phiên Colab VM, **không thể xác minh tồn tại hay khả năng đọc lại từ máy cục bộ**. Ô 4 trong notebook tự kiểm tra Drive: nếu không còn đủ `6` file `best.pt` trên Drive (hoặc nếu chọn chạy **NVIDIA L4**), notebook sẽ kiểm tra SHA-256 kho `data/raw/headlines_2026/headlines.jsonl` (`28bd2f3d...`) và tự động chạy lại `E12` + `E6` cùng GPU/commit để lưu lên Drive (không dò lưới lại).
