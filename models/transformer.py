@@ -155,6 +155,10 @@ class TransformerWandbLogger:
 
     def _get_wandb(self):
         if self._wandb is None:
+            try:
+                import setuptools  # noqa: F401  # Python 3.12+/3.13 Colab needs distutils shim for wandb
+            except ImportError:
+                pass
             import wandb  # lazy import so local runs without wandb stay unaffected
 
             self._wandb = wandb
@@ -179,6 +183,7 @@ class TransformerWandbLogger:
             "project": self.project,
             "group": str(cfg.get("experiment")),
             "name": f"{cfg.get('experiment')}-seed{seed}",
+            "tags": [str(cfg.get("experiment")), str(cfg.get("rq", ""))],
             "config": safe_cfg,
             "reinit": "finish_previous",
         }

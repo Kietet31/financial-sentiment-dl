@@ -662,6 +662,7 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
         logger_on.start(self.e8, seed=2)
         self.assertEqual(len(fake_wb_on.inits), 1)
         self.assertEqual(fake_wb_on.inits[0]["name"], "E8-seed2")
+        self.assertEqual(fake_wb_on.inits[0]["tags"], ["E8", "RQ3"])
         self.assertEqual(fake_wb_on.inits[0]["reinit"], "finish_previous")
         model = FakeGradModel()
         norms, _ = compute_layer_grad_norms(model)
