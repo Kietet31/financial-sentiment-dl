@@ -39,7 +39,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 | Thư mục | Nội dung | Phụ trách |
 | --- | --- | --- |
-| `plan/` | Checklist TV1: `plan_tv1_week2.md`, `plan_tv1_week3.md` và `plan_tv1_week4.md` | TV1 |
+| `plan/` | Checklist TV1: `plan_tv1_week2.md`, `plan_tv1_week3.md`, `plan_tv1_week4.md` và `plan_tv1_week5.md` | TV1 |
 | `context/` | Quyết định đã chốt và lý do (`decisions.md`) | Cả nhóm |
 | `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss), `E9_E2.yaml` (E2 trên `random_split.jsonl`), `E10_E2_{05,10,20}.yaml` (E10 rò rỉ trên E2, đọc manifest của TV1); `E5.yaml` (DistilBERT fine-tune); `E6.yaml` (DistilBERT + chưng cất nhãn mềm LLM); `E7.yaml` (DistilBERT đóng băng encoder); `E8.yaml` (FinBERT); `E9_E5.yaml` (DistilBERT trên `random_split.jsonl`); `E10_E5_{05,10,20}.yaml` (DistilBERT rò rỉ validation Option-A); `E12.yaml` (DistilBERT + nhãn cứng LLM) | Theo RQ |
 | `data/` | Script tải dữ liệu, `splits/` (split + SHA-256); quy tắc trong `data/README.md` | TV1 |
@@ -146,6 +146,13 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `notebooks/week4_e12_and_e6_distillation.ipynb`: Colab T4 runner notebook for Tasks 3.13 (`E12` 3 seeds) and 3.14 (`E6` 9-point validation grid + 3 seeds) enforcing `working_tree_dirty: false`.
 - `report/ch2_transformer.md`: Chapter 2 draft (Vietnamese) covering Transformer & self-attention, DistilBERT (`E5` vs. `E7`), LLM `P2` logit extraction, and hard/soft distillation (`E12` vs. `E6`) with verified validation metrics.
 - `results/rq3_week4_contribution_report.md`: TV3 Week 4 (Sprint S2) completion, validation, and empirical evaluation report.
+
+## Week 5 TV1 files
+
+- `evaluate/test_sets.py` loads locked T1–T3 sources with SHA-256 verification.
+- `evaluate/run_test.py` is the manual week 6 scorer. It publishes `results/test/test_scores.json`, `test_results.md` and `RUN_ONCE.json` after validating the prediction matrix.
+- `tests/test_run_test.py` exercises the loader and scorer with synthetic inputs.
+- `models/tfidf_lr.py --predict-test` is the manual week 6 prediction entry point for E0 seed 1. `tests/test_tfidf_lr.py` checks its output contract with synthetic inputs.
 
 ## Week 5 TV3 files
 

@@ -49,7 +49,7 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 | 1.22 | Split ngẫu nhiên cho E9 | `data/splits/random_split.jsonl` (chỉ `id,split`) + SHA-256 | 70/15/15 ngẫu nhiên có seed trên **cùng 11.931 ID**, không xét cụm, theo thiết kế chốt ở CP7a (xem ghi chú); ghi số cặp gần trùng nằm hai phía train–validation; ghi dòng `context/decisions.md` "split chỉ cho thí nghiệm E9, không thay split cụm" | CP7a |
 | 1.23 | Gói phân xử + biên bản | `labeling/adjudication.csv` | 34 dòng, mỗi dòng có nhãn cuối và lý do | CP7a |
 | 1.24 | Khóa gold | `labeling/gold_final.csv` + SHA-256 + test kiểm tra 300 ID, đủ nhãn, khớp phân xử | Ghi trong `context/decisions.md` | CP7 |
-| 1.25 | Script chạy test tuần 6 (chưa chạy) — hướng dẫn: `docs/guides/TV1-tuan5.md` | `evaluate/test_sets.py`, `evaluate/run_test.py` + test **chỉ với dữ liệu giả** | Nhận danh sách file dự đoán và SHA-256 gold đã khóa; chấm ba tập test; bootstrap + McNemar; **chỉ chạy khi gọi tay** | CP7 |
+| 1.25 | Đã triển khai công cụ chấm tuần 6 và kiểm tra trên dữ liệu giả | `evaluate/test_sets.py`, `evaluate/run_test.py`, `tests/test_run_test.py` | Xác minh SHA-256 nguồn và đủ 75 file dự đoán đúng ID trước khi chấm. Lượt chấm thật chờ bàn giao đầu vào và gọi tay với `--final-run`. | CP7 |
 | 1.26 | Cập nhật chương 3 | `report/ch3_data.md` | Phần gán nhãn theo quyết định 02/12, kappa 0,51, phân xử, giới hạn file nhóm không có lý do | CP7 |
 
 > **Ghi chú 1.22 — chọn một trong hai thiết kế E9, chốt ở CP7a:**

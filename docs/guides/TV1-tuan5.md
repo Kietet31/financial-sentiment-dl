@@ -4,8 +4,8 @@ Viết ngày 04/12/2026. Gold đã khóa (`labeling/gold_final.csv`, SHA-256 `63
 (`results/final_configs.md`). Việc của bạn: viết **script chấm test** và **test cho script đó bằng dữ liệu giả**.
 Script được viết và kiểm tra bây giờ, nhưng **chỉ chạy thật một lần, bằng tay**, ở S4.
 
-**Hạn:** script + test gộp vào `main` **tối Thứ Bảy 05/12**. Chạy thật: **Thứ Hai 07/12**, khi đủ checkpoint
-(TV3 xong Chủ Nhật 06/12). Nhánh: `tv1/week5`, một PR, **base là `main`**.
+**Hạn:** script + test gộp vào `Kaorichan/week5` **tối Thứ Bảy 05/12**. Chạy thật: **Thứ Hai 07/12**, khi đủ checkpoint
+(TV3 xong Chủ Nhật 06/12). Nhánh nguồn `tv1/week5` bàn giao qua một PR vào `Kaorichan/week5`.
 
 ## Quy tắc không được phá
 
@@ -104,4 +104,4 @@ hash thật ở bảng trên.
 - [ ] Không có lệnh nào chạy `run_test` ngoài lệnh gõ tay `--final-run`
 - [ ] Chưa từng chạy `--final-run` (thư mục `results/test/` chưa có `RUN_ONCE.json`)
 - [ ] Không có văn bản tiêu đề 2026 trong repo
-- [ ] PR base là `main`
+- [ ] PR base là `Kaorichan/week5`

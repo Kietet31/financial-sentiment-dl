@@ -9,6 +9,16 @@ import yaml
 from evaluate.metrics import read_preds, validation_gold
 
 
+def macro_f1(truth, predicted):
+    """Compute unrounded Macro-F1 over all three classes for arrays of class indices."""
+    scores = []
+    for label in range(3):
+        tp = np.count_nonzero((truth == label) & (predicted == label))
+        denominator = np.count_nonzero(truth == label) + np.count_nonzero(predicted == label)
+        scores.append(2 * tp / denominator if denominator else 0.0)
+    return float(np.mean(scores))
+
+
 def compare(pred_a, pred_b, gold, repetitions=1000, seed=1):
     """Compare aligned ID->probabilities maps against ID->class; return B minus A and CI."""
     if not gold or set(pred_a) != set(gold) or set(pred_b) != set(gold):
@@ -21,14 +31,6 @@ def compare(pred_a, pred_b, gold, repetitions=1000, seed=1):
         raise ValueError("Gold labels must be 0, 1 or 2")
     a = np.asarray([np.argmax(pred_a[i]) for i in ids])
     b = np.asarray([np.argmax(pred_b[i]) for i in ids])
-
-    def macro_f1(truth, predicted):
-        scores = []
-        for label in range(3):
-            tp = np.count_nonzero((truth == label) & (predicted == label))
-            denominator = np.count_nonzero(truth == label) + np.count_nonzero(predicted == label)
-            scores.append(2 * tp / denominator if denominator else 0.0)
-        return float(np.mean(scores))
 
     difference = macro_f1(y, b) - macro_f1(y, a)
     rng = np.random.default_rng(seed)

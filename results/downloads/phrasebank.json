@@ -72,5 +72,42 @@
         "bytes": 391667
       }
     ]
+  },
+  {
+    "commit": "c1a2f593cd878242db740e42b59398a4d629d7dc",
+    "working_tree_dirty": false,
+    "config": {
+      "source": {
+        "repo_id": "takala/financial_phrasebank",
+        "repo_type": "dataset",
+        "revision": "8d3fe0c36d5feec6b3cc5e455b0fcb4820fb9964",
+        "files": [
+          "data/FinancialPhraseBank-v1.0.zip"
+        ]
+      },
+      "source_manifest_sha256": "db3483f5ff61723fd7645b77099e31ca85bb1ca4cd0f12668a6628531b97f7b7"
+    },
+    "seed": 1,
+    "python": "3.11.9",
+    "libraries": {
+      "huggingface_hub": "2.4.0"
+    },
+    "gpu": "not used (CPU data preparation)",
+    "completed_at_utc": "2026-12-05T08:47:48.114295+00:00",
+    "elapsed_seconds": 3.881,
+    "downloads": [
+      {
+        "filename": "data/FinancialPhraseBank-v1.0.zip",
+        "sha256": "0e1a06c4900fdae46091d031068601e3773ba067c7cecb5b0da1dcba5ce989a6",
+        "bytes": 681890
+      }
+    ],
+    "outputs": [
+      {
+        "path": "data/raw/phrasebank/allagree.jsonl",
+        "sha256": "6eaede7aa7f0c6b42b5fbbca64a6fc7e73a450261a487f31143643eaa0def7d8",
+        "bytes": 391667
+      }
+    ]
   }
 ]
