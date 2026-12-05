@@ -41,3 +41,7 @@ mlruns/
 Thumbs.db
 .vscode/
 .idea/
+
+# Build outputs for the submission (report PDF, slides, zip)
+submission/build/
+Nhom*.zip

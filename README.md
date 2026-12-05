@@ -52,14 +52,36 @@ lập bên dưới khi đã có lệnh.
 
 ## Tái lập
 
-Mỗi thí nghiệm chạy bằng một lệnh, ví dụ (sẽ có từ tuần 2–3):
+Mỗi thí nghiệm chạy bằng một lệnh:
 
 ```bash
-python -m train.run --config configs/E2.yaml --seed 1
+python data/download.py                                   # tải dữ liệu công khai (revision ghim ở data/sources.json)
+python -m train.run --config configs/E2.yaml --seed 1     # RNN/CNN: E1–E4, E9, E10, E13
+python -m unittest discover -s tests                      # kiểm tra nhanh toàn repo
+python scripts/plot_curves.py results/E1 results/gpu/E2 --out results/figures
 ```
 
 Mỗi lần chạy ghi lại commit Git, file cấu hình, seed, phiên bản thư viện, GPU và
-thời gian. Ba tập test (trong miền, 2026, PhraseBank) chỉ chạy **một lần** ở tuần 6.
+thời gian vào `results/<E>/seed<k>/run.json`. Ba tập test (trong miền, 2026, PhraseBank) chỉ chạy **một lần** ở tuần 6.
+
+Bảng nào do lệnh nào sinh ra:
+
+| Kết quả | Lệnh / nơi tạo | File |
+| --- | --- | --- |
+| RNN/CNN E1–E4, E13 (CPU) | `python -m train.run --config configs/<E>.yaml --seed <k>` | `results/<E>/seed<k>/` |
+| E2, E9, E10 trên GPU | notebook `notebooks/week5_rnn_e2_e9_e10_colab.ipynb` (Colab T4) | `results/gpu/` |
+| Transformer E5–E7, E12 và nhãn mềm | notebook `notebooks/week3_*.ipynb`, `week4_*.ipynb` (Colab T4) | `results/E5…E12/`, `results/llm_soft_labels/` |
+| Bootstrap, McNemar | `evaluate/stats.py` | `results/rq*_validation.md` |
+| Đường cong huấn luyện | `scripts/plot_curves.py` | `results/figures/` |
+
+Tiêu đề 2026 cần pipeline thu thập riêng (không thuộc repo), nên các bảng trên tập 2026 chỉ tái lập được từ ID và nhãn đã lưu.
+Checkpoint không nằm trong repo; link tải ở `submission/LIEN_KET_VA_NGUON.md`.
+
+## Trạng thái giữa kỳ (05/12/2026)
+
+Kết quả hiện có là trên **validation**; test chưa chạy. Báo cáo bản nháp: `report/` (chương 1–5, phụ lục);
+kế hoạch gói nộp: [docs/MIDTERM.md](docs/MIDTERM.md). Việc chưa xong: DistilBERT cho RQ1, E8, chạy lại E5/E7 sạch,
+ba tập test, phân tích lỗi, ONNX, demo.
 
 ## Dữ liệu
 
@@ -88,6 +110,8 @@ Văn bản tiêu đề 2026 thuộc các nhà xuất bản và **không được
 
 ## Ghi nhận hỗ trợ AI
 
-Nhóm sử dụng trợ lý AI (Claude) để xây dựng pipeline thu thập dữ liệu, soạn proposal,
-kế hoạch và khung dự án. Nhãn do LLM tạo chỉ dùng để huấn luyện, không dùng để đánh
-giá. Chi tiết sẽ ghi trong báo cáo cuối kỳ.
+Nhóm sử dụng trợ lý AI (Claude, qua Claude Code) để viết và sửa mã, viết test, soạn tài liệu
+kế hoạch và bản nháp báo cáo; thành viên xem lại, chạy và chịu trách nhiệm. Nhãn vàng của tập test
+2026 do thành viên gán tay, không dùng AI. Nhãn do LLM (Qwen2.5-7B) tạo chỉ dùng để huấn luyện,
+không dùng để đánh giá. Chi tiết: [report/phu_luc.md](report/phu_luc.md) và
+[submission/LIEN_KET_VA_NGUON.md](submission/LIEN_KET_VA_NGUON.md).

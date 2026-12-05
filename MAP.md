@@ -41,16 +41,16 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | --- | --- | --- |
 | `plan/` | Checklist TV1: `plan_tv1_week2.md`, `plan_tv1_week3.md`, `plan_tv1_week4.md` và `plan_tv1_week5.md` | TV1 |
 | `context/` | Quyết định đã chốt và lý do (`decisions.md`) | Cả nhóm |
-| `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss), `E10_E2_{05,10,20}.yaml` (E10 rò rỉ trên E2, đọc manifest của TV1); `E5.yaml` (DistilBERT fine-tune); `E6.yaml` (DistilBERT + chưng cất nhãn mềm LLM); `E7.yaml` (DistilBERT đóng băng encoder); `E12.yaml` (DistilBERT + nhãn cứng LLM) | Theo RQ |
+| `configs/` | Mỗi thí nghiệm một YAML; `E2.yaml` là mẫu; `E1.yaml` (TextCNN); `E3.yaml` (BiLSTM max-pooling), `E4.yaml` (embedding ngẫu nhiên), `E13.yaml` (focal loss), `E9_E2.yaml` (E2 trên `random_split.jsonl`), `E10_E2_{05,10,20}.yaml` (E10 rò rỉ trên E2, đọc manifest của TV1); `E5.yaml` (DistilBERT fine-tune); `E6.yaml` (DistilBERT + chưng cất nhãn mềm LLM); `E7.yaml` (DistilBERT đóng băng encoder); `E8.yaml` (FinBERT); `E9_E5.yaml` (DistilBERT trên `random_split.jsonl`); `E10_E5_{05,10,20}.yaml` (DistilBERT rò rỉ validation Option-A); `E12.yaml` (DistilBERT + nhãn cứng LLM) | Theo RQ |
 | `data/` | Script tải dữ liệu, `splits/` (split + SHA-256); quy tắc trong `data/README.md` | TV1 |
 | `labeling/` | Hướng dẫn gán nhãn, nhãn test 2026 (không kèm văn bản), kappa | TV1 |
-| `models/` | TextCNN, BiLSTM-Attention, Transformer (`transformer.py` cho E5, E6, E7, E8, E12), nhãn mềm LLM (`llm_soft_labels.py`), chưng cất; `tokenizer.py` tách từ, `embeddings.py` từ điển + GloVe cho RNN/CNN; `registry.py` tên mô hình → hàm dựng; `textcnn.py` (E1); `bilstm_attention.py` (E2, E3) | TV2, TV3 |
+| `models/` | TextCNN, BiLSTM-Attention, Transformer (`transformer.py` cho E5, E6, E7, E8, E9_E5, E10_E5_*, E12, hỗ trợ manifest E10 & opt-in W&B), nhãn mềm LLM (`llm_soft_labels.py`), chưng cất; `tokenizer.py` tách từ, `embeddings.py` từ điển + GloVe cho RNN/CNN; `registry.py` tên mô hình → hàm dựng; `textcnn.py` (E1); `bilstm_attention.py` (E2, E3) | TV2, TV3 |
 | `train/` | Vòng huấn luyện chung: `data.py` đọc split (kiểm SHA-256), `losses.py`, `loop.py`, `runlog.py`, `run.py` (`python -m train.run --config ...`) | TV2 |
 | `evaluate/` | Metric (`metrics.py`), bootstrap, McNemar, robustness | TV1, TV3 |
 | `inference/` | ONNX, latency, FastAPI, Dockerfile | TV3, TV2 |
 | `app/` | Demo Gradio | TV3 |
-| `notebooks/` | Notebook thiết lập Colab (`notebooks/colab_setup.ipynb`), đánh giá prompt P1/P2/P3 (`notebooks/llm_prompts.ipynb`), chạy E5/E7 + nhãn mềm P2 (`notebooks/week3_transformer_and_soft_labels.ipynb`), và chạy E12/E6 (`notebooks/week4_e12_and_e6_distillation.ipynb`) | TV3 |
-| `scripts/` | EDA, tiện ích dữ liệu; `review_pairs.py` chia kiểm tay 100 cặp gần trùng cho nhiều người rồi gộp kết quả (TV2 thêm, TV1 duyệt); `dedup.py` cặp/cụm gần trùng, `export_headlines.py` xuất tiêu đề 2026 từ pipeline (TV2) | TV1 |
+| `notebooks/` | Notebook thiết lập Colab (`notebooks/colab_setup.ipynb`), đánh giá prompt P1/P2/P3 (`notebooks/llm_prompts.ipynb`), chạy E5/E7 + nhãn mềm P2 (`notebooks/week3_transformer_and_soft_labels.ipynb`), chạy E12/E6 (`notebooks/week4_e12_and_e6_distillation.ipynb`), và chạy E8/E9/E10 + ONNX Tuần 5 (`notebooks/week5_e8_e9_e10_and_onnx.ipynb`) | TV3 |
+| `scripts/` | EDA, tiện ích dữ liệu; `review_pairs.py`, `dedup.py`, `export_headlines.py` (TV1/TV2); `export_onnx.py` xuất ONNX FP32/INT8 & đo latency CPU (TV3) | TV1, TV3 |
 | `tests/` | Test nhỏ cho từng thay đổi hành vi (`python -m unittest`) | Cả nhóm |
 | `report/` | Bản nháp các chương báo cáo (tiếng Việt): `ch2_rnn_cnn.md` (TV2), `ch2_transformer.md` (TV3) | Theo chương |
 | `results/` | Bảng kết quả, log, hình (không checkpoint); `results/smoke/` (`env.json`, `distilbert.json`, `qwen.json`, `gpu_budget.md`, `contribution_report.md`); `results/E1`–`E4/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`, `vocab.json`), `results/rq2_validation.md` (bảng RQ2 tạm + so ghép cặp E3/E4 với E2); `results/E5/seed{1,2,3}/`, `results/E6/seed{1,2,3}/` (kèm `grid.md`, `grid.json`, `grid/T*_alpha*/seed1/`), `results/E7/seed{1,2,3}/`, và `results/E12/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`); `results/llm_soft_labels/` (`p2_soft_labels.jsonl`, `run.json`) | Cả nhóm |
@@ -86,6 +86,15 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `labeling/gold_final.csv` (**khóa 04/12**, SHA-256 `637c9827…`) and `labeling/adjudication.csv`: the 300 final test gold labels and the 34 team adjudications (`id,final_label,reason`, no headline text); `tests/test_gold_final.py` fails if the locked file changes.
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
 - `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` (and TV1's `tv1_double100.csv`, if present) against `assignment.csv`, and the group-approved additions.
+
+## Midterm submission files
+
+- `docs/MIDTERM.md`: proposed plan for the midterm package — requirement-by-requirement status, risks, two submission scenarios, report/slide outline, order of work, open questions.
+- `submission/THANH_VIEN.md`, `submission/LIEN_KET_VA_NGUON.md`: templates for the member/contribution table and for download links, data/model sources and AI tools used (fill in before submitting).
+- `scripts/make_submission.py`, `tests/test_make_submission.py`: build `Nhom??_TenDeTai_HoTen_MaSV.zip` from git-tracked files only; refuses `.env`, `data/raw`, checkpoints, ONNX.
+- `report/ch1_intro.md`, `ch4_results.md`, `ch5_conclusion.md`, `phu_luc.md`: midterm draft chapters (validation results only; places marked **[CẬP NHẬT]** change after TV3's clean reruns). `phu_luc.md` holds the AI-tool disclosure, sources and reproduction steps.
+- `scripts/build_report.py`, `tests/test_build_report.py`: merge all `report/*.md` into `submission/build/BaoCao_giuaky.html` and `.pdf` (Edge/Chrome headless; MathJax from CDN, needs internet). `submission/build/` is gitignored; pass it to `make_submission.py --extra`.
+- `scripts/plot_curves.py`, `tests/test_plot_curves.py`: loss and validation Macro-F1 per epoch from `run.json` history; figures in `results/figures/curves_<E>.png`.
 
 ## Week 2 TV3 files
 
@@ -144,3 +153,15 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `evaluate/run_test.py` is the manual week 6 scorer. It publishes `results/test/test_scores.json`, `test_results.md` and `RUN_ONCE.json` after validating the prediction matrix.
 - `tests/test_run_test.py` exercises the loader and scorer with synthetic inputs.
 - `models/tfidf_lr.py --predict-test` is the manual week 6 prediction entry point for E0 seed 1. `tests/test_tfidf_lr.py` checks its output contract with synthetic inputs.
+
+## Week 5 TV3 files
+
+- `configs/E8.yaml`: FinBERT (`ProsusAI/finbert`) config copied from `E5.yaml` (changes only `experiment` and `pretrained_name`; must never evaluate on PhraseBank per `SPEC.md`).
+- `configs/E9_E5.yaml`: `E5` DistilBERT on frozen `data/splits/random_split.jsonl` (`SHA-256: 1d598f73...`) for natural near-duplicate leakage (`RQ1`).
+- `configs/E10_E5_05.yaml`, `configs/E10_E5_10.yaml`, `configs/E10_E5_20.yaml`: `E5` DistilBERT Option-A validation leakage configs pointing to `results/E10/manifests/leakage_{5,10,20}.json` with pinned SHA-256 hashes.
+- `models/transformer.py` & `tests/test_transformer.py`: extended with canonical `ID2LABEL`/`LABEL2ID`, `load_leak_manifest`, `apply_leak_manifest`, `evaluate_e10_groups` (subgroups `all`/`exposed`/`clean`/`exact`/`near_only` + `evaluate.stats.compare`), `TransformerWandbLogger` (off by default, supports `WANDB_MODE=online|offline` and `--wandb`, imports `setuptools` for Colab Python 3.13, logs `tags`, `grad_norm/total` + per-layer L2 norms every step and histograms every 50 steps), and integration artifact tests covering `results/archive/` and clean reruns.
+- `scripts/export_onnx.py` & `tests/test_export_onnx.py`: ONNX FP32 + dynamic INT8 export (`checkpoints/onnx/...`, gitignored), PyTorch 2.x `_LogitsWrapper`, external `.onnx.data` sizing (`onnx_artifact_size_mb`), validation-only parity check (`check_parity`), deployment format gating (`recommend_deployment_format`), and batch-1 CPU latency benchmarking (`benchmark_cpu_latency`) with unit + artifact tests.
+- `results/archive/{E5_dirty_a53d388,E7_dirty_a53d388,E8_dirty_0f4f290_L4,E9_E5_dirty_0f4f290_L4,E10_E5_{05,10,20}_dirty_0f4f290_L4}/`: Archived prior dirty runs preserved untouched for historical audit per `docs/guides/TV3-tuan5.md` before clean single-GPU/single-commit reruns.
+- `results/onnx/E5_seed1_benchmark.json`: `E5` seed-1 ONNX validation parity + CPU latency benchmark (`FP32 passed: true` at `33.92 ms`, `INT8 passed: false` with `argmax_agreement = 0.948632` at `13.69 ms` vs PyTorch `61.42 ms`).
+- `notebooks/week5_e8_e9_e10_and_onnx.ipynb`: Colab clean-rerun notebook following `docs/guides/TV3-tuan5.md` (`E5, E7, E6/E12, E8, E9_E5, E10_E5_{05,10,20}` from one clean commit & one GPU type, saving verified `best.pt` checkpoints to Google Drive, W&B online/offline support, isolated output directory so `working_tree_dirty == False`).
+- `results/rq3_week5_contribution_report.md`: TV3 Week 5 status report updated against the 04/12 `docs/guides/TV3-tuan5.md` checklist.
