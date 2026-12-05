@@ -49,7 +49,7 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 | 1.22 | Split ngẫu nhiên cho E9 | `data/splits/random_split.jsonl` (chỉ `id,split`) + SHA-256 | 70/15/15 ngẫu nhiên có seed trên **cùng 11.931 ID**, không xét cụm, theo thiết kế chốt ở CP7a (xem ghi chú); ghi số cặp gần trùng nằm hai phía train–validation; ghi dòng `context/decisions.md` "split chỉ cho thí nghiệm E9, không thay split cụm" | CP7a |
 | 1.23 | Gói phân xử + biên bản | `labeling/adjudication.csv` | 34 dòng, mỗi dòng có nhãn cuối và lý do | CP7a |
 | 1.24 | Khóa gold | `labeling/gold_final.csv` + SHA-256 + test kiểm tra 300 ID, đủ nhãn, khớp phân xử | Ghi trong `context/decisions.md` | CP7 |
-| 1.25 | Script chạy test tuần 6 (chưa chạy) | `evaluate/run_test.py` + test **chỉ với dữ liệu giả** | Nhận danh sách file dự đoán và SHA-256 gold đã khóa; chấm ba tập test; bootstrap + McNemar; **chỉ chạy khi gọi tay** | CP7 |
+| 1.25 | Script chạy test tuần 6 (chưa chạy) — hướng dẫn: `docs/guides/TV1-tuan5.md` | `evaluate/test_sets.py`, `evaluate/run_test.py` + test **chỉ với dữ liệu giả** | Nhận danh sách file dự đoán và SHA-256 gold đã khóa; chấm ba tập test; bootstrap + McNemar; **chỉ chạy khi gọi tay** | CP7 |
 | 1.26 | Cập nhật chương 3 | `report/ch3_data.md` | Phần gán nhãn theo quyết định 02/12, kappa 0,51, phân xử, giới hạn file nhóm không có lý do | CP7 |
 
 > **Ghi chú 1.22 — chọn một trong hai thiết kế E9, chốt ở CP7a:**
@@ -63,10 +63,10 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 | # | Việc | Đầu ra | Xong khi | CP |
 | --- | --- | --- | --- | --- |
 | 2.21 | Loader đọc manifest E10 | `train/data.py` (`data.leak_manifest`) + test | Giữ train gốc, thêm donor validation vào train; chấm đủ 1.791 ID validation; kiểm tra SHA-256 manifest; dùng chung cho E5 (TV3) | ✅ 02/12 (`apply_leak_manifest`; TV3 gọi sau `load_split_data`) |
-| 2.22 | E10 cho E2: 5/10/20%, 3 seed | `configs/E10_E2_{05,10,20}.yaml`, `results/E10_E2_*` | Copy E2, chỉ thêm manifest; báo Macro-F1 toàn validation, nhóm lộ, nhóm sạch; so ghép cặp với E2 | CP7 |
-| 2.23 | E9 cho E2, 3 seed | `configs/E9_E2.yaml`, `results/gpu/E9_E2` | Copy E2, chỉ đổi `split_file` + SHA; chạy trên Colab GPU cùng E2 mốc chạy lại trên GPU (`notebooks/week5_rnn_e2_e9_e10_colab.ipynb`). `random_split.jsonl` đã có từ 14/11 (TV1) | CP7 |
-| 2.24 | Bảng RQ1 tạm (validation) | `results/rq1_validation.md` | E2 sạch, E10 5/10/20%, E9; CI ghép cặp | CP7 |
-| 2.25 | Danh sách cấu hình chốt cho tuần 6 | `results/final_configs.md` | Mỗi thí nghiệm: config, commit, SHA split; mô hình nào chạy trên tập test nào | CP7 |
+| 2.22 | E10 cho E2: 5/10/20%, 3 seed | `configs/E10_E2_{05,10,20}.yaml`, `results/E10_E2_*` | Copy E2, chỉ thêm manifest; báo Macro-F1 toàn validation, nhóm lộ, nhóm sạch; so ghép cặp với E2 | ✅ 04/12 (Colab T4, `results/rq1_validation.md`) |
+| 2.23 | E9 cho E2, 3 seed | `configs/E9_E2.yaml`, `results/gpu/E9_E2` | Copy E2, chỉ đổi `split_file` + SHA; chạy trên Colab GPU cùng E2 mốc chạy lại trên GPU (`notebooks/week5_rnn_e2_e9_e10_colab.ipynb`). `random_split.jsonl` đã có từ 14/11 (TV1) | ✅ 04/12 (Colab T4; `results/rq1_validation.md`) |
+| 2.24 | Bảng RQ1 tạm (validation) | `results/rq1_validation.md` | E2 sạch, E10 5/10/20%, E9; CI ghép cặp | ✅ 04/12 (phần BiLSTM; E5 chờ TV3) |
+| 2.25 | Danh sách cấu hình chốt cho tuần 6 | `results/final_configs.md` | Mỗi thí nghiệm: config, commit, SHA split; mô hình nào chạy trên tập test nào | ✅ 04/12 |
 | 2.26 | Ghi log W&B (thầy yêu cầu), có gradient | `train/wandb_log.py` + test với W&B giả | Mỗi epoch: loss, Macro-F1; mỗi bước: chuẩn gradient theo tầng; histogram mỗi 50 bước; chỉ số và ID, không văn bản; tắt mặc định | ✅ 02/12 (chờ khóa W&B của trưởng nhóm để chạy online) |
 | 2.27 | Bộ robustness (viết sẵn, chạy trên validation) | `evaluate/robustness.py` + test | Biến đổi có seed: lỗi chính tả, đổi mã cổ phiếu, viết hoa; chỉ trên validation tuần này | S5 |
 
@@ -90,12 +90,12 @@ Không viết code tự động chạy test (quy tắc 1). Không ai mở `label
 
 ### CP7a — Thứ Năm 03/12
 - [ ] PR #24, #25 đã sửa và gộp
-- [ ] Phân xử 34 ID xong, `labeling/adjudication.csv`
+- [x] Phân xử 34 ID xong, `labeling/adjudication.csv` (04/12, cả ba thành viên trên cuộc gọi)
 - [ ] Thiết kế E9 chốt (a/b); `random_split.jsonl` + SHA-256
 - [ ] Loader E10 trên `main`
 
 ### CP7 ◆ — Thứ Sáu 04/12
-- [ ] Gold khóa: `labeling/gold_final.csv` + SHA-256
+- [x] Gold khóa: `labeling/gold_final.csv` + SHA-256 `637c9827…` (04/12)
 - [ ] E9, E10 cho E2 và E5; E8
-- [ ] `results/final_configs.md` (mọi lựa chọn đã chốt)
+- [x] `results/final_configs.md` (mọi lựa chọn đã chốt, 04/12; còn E5/E7 chạy lại sạch, E8, E10)
 - [ ] PLAN.md tuần 5 đã đánh dấu `[x]`

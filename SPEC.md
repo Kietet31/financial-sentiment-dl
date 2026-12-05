@@ -13,7 +13,7 @@ McNemar bổ sung; báo cáo mức chênh nhỏ nhất phát hiện được v�
 
 | RQ | Giả thuyết | Bác bỏ khi |
 | --- | --- | --- |
-| RQ1 rò rỉ | Macro-F1 tăng đơn điệu theo tỷ lệ bản gần trùng của test nằm trong train | Đường phẳng hoặc CI của chênh 0% → 20% chứa 0 |
+| RQ1 rò rỉ | Macro-F1 tăng đơn điệu theo tỷ lệ ID validation bị lộ vào train (E10, đo trên validation theo quyết định 23/11; test không dùng cho RQ1) | Đường phẳng hoặc CI của chênh 0% → 20% chứa 0 |
 | RQ2 kiến trúc | Bỏ attention hoặc GloVe làm giảm Macro-F1; focal loss tăng F1 lớp thiểu số | CI của chênh so với E2 chứa 0 |
 | RQ3 ngoài phân phối | Mô hình học trên tweet suy giảm trên tiêu đề báo 2026; nhãn mềm (chưng cất) giúp hơn nhãn cứng | CI suy giảm chứa 0, hoặc E6 không hơn E12 |
 
