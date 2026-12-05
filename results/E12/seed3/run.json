@@ -1,5 +1,5 @@
 {
-  "commit": "1606687c1999f330e4acdf1fc8ee06c060377485",
+  "commit": "c99ba937b1d9d664bed0c6f6b5e33893eeb368cf",
   "working_tree_dirty": false,
   "config": {
     "experiment": "E12",
@@ -50,9 +50,9 @@
     "transformers": "5.20.2"
   },
   "gpu": "Tesla T4",
-  "started_at_utc": "2026-11-27T06:42:46.312613+00:00",
-  "finished_at_utc": "2026-11-27T06:44:29.073396+00:00",
-  "elapsed_seconds": 102.761,
+  "started_at_utc": "2026-12-05T10:50:27.535082+00:00",
+  "finished_at_utc": "2026-12-05T10:52:09.711502+00:00",
+  "elapsed_seconds": 102.176,
   "label_order": [
     "bearish",
     "neutral",
@@ -70,33 +70,33 @@
       "train_loss": 0.7863127916446595,
       "val_loss": 0.5660820609444284,
       "val_macro_f1": 0.724844392463751,
-      "seconds": 23.303
+      "seconds": 24.222
     },
     {
       "epoch": 2,
       "train_loss": 0.4013761819068661,
       "val_loss": 0.5460888903145016,
       "val_macro_f1": 0.7531457236659352,
-      "seconds": 23.039
+      "seconds": 23.808
     },
     {
       "epoch": 3,
       "train_loss": 0.25818535364243456,
       "val_loss": 0.5281573622204084,
       "val_macro_f1": 0.7856018760589273,
-      "seconds": 22.874
+      "seconds": 24.132
     },
     {
       "epoch": 4,
       "train_loss": 0.17832632255374922,
       "val_loss": 0.552451805732125,
       "val_macro_f1": 0.8061716470512138,
-      "seconds": 22.98
+      "seconds": 23.946
     }
   ],
   "best_epoch": 4,
   "val_macro_f1": 0.8061716470512138,
-  "peak_gpu_mem_gb": 1.649,
+  "peak_gpu_mem_gb": 1.641,
   "pseudo_stats": {
     "pseudo_labels_path": "results/llm_soft_labels/p2_soft_labels.jsonl",
     "pseudo_labels_sha256": "df036722c4b0489c56a6cec10ae20ba2136460118fe0f6119fc9a89de49f9805",
