@@ -1,7 +1,7 @@
 """Merge the report chapters (report/*.md) into one HTML file and, if Edge or Chrome is found, a PDF.
 
 Usage:
-    python scripts/build_report.py --out submission/build --group "[số nhóm]" --leader "[Họ tên]"
+    python scripts/build_report.py --out submission/build --group 3 --members "Tên 1 · Tên 2 · Tên 3"
 
 Images are embedded, so the HTML is a single file. Formulas ($...$ and $$...$$) are rendered by
 MathJax loaded from a CDN, so building the PDF needs internet access. Order of chapters is CHAPTERS.
@@ -80,17 +80,17 @@ def render_chapter(path: Path) -> str:
     return embed_images(restore_math(body, spans), path.parent)
 
 
-def cover(group: str, leader: str) -> str:
+def cover(group: str, members: str) -> str:
     return (
         '<div class="cover"><h1 style="page-break-before:auto">BÁO CÁO GIỮA KỲ — HỌC SÂU</h1>'
         "<h2>Phân tích cảm xúc tiêu đề tin tài chính có kiểm soát rò rỉ dữ liệu</h2>"
-        f"<p>Nhóm {html.escape(group)} — Nhóm trưởng: {html.escape(leader)}</p>"
+        f"<p>Nhóm {html.escape(group)}</p><p>{html.escape(members)}</p>"
         "<p>Bản nháp giữa kỳ, 05/12/2026 — kết quả trên validation, chưa chạy test</p></div>"
     )
 
 
-def build_html(group: str, leader: str) -> str:
-    parts = [cover(group, leader)] + [render_chapter(ROOT / "report" / c) for c in CHAPTERS]
+def build_html(group: str, members: str) -> str:
+    parts = [cover(group, members)] + [render_chapter(ROOT / "report" / c) for c in CHAPTERS]
     return (
         '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo giữa kỳ</title>'
         f"<style>{CSS}</style>"
@@ -117,12 +117,12 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("submission/build"))
     ap.add_argument("--group", default="[số nhóm]")
-    ap.add_argument("--leader", default="[Họ tên nhóm trưởng]")
+    ap.add_argument("--members", default="[Họ tên các thành viên]", help="names shown on the cover")
     ap.add_argument("--no-pdf", action="store_true")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     html_path = (a.out / "BaoCao_giuaky.html").resolve()
-    html_path.write_text(build_html(a.group, a.leader), encoding="utf-8")
+    html_path.write_text(build_html(a.group, a.members), encoding="utf-8")
     print(f"wrote {html_path}")
     browser = None if a.no_pdf else find_browser()
     if browser:
