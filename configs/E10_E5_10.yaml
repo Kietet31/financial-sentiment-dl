@@ -1,0 +1,36 @@
+# E10_E5_10 — DistilBERT with 10% Option-A validation leakage manifest (Week 5 Task 3.20).
+# Copied from E5.yaml with ONLY experiment, rq, data.leak_manifest, and data.leak_manifest_sha256 changed.
+# Requires TV1 Option-A manifest results/E10/manifests/leakage_10.json (exact=113, near_only=67, exposed=180, clean=1611).
+experiment: E10_E5_10
+rq: RQ1
+
+data:
+  dataset: zeroshot/twitter-financial-news-sentiment
+  split_file: data/splits/cluster_split.jsonl   # frozen split (PR #10), checked by SHA-256
+  split_sha256: 8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa
+  leak_manifest: results/E10/manifests/leakage_10.json
+  leak_manifest_sha256: 79da6b7d543145b876566b097a84dd8d4bcdd9175402c8c7df46095242ab4fa8
+  max_len: 64
+
+model:
+  name: transformer
+  pretrained_name: distilbert/distilbert-base-uncased
+  num_labels: 3
+  dropout: 0.3
+  freeze_encoder: false
+
+train:
+  loss: weighted_ce
+  optimizer: adamw
+  lr: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  batch_size: 32
+  max_epochs: 4
+  grad_clip: 1.0
+  early_stopping:
+    metric: val_macro_f1
+    patience: 3
+  mixed_precision: true
+
+seeds: [1, 2, 3]
