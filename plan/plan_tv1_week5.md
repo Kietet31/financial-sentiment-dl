@@ -31,3 +31,5 @@ TV1 phụ trách dữ liệu và thống kê. Giai đoạn S3 theo lịch bù l�
 Ảnh chụp kết quả E5 từ PR #30 đã được tổng hợp cho RQ1. Trạng thái bàn giao checkpoint và dự đoán tuần 6 được kiểm tra riêng.
 
 Đã chuẩn bị PhraseBank AllAgree cục bộ từ revision cố định. Cả sáu file nguồn T1–T3 đều khớp SHA-256. Kiểm tra này chỉ đọc hash. [Thông tin lần tải](../results/downloads/phrasebank.json)
+
+Đã chuẩn bị lệnh giai đoạn A cho E0 ở S4: `python -m models.tfidf_lr --predict-test`. Lệnh fit trên train và ghi ba file dự đoán cùng SHA-256 vào `results/test/E0/seed1/`. Kiểm tra trên dữ liệu giả đã qua. Lần tái lập E0 trên validation cho Macro-F1 0,7095521992 và file dự đoán trùng từng byte với bản đã khóa.
