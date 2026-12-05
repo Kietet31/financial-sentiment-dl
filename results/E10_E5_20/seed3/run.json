@@ -1,0 +1,112 @@
+{
+  "commit": "c99ba937b1d9d664bed0c6f6b5e33893eeb368cf",
+  "working_tree_dirty": false,
+  "config": {
+    "experiment": "E10_E5_20",
+    "rq": "RQ1",
+    "data": {
+      "dataset": "zeroshot/twitter-financial-news-sentiment",
+      "split_file": "data/splits/cluster_split.jsonl",
+      "split_sha256": "8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa",
+      "leak_manifest": "results/E10/manifests/leakage_20.json",
+      "leak_manifest_sha256": "3236c5c7940183eac7b3072ef7c00f2e0d6e8f4ba713bb2dc28c3a0d5bed2840",
+      "max_len": 64
+    },
+    "model": {
+      "name": "transformer",
+      "pretrained_name": "distilbert/distilbert-base-uncased",
+      "num_labels": 3,
+      "dropout": 0.3,
+      "freeze_encoder": false
+    },
+    "train": {
+      "loss": "weighted_ce",
+      "optimizer": "adamw",
+      "lr": 2e-05,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "batch_size": 32,
+      "max_epochs": 4,
+      "grad_clip": 1.0,
+      "early_stopping": {
+        "metric": "val_macro_f1",
+        "patience": 3
+      },
+      "mixed_precision": true
+    },
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": 3,
+  "python": "3.13.16",
+  "libraries": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.3",
+    "transformers": "5.20.2"
+  },
+  "gpu": "Tesla T4",
+  "started_at_utc": "2026-12-05T11:23:40.258282+00:00",
+  "finished_at_utc": "2026-12-05T11:25:18.577443+00:00",
+  "elapsed_seconds": 98.319,
+  "label_order": [
+    "bearish",
+    "neutral",
+    "bullish"
+  ],
+  "model_stats": {
+    "freeze_encoder": false,
+    "total_params": 66955779,
+    "trainable_params": 66955779,
+    "frozen_params": 0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7945739999991188,
+      "val_loss": 0.5513382438821942,
+      "val_macro_f1": 0.7462142402170944,
+      "seconds": 21.665
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.40573313806415945,
+      "val_loss": 0.4988673173602502,
+      "val_macro_f1": 0.777210741395658,
+      "seconds": 21.703
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.26459675484434236,
+      "val_loss": 0.47749284986408647,
+      "val_macro_f1": 0.8101789978955334,
+      "seconds": 21.861
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.18621135104280329,
+      "val_loss": 0.4942571364929728,
+      "val_macro_f1": 0.81102823558794,
+      "seconds": 22.339
+    }
+  ],
+  "best_epoch": 4,
+  "val_macro_f1": 0.81102823558794,
+  "peak_gpu_mem_gb": 1.647,
+  "leak_stats": {
+    "manifest_seed": 1,
+    "manifest_sha256": "3236c5c7940183eac7b3072ef7c00f2e0d6e8f4ba713bb2dc28c3a0d5bed2840",
+    "original_train_count": 8349,
+    "donor_count": 292,
+    "leaked_train_count": 8641,
+    "validation_count": 1791,
+    "n_exposed": 359,
+    "n_clean": 1432,
+    "n_exact": 292,
+    "n_near_only": 67
+  }
+}

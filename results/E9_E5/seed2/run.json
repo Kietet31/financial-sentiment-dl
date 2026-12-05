@@ -1,0 +1,98 @@
+{
+  "commit": "c99ba937b1d9d664bed0c6f6b5e33893eeb368cf",
+  "working_tree_dirty": false,
+  "config": {
+    "experiment": "E9_E5",
+    "rq": "RQ1",
+    "data": {
+      "dataset": "zeroshot/twitter-financial-news-sentiment",
+      "split_file": "data/splits/random_split.jsonl",
+      "split_sha256": "1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b",
+      "max_len": 64
+    },
+    "model": {
+      "name": "transformer",
+      "pretrained_name": "distilbert/distilbert-base-uncased",
+      "num_labels": 3,
+      "dropout": 0.3,
+      "freeze_encoder": false
+    },
+    "train": {
+      "loss": "weighted_ce",
+      "optimizer": "adamw",
+      "lr": 2e-05,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "batch_size": 32,
+      "max_epochs": 4,
+      "grad_clip": 1.0,
+      "early_stopping": {
+        "metric": "val_macro_f1",
+        "patience": 3
+      },
+      "mixed_precision": true
+    },
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": 2,
+  "python": "3.13.16",
+  "libraries": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.3",
+    "transformers": "5.20.2"
+  },
+  "gpu": "Tesla T4",
+  "started_at_utc": "2026-12-05T11:07:41.848963+00:00",
+  "finished_at_utc": "2026-12-05T11:09:12.034230+00:00",
+  "elapsed_seconds": 90.185,
+  "label_order": [
+    "bearish",
+    "neutral",
+    "bullish"
+  ],
+  "model_stats": {
+    "freeze_encoder": false,
+    "total_params": 66955779,
+    "trainable_params": 66955779,
+    "frozen_params": 0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.805307609940135,
+      "val_loss": 0.5507615970407099,
+      "val_macro_f1": 0.7356084701538371,
+      "seconds": 21.205
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.4404790827700843,
+      "val_loss": 0.45167451500393435,
+      "val_macro_f1": 0.7882568842859617,
+      "seconds": 21.245
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2842200356895359,
+      "val_loss": 0.4425875067561116,
+      "val_macro_f1": 0.8164240391474408,
+      "seconds": 21.089
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.20140293484705624,
+      "val_loss": 0.4377697199657934,
+      "val_macro_f1": 0.8253148713674118,
+      "seconds": 21.163
+    }
+  ],
+  "best_epoch": 4,
+  "val_macro_f1": 0.8253148713674118,
+  "peak_gpu_mem_gb": 1.648
+}
