@@ -101,6 +101,20 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 - [ ] TV3: rà soát slide và demo
 - [ ] TV1: nộp bài trên Google Classroom
 
+## Nộp giữa kỳ (ĐỀ XUẤT 05/12, chờ nhóm duyệt)
+
+Thiết kế gói nộp, trạng thái từng yêu cầu và thứ tự làm: [docs/MIDTERM.md](docs/MIDTERM.md).
+
+- [ ] Cả nhóm: trả lời câu hỏi mở (hạn nộp, số nhóm, tên đề tài, MSSV nhóm trưởng, % đóng góp)
+- [ ] TV1, TV3: đổi base PR #44 sang `main`; gộp #30 và #44
+- [ ] TV2, TV3: tải checkpoint lên Drive/HF; chạy lại E5, E7 sạch
+- [x] TV2: `scripts/plot_curves.py` và hình `results/figures/` (chưa commit)
+- [ ] TV2: `inference/predict.py`
+- [x] TV2: README mục tái lập và ghi nhận AI (chưa commit)
+- [x] Bản nháp báo cáo ch1, ch4, ch5, phụ lục và slide 15 trang (chưa commit; `scripts/build_report.py` ghép ra PDF)
+- [ ] Cả nhóm: cập nhật số E5/E7/E8 vào ch4 và slide sau khi TV3 chạy lại; poster; điền `submission/*`
+- [ ] TV1: dựng zip bằng `scripts/make_submission.py` và nộp
+
 ### Tiến độ TV1 S1/S2 (22/11)
 
 - E0 validation: lần 22/11 Macro-F1 0,7096, cây làm việc có thay đổi; chạy lại 26/11 từ commit sạch `865ac25` cho cùng Macro-F1 và file dự đoán, metadata tại `results/E0/seed1/`.
