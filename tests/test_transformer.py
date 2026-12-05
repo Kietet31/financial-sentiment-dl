@@ -480,17 +480,17 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
             self.assertAlmostEqual(macro_f1_np([0, 2], [0, 2]), 2.0 / 3.0, places=4)
 
     def test_integrated_e5_and_e7_results_artifacts(self):
-        expected_macros = {
-            ("E5", 1): 0.7968,
-            ("E5", 2): 0.8053,
-            ("E5", 3): 0.8068,
-            ("E7", 1): 0.5939,
-            ("E7", 2): 0.5898,
-            ("E7", 3): 0.5901,
+        archived_macros = {
+            ("E5", "E5_dirty_a53d388", 1): 0.7968,
+            ("E5", "E5_dirty_a53d388", 2): 0.8053,
+            ("E5", "E5_dirty_a53d388", 3): 0.8068,
+            ("E7", "E7_dirty_a53d388", 1): 0.5939,
+            ("E7", "E7_dirty_a53d388", 2): 0.5898,
+            ("E7", "E7_dirty_a53d388", 3): 0.5901,
         }
         reference_ids = None
-        for (exp, seed), exp_f1 in expected_macros.items():
-            seed_dir = Path("results") / exp / f"seed{seed}"
+        for (exp, archive_dir, seed), exp_f1 in archived_macros.items():
+            seed_dir = Path("results") / "archive" / archive_dir / f"seed{seed}"
             run_path = seed_dir / "run.json"
             pred_path = seed_dir / "preds_validation.jsonl"
             self.assertTrue(run_path.is_file(), f"Missing {run_path}")
@@ -518,6 +518,25 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
                 reference_ids = set(preds.keys())
             else:
                 self.assertEqual(set(preds.keys()), reference_ids)
+
+        # If clean Week 5 reruns exist in results/{E5,E7}, verify strict clean provenance + recomputed Macro-F1
+        from evaluate.metrics import validation_gold
+
+        gold = validation_gold(self.e5)
+        for exp in ("E5", "E7"):
+            exp_dir = Path("results") / exp
+            if not exp_dir.is_dir():
+                continue
+            for seed in (1, 2, 3):
+                run_path = exp_dir / f"seed{seed}" / "run.json"
+                pred_path = exp_dir / f"seed{seed}" / "preds_validation.jsonl"
+                self.assertTrue(run_path.is_file(), f"Missing clean rerun {run_path}")
+                self.assertTrue(pred_path.is_file(), f"Missing clean rerun {pred_path}")
+                run_data = json.loads(run_path.read_text(encoding="utf-8"))
+                self.assertFalse(run_data["working_tree_dirty"], f"{run_path} must be clean")
+                preds = read_preds(pred_path)
+                self.assertEqual(set(preds), set(gold))
+                self.assertEqual(score(preds, gold)["macro_f1"], round(float(run_data["val_macro_f1"]), 4))
 
     def test_integrated_e12_and_e6_artifacts(self):
         expected_week4 = {
@@ -682,7 +701,7 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
     def test_integrated_week5_validation_artifacts(self):
         from evaluate.metrics import validation_gold
 
-        expected_runs = {
+        archived_runs = {
             ("E8", 1): 0.8328,
             ("E8", 2): 0.8330,
             ("E8", 3): 0.8267,
@@ -708,8 +727,9 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
             "E9_E5": validation_gold(self.e9_e5),
             "cluster": validation_gold(self.e5),
         }
-        for (exp, seed), exp_f1 in expected_runs.items():
-            seed_dir = Path("results") / exp / f"seed{seed}"
+        for (exp, seed), exp_f1 in archived_runs.items():
+            archive_name = f"{exp}_dirty_0f4f290_L4"
+            seed_dir = Path("results") / "archive" / archive_name / f"seed{seed}"
             run_path = seed_dir / "run.json"
             pred_path = seed_dir / "preds_validation.jsonl"
             self.assertTrue(run_path.is_file(), f"Missing {run_path}")
@@ -742,12 +762,41 @@ class TransformerConfigAndFreezingTests(unittest.TestCase):
             self.assertEqual(scored["macro_f1"], exp_f1)
 
         for exp in e10_expected_stats:
-            sub_path = Path("results") / exp / "subgroup_summary.json"
+            sub_path = Path("results") / "archive" / f"{exp}_dirty_0f4f290_L4" / "subgroup_summary.json"
             self.assertTrue(sub_path.is_file(), f"Missing {sub_path}")
             sub = json.loads(sub_path.read_text(encoding="utf-8"))
             self.assertEqual(sub["seed1"]["all"]["baseline"]["macro_f1"], 0.7968)
             self.assertEqual(sub["seed2"]["all"]["baseline"]["macro_f1"], 0.8053)
             self.assertEqual(sub["seed3"]["all"]["baseline"]["macro_f1"], 0.8068)
+
+        # If clean Week 5 reruns exist in results/{E8,E9_E5,E10_E5_*}, enforce clean provenance + recomputation
+        for exp in ("E8", "E9_E5", "E10_E5_05", "E10_E5_10", "E10_E5_20"):
+            exp_dir = Path("results") / exp
+            if not exp_dir.is_dir():
+                continue
+            expected_sha = (
+                "1d598f73d6ff6e8cd5244f8b785a6cd9a354f50ea72f907d63e2227afee5a07b"
+                if exp == "E9_E5"
+                else "8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa"
+            )
+            gold = gold_cache["E9_E5"] if exp == "E9_E5" else gold_cache["cluster"]
+            for seed in (1, 2, 3):
+                run_path = exp_dir / f"seed{seed}" / "run.json"
+                pred_path = exp_dir / f"seed{seed}" / "preds_validation.jsonl"
+                self.assertTrue(run_path.is_file(), f"Missing clean rerun {run_path}")
+                self.assertTrue(pred_path.is_file(), f"Missing clean rerun {pred_path}")
+                run_data = json.loads(run_path.read_text(encoding="utf-8"))
+                self.assertFalse(run_data["working_tree_dirty"], f"{run_path} must be clean")
+                self.assertEqual(run_data["config"]["data"]["split_sha256"], expected_sha)
+                if exp in e10_expected_stats:
+                    donors, exposed, clean = e10_expected_stats[exp]
+                    ls = run_data["leak_stats"]
+                    self.assertEqual(ls["donor_count"], donors)
+                    self.assertEqual(ls["n_exposed"], exposed)
+                    self.assertEqual(ls["n_clean"], clean)
+                preds = read_preds(pred_path)
+                self.assertEqual(set(preds), set(gold))
+                self.assertEqual(score(preds, gold)["macro_f1"], round(float(run_data["val_macro_f1"]), 4))
 
 
 if __name__ == "__main__":
