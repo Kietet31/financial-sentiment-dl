@@ -7,7 +7,7 @@
 | Tài nguyên | Nội dung | Link | Quyền truy cập | Ai | Đã kiểm |
 | --- | --- | --- | --- | --- | --- |
 | Checkpoint RNN/CNN | `checkpoints/{E1,E2,E3,E4,E13}/seed{1,2,3}/best.pt` (15 file) | `[ ]` | Ai có link xem được | TV2 | `[ ]` |
-| Checkpoint Transformer | E5, E6, E7, E8, E12 (3 seed mỗi mô hình), bản chạy sạch | `[ ]` | Ai có link xem được | TV3 | `[ ]` |
+| Checkpoint Transformer | E5, E6, E7, E8, E12 (3 seed mỗi mô hình, 15 file `best.pt`), bản chạy sạch commit `c99ba93`; đã lưu trong thư mục `fsdl_checkpoints` trên Google Drive của TV3 (E5/E6/E7/E12: 255,45 MiB mỗi file; E8: 417,72 MiB mỗi file) | `[ ]` | Ai có link xem được | TV3 | `[ ]` |
 | Nhãn mềm LLM | `results/llm_soft_labels/p2_soft_labels.jsonl` đã có trong repo (số, không văn bản) | trong repo | — | — | ✔ |
 | Dữ liệu công khai | Tải lại bằng `python data/download.py` (revision ghim ở `data/sources.json`) | trong repo | — | TV1 | `[ ]` |
 | Video demo (nếu có) | | `[ ]` | | TV3 | |

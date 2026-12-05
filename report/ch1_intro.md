@@ -47,10 +47,10 @@ Báo cáo này trình bày những gì đã hoàn tất đến 05/12/2026 và n�
 
 | Đã có | Chưa có (kế hoạch) |
 | --- | --- |
-| Split, nhãn vàng 300 ID đã khóa, E0–E4, E13, E11, E12, E6 (validation) | Kết quả trên ba tập test (chạy một lần, sau khi chốt cấu hình) |
-| E9, E10 cho BiLSTM trên validation | E9, E10 cho DistilBERT; E8 (FinBERT); chạy lại E5, E7 từ commit sạch |
+| Split, nhãn vàng 300 ID đã khóa, E0–E8, E11–E13 (validation; Transformer chạy sạch trên Tesla T4) | Kết quả trên ba tập test (chạy một lần, sau khi chốt cấu hình) |
+| E9, E10 cho BiLSTM và DistilBERT trên validation; ONNX FP32 (một lần đo) | Lặp lại đo ONNX (INT8 chưa đạt kiểm tra khớp) |
 | Bootstrap, McNemar, mô phỏng mức chênh phát hiện được | Phân tích lỗi theo nhóm, trực quan attention, robustness |
-| Mã huấn luyện, đánh giá, dự đoán test | ONNX, đo latency, demo Gradio, FastAPI + Docker |
+| Mã huấn luyện, đánh giá, dự đoán test | Demo Gradio, FastAPI + Docker |
 
 Thứ tự cắt khi thiếu thời gian đã ghi trong `SPEC.md`: E13 → E12 → FastAPI/Docker. Luôn giữ E0–E4, E9, E10 và test 2026.
 

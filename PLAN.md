@@ -106,13 +106,16 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 Thiết kế gói nộp, trạng thái từng yêu cầu và thứ tự làm: [docs/MIDTERM.md](docs/MIDTERM.md).
 
 - [ ] Cả nhóm: trả lời câu hỏi mở (hạn nộp, số nhóm, tên đề tài, MSSV nhóm trưởng, % đóng góp)
-- [ ] TV1, TV3: đổi base PR #44 sang `main`; gộp #30 và #44
-- [ ] TV2, TV3: tải checkpoint lên Drive/HF; chạy lại E5, E7 sạch
+- [x] PR #30, #44, #45 gộp vào `main` 05/12 (#44 đã đổi base sang `main` và gỡ xung đột)
+- [x] TV3: chạy lại sạch E5–E10 trên Tesla T4, commit `c99ba93`, 27 lần chạy (PR #46); 15/15 checkpoint Transformer trên Drive của TV3
+- [ ] TV3: gộp PR #46; cấp link Drive công khai cho giảng viên
+- [ ] TV2: tải 15 checkpoint E1–E4, E13 lên Drive/HF
 - [x] TV2: `scripts/plot_curves.py` và hình `results/figures/` (chưa commit)
 - [ ] TV2: `inference/predict.py`
 - [x] TV2: README mục tái lập và ghi nhận AI (chưa commit)
 - [x] Bản nháp báo cáo ch1, ch4, ch5, phụ lục và slide 15 trang (chưa commit; `scripts/build_report.py` ghép ra PDF)
-- [ ] Cả nhóm: cập nhật số E5/E7/E8 vào ch4 và slide sau khi TV3 chạy lại; poster; điền `submission/*`
+- [x] Cập nhật số E5–E10 sạch của TV3 vào ch4, ch5, slide, poster (05/12)
+- [ ] Cả nhóm: điền `submission/*` (MSSV, vai trò, % đóng góp, link tải)
 - [ ] TV1: dựng zip bằng `scripts/make_submission.py` và nộp
 
 ### Tiến độ TV1 S1/S2 (22/11)
