@@ -56,7 +56,7 @@ Nguyên tắc: nộp **đúng những gì đã có**, ghi rõ cái chưa có. Kh
 | Yêu cầu | | Ghi chú |
 | --- | --- | --- |
 | Mọi mô hình bằng PyTorch | ✔ | (E0 là scikit-learn làm tham chiếu; E11 là Qwen suy luận, không huấn luyện — nói rõ trong báo cáo) |
-| Mỗi RQ có thực nghiệm | ◐ | RQ1: E9, E10 (BiLSTM xong; **DistilBERT chưa**, PR #30). RQ2: E1–E4, E13 xong trên validation. RQ3: E5–E7, E11, E12 trên validation; **E8 chưa chạy** |
+| Mỗi RQ có thực nghiệm | ✔ validation | RQ1: E9, E10 cho BiLSTM và DistilBERT (05/12, PR #46). RQ2: E1–E4, E13. RQ3: E5–E8, E11, E12. Tất cả trên validation; **chưa có test** |
 | Ablation bắt buộc | ✔ | E3 (attention), E4 (GloVe), E13 (focal), E7 (đóng băng) — validation |
 | Baseline, so sánh công bằng, ghi split/tham số/metric/môi trường/seed | ✔ | `run.json`, `SPEC.md`, `final_configs.md` |
 | Ghi nguồn dataset, pretrained, mã tham khảo, **công cụ AI** | ◐ | README chỉ nói "Claude" một câu. Viết đầy đủ ở `submission/LIEN_KET_VA_NGUON.md` (Claude, Qwen2.5-7B tạo nhãn mềm, MiniLM) và đưa vào báo cáo |
@@ -64,13 +64,12 @@ Nguyên tắc: nộp **đúng những gì đã có**, ghi rõ cái chưa có. Kh
 
 ## 2. Rủi ro cần xử lý trước khi nộp
 
-1. **PR #44 (TV1) có base là `Kaorichan/week5`, không phải `main`.** Gộp vào đó thì công cụ chấm test không lên `main`
-   (đã xảy ra với #12, #25). Đổi base sang `main` trước khi gộp.
-2. **PR #30 (TV3) chưa gộp:** E8, E9_E5, E10_E5, ONNX, `models/transformer.py` mới đều nằm ở đó. Không có nó thì RQ1 và RQ3
-   chỉ có nửa số liệu.
-3. **E5, E7 chạy "dirty"** (`a53d388`): số validation hiện tại chưa sạch; `final_configs.md` yêu cầu chạy lại. Nếu nộp trước khi
-   chạy lại, ghi rõ "chạy cây làm việc có thay đổi" kèm số.
-4. **Checkpoint chưa ở đâu cả** ngoài máy TV2 và phiên Colab. Làm sớm nhất, vì mất là mất.
+1. ~~PR #44 sai base~~ Đã xử lý 05/12: đổi base sang `main`, gỡ xung đột, gộp cùng #30 và #45.
+2. **PR #46 (TV3, 27 lần chạy sạch trên Tesla T4, commit `c99ba93`)** chứa E5–E10 sạch; báo cáo giữa kỳ đã dùng các số này,
+   nên **gộp #46 vào `main` trước khi dựng zip**.
+3. ~~E5, E7 chạy "dirty"~~ Đã chạy lại sạch, số khớp lần đầu (E5 0,8030 ± 0,0054; E7 0,5913 ± 0,0023).
+4. **Checkpoint:** 15 file Transformer (E5, E6, E7, E8, E12) đã nằm trên Google Drive của TV3 nhưng chưa có link công khai cho
+   giảng viên; 15 file E1–E4, E13 của TV2 vẫn chỉ nằm trên máy TV2. Làm sớm nhất, vì mất là mất.
 5. **Test chưa chạy.** Chỉ nộp validation, hoặc đợi chạy test (xem kịch bản).
 6. Văn bản 2026 không được vào zip, ngay cả trong notebook output hay `results/`: chạy `scripts/make_submission.py --dry-run`
    và `git grep` vài tiêu đề mẫu trước khi nộp.

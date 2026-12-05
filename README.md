@@ -80,8 +80,8 @@ Checkpoint không nằm trong repo; link tải ở `submission/LIEN_KET_VA_NGUON
 ## Trạng thái giữa kỳ (05/12/2026)
 
 Kết quả hiện có là trên **validation**; test chưa chạy. Báo cáo bản nháp: `report/` (chương 1–5, phụ lục);
-kế hoạch gói nộp: [docs/MIDTERM.md](docs/MIDTERM.md). Việc chưa xong: DistilBERT cho RQ1, E8, chạy lại E5/E7 sạch,
-ba tập test, phân tích lỗi, ONNX, demo.
+kế hoạch gói nộp: [docs/MIDTERM.md](docs/MIDTERM.md). Đã có trên validation: E0–E13 (Transformer chạy sạch trên Tesla T4),
+E9/E10 cho BiLSTM và DistilBERT. Việc chưa xong: ba tập test, phân tích lỗi, ONNX INT8 (chưa đạt kiểm tra khớp), demo.
 
 ## Dữ liệu
 
