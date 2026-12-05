@@ -20,4 +20,8 @@ Phương án A chốt ngày 23/11 giữ nguyên train gốc và toàn bộ 1.791
 
 ## Nhãn 2026 và giới hạn
 
-Theo quyết định 23/11, TV2 tự gán tay gold mà không dùng AI và không xem nhãn LLM. Một người thứ hai cần gán tay độc lập 100 ID để tính kappa và phân xử ở tuần 5; nếu không có thì ghi «một người gán, không có kappa». Hiện có 68 nhãn gold TV2, chưa đạt mục tiêu 180. Ba bộ nhãn thử 30 tiêu đề và nhãn đợt 1 TV1/TV3 được phát hiện do LLM tạo, không phải gold; kappa và phân xử từ chúng không phản ánh sự đồng ý của người. Chúng được lưu riêng trong `labeling/llm_annotations/` và chỉ được so với gold đã khóa một lần vào tuần 6. Ba tập test chỉ đánh giá ở tuần 6 sau khi khóa lựa chọn và nhãn.
+Nhóm khóa 300 nhãn gold ngày 04/12/2026. Trước phân xử, bộ nhãn gồm 68 nhãn đợt đầu và 120 nhãn bổ sung do TV2 gán tay, cùng 112 nhãn do nhóm duyệt. Trên 112 ID có thêm lượt gán độc lập của TV2, tỷ lệ đồng ý trước phân xử là 69,6% và Cohen kappa là 0,51, dưới mốc 0,6. Bất đồng thường gặp nhất là TV2 chọn bearish còn nhóm chọn neutral (16 ID). Repo chỉ lưu `id,label` cho 112 nhãn nhóm. Lý do gán được giữ cục bộ, nên chỉ từ repo không thể xác minh độc lập nguồn gốc của bộ nhãn này.
+
+Ba thành viên phân xử 34 ID bất đồng ngày 04/12. Gói đọc mù hiển thị hai nhãn theo thứ tự ngẫu nhiên và ẩn tên cùng lý do gán. Mỗi người tự ghi nhãn trước khi công bố, sau đó lấy quyết định theo đa số. Có 15 ID theo nhãn nhóm, 18 ID theo nhãn TV2 và 1 ID nhận nhãn thứ ba. Nhãn ban đầu được lưu để giữ nguyên căn cứ tính kappa. Bản gold cuối gồm 71 bearish, 143 neutral và 86 bullish. [Biên bản phân xử](../labeling/adjudication.csv) · [Quyết định khóa gold](../context/decisions.md)
+
+Ba bộ nhãn thử và nhãn đợt đầu của TV1/TV3 do LLM tạo được lưu riêng trong `labeling/llm_annotations/`. So sánh các nhãn này với gold và chấm ba tập test chỉ thực hiện ở tuần 6 sau khi khóa lựa chọn và nhãn.
