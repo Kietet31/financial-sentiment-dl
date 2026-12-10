@@ -216,5 +216,7 @@ Một bảng chung, mỗi ô là thay đổi Macro-F1 trung bình 3 seed (đánh
 | E5, E6, E7, E8, E12 | (bạn) | | | |
 | E11 | (bạn, nếu kịp) | | | |
 
-Không so "mô hình nào bền hơn" bằng mắt. Nếu muốn kết luận, phải có so sánh ghép cặp định trước (ví dụ E5 − E2 trên văn bản
-`typo`) và ghi vào `context/decisions.md` **trước** khi chạy.
+Không so "mô hình nào bền hơn" bằng mắt. Danh sách so sánh ghép cặp đã định trước nằm trong `context/decisions.md`
+(dòng 10/12: E5 − E2 trên `typo`, `ticker`; E8 − E5 trên `typo`; E11 − E5 trên `typo`, `upper`). Không thêm so sánh sau khi
+xem số. **Trước khi chạy mục 2:** chờ TV2 cập nhật hướng dẫn này để lưu thêm dự đoán theo ID cho từng loại biến đổi
+(cần cho so sánh ghép cặp); nếu đã chạy rồi thì chạy lại sau khi cập nhật.
