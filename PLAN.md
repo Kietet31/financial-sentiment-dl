@@ -79,7 +79,8 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 ## Tuần 6 (26/11–2/12) ◆ chạy test một lần, kết quả cố định
 
 - [ ] TV1: chạy ba tập test; bảng kết quả, CI, McNemar
-- [ ] TV2: tạo bộ robustness; robustness BiLSTM
+- [x] TV2: tạo bộ robustness — `evaluate/robustness.py` + `tests/test_robustness.py` (13 test, chỉ validation); chưa chạy trên checkpoint thật
+- [x] TV2: robustness E1–E4, E13 trên validation, 3 seed, `results/robustness/E{1,2,3,4,13}_validation.json` (10/12; Macro-F1 sạch khớp lần chạy validation đã lưu). Lỗi chính tả: trung bình −0,032…−0,039, CI không chứa 0 ở cả 3 seed cho cả 5 mô hình; đổi mã cổ phiếu = 0 đúng như thiết kế; HOA/thường ≈ 0 (|Δ| ≤ 0,0012). Chưa kết luận khác biệt giữa các mô hình (chưa so ghép cặp)
 - [ ] TV3: robustness Transformer, LLM
 
 ## Tuần 7 (3–9/12)
