@@ -87,6 +87,8 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `tests/test_gold_coverage.py`: checks TV2's gold and second-annotator files cover the 300 test IDs exactly once.
 - `tests/test_gold_labels.py`: checks every `labeling/gold/<annotator>_round<k>.csv` (and TV1's `tv1_double100.csv`, if present) against `assignment.csv`, and the group-approved additions.
 
+- `evaluate/robustness.py`, `tests/test_robustness.py` (week 6, TV2): four seeded text perturbations (`typo`, `ticker`, `upper`, `lower`), `robustness_report(predict_fn, examples)` (Macro-F1 drop with paired bootstrap CI, share of changed predictions) and a CLI for E1–E4, E13 on **validation only** (`python -m evaluate.robustness --experiment E2 --out results/robustness/E2_validation.json`). TV3 reuses `robustness_report` with their own predict function. `results/robustness/E{1,2,3,4,13}_validation.json`: 3 seeds each (clean Macro-F1 equals the stored validation run exactly).
+
 ## Midterm submission files
 
 - `docs/MIDTERM.md`: proposed plan for the midterm package — requirement-by-requirement status, risks, two submission scenarios, report/slide outline, order of work, open questions.
