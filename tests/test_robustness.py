@@ -3,8 +3,13 @@ import unittest
 
 import yaml
 
-from evaluate.robustness import (KINDS, add_typos, misspell, perturb, perturb_text, rng_for,
-                                 robustness_report, run_rnn, swap_tickers)
+import json
+import tempfile
+from pathlib import Path
+
+from evaluate.metrics import read_preds
+from evaluate.robustness import (KINDS, add_typos, compare_drops, compare_runs, misspell, perturb, perturb_text,
+                                 rng_for, robustness_report, run_rnn, swap_tickers, write_preds)
 from models.tokenizer import LARGE_CAPS
 from tests import test_train_e2e                     # registers the tiny "mean_pool_test" model
 from train.run import run_experiment
@@ -100,6 +105,69 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(report["n"], 30)
         self.assertEqual(report["clean_macro_f1"], 1.0)                          # the toy model is perfect on clean text
 
+    def test_writes_per_id_predictions_without_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            robustness_report(self.case_sensitive_model, self.examples, kinds=("lower",), repetitions=5, preds_dir=tmp)
+            self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ["preds_clean.jsonl", "preds_lower.jsonl"])
+            lower = read_preds(Path(tmp) / "preds_lower.jsonl")
+            self.assertEqual(set(lower), {i for i, _, _ in self.examples})
+            self.assertEqual(lower["id0_0"], [0.0, 1.0, 0.0])                     # RISE lost -> neutral
+            row = json.loads((Path(tmp) / "preds_clean.jsonl").read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual(set(row), {"id", "probs"})
+
+
+class CompareDropsTest(unittest.TestCase):
+    """drop(B) - drop(A) on hand-made predictions where the answer is known."""
+
+    def setUp(self):
+        self.gold = {f"x{k}": k % 3 for k in range(30)}
+        self.right = {i: [1.0 if c == y else 0.0 for c in range(3)] for i, y in self.gold.items()}
+        # Wrong on the 10 bullish rows (predicts neutral there).
+        self.hurt = {i: ([0.0, 1.0, 0.0] if y == 2 else p) for (i, y), p in zip(self.gold.items(), self.right.values())}
+
+    def test_same_drop_gives_zero(self):
+        r = compare_drops(self.right, self.hurt, self.right, self.hurt, self.gold, repetitions=50)
+        self.assertEqual(r["difference_b_minus_a"], 0.0)
+        self.assertEqual(r["bootstrap"]["ci95_percentile"], [0.0, 0.0])
+
+    def test_model_that_drops_more_is_negative(self):
+        r = compare_drops(self.right, self.right, self.right, self.hurt, self.gold, repetitions=200)
+        self.assertEqual(r["drop_a"], 0.0)
+        self.assertLess(r["drop_b"], 0)
+        self.assertAlmostEqual(r["difference_b_minus_a"], r["drop_b"])
+        self.assertLess(r["bootstrap"]["ci95_percentile"][1], 0)
+
+    def test_id_mismatch_raises(self):
+        with self.assertRaises(ValueError):
+            compare_drops(self.right, self.right, self.right, {"x0": [1, 0, 0]}, self.gold)
+
+    def write_model(self, root, name, seeds, pert):
+        for s in seeds:
+            write_preds(Path(root) / name / f"seed{s}" / "preds_clean.jsonl", self.right)
+            write_preds(Path(root) / name / f"seed{s}" / "preds_typo.jsonl", pert)
+
+    def test_compare_runs_pairs_seed_k_with_seed_k(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write_model(tmp, "A", (1, 2, 3), self.right)
+            self.write_model(tmp, "B", (1, 2, 3), self.hurt)
+            r = compare_runs("A", "B", "typo", self.gold, preds_root=tmp, repetitions=100)
+            self.assertEqual([(p["seed_a"], p["seed_b"]) for p in r["pairs"]], [(1, 1), (2, 2), (3, 3)])
+            self.assertTrue(r["all_seeds_exclude_zero"])
+
+    def test_single_run_model_pairs_with_every_seed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write_model(tmp, "E5", (1, 2, 3), self.hurt)
+            self.write_model(tmp, "E11", (1,), self.hurt)
+            r = compare_runs("E5", "E11", "typo", self.gold, preds_root=tmp, repetitions=20)
+            self.assertEqual([(p["seed_a"], p["seed_b"]) for p in r["pairs"]], [(1, 1), (2, 1), (3, 1)])
+            self.assertFalse(r["all_seeds_exclude_zero"])                       # same drop -> CI [0, 0]
+
+    def test_missing_predictions_raise(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write_model(tmp, "A", (1,), self.right)
+            with self.assertRaises(FileNotFoundError):
+                compare_runs("A", "B", "typo", self.gold, preds_root=tmp)
+
 
 class RunRnnTest(unittest.TestCase):
     """End to end on the tiny model from test_train_e2e: validation only, real checkpoint, fake data."""
@@ -117,7 +185,8 @@ class RunRnnTest(unittest.TestCase):
         self.case.tearDown()
 
     def test_report_has_every_kind_and_is_repeatable(self):
-        first = run_rnn("E_test", [1], root=self.root, repetitions=20)
+        first = run_rnn("E_test", [1], root=self.root, repetitions=20, preds_root=self.root / "rob")
+        self.assertEqual(len(list((self.root / "rob" / "E_test" / "seed1").glob("preds_*.jsonl"))), 1 + len(KINDS))
         again = run_rnn("E_test", [1], root=self.root, repetitions=20)
         self.assertEqual(first, again)
         report = first["seeds"]["1"]

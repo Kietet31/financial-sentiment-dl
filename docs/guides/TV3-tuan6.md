@@ -51,7 +51,7 @@ python -m unittest tests.test_robustness
 git push -u origin tv3/week6
 ```
 
-Phải thấy `OK` (13 test). Nếu `evaluate/robustness.py` chưa có, PR #48 chưa gộp: nhắn TV2 trước khi làm tiếp.
+Phải thấy `OK` (20 test). Nếu `evaluate/robustness.py` chưa có, PR #48 chưa gộp: nhắn TV2 trước khi làm tiếp.
 
 ## 2. Chạy E5, E6, E7, E8, E12 trên Colab (T4)
 
@@ -109,7 +109,8 @@ def run_transformer_robustness(exp, seeds=(1, 2, 3)):
         model, _ = build_transformer_model(cfg["model"])
         model.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
         model.to(DEVICE).eval()
-        report = robustness_report(make_predict_fn(model, tokenizer, d["max_len"]), val)   # seed=1 mặc định
+        report = robustness_report(make_predict_fn(model, tokenizer, d["max_len"]), val,   # seed=1 mặc định
+                                   preds_dir=OUT / exp / f"seed{seed}")                     # dự đoán theo ID
         run = json.loads(Path(f"results/{exp}/seed{seed}/run.json").read_text(encoding="utf-8"))
         stored = round(run["val_macro_f1"], 4)
         print(f"{exp} seed{seed}: clean {report['clean_macro_f1']} vs stored {stored}")
@@ -150,7 +151,9 @@ from google.colab import files
 files.download("/content/robustness_tv3.zip")
 ```
 
-Giải nén vào `results/robustness/` trên máy bạn (cạnh các file của TV2).
+Giải nén vào `results/robustness/` trên máy bạn (cạnh các file của TV2). Ngoài `<E>_validation.json`, mỗi seed có thư mục
+`<E>/seed<k>/` với 5 file `preds_{clean,typo,ticker,upper,lower}.jsonl` (chỉ ID và xác suất). So sánh ghép cặp cần các file
+này; thiếu thì phải chạy lại.
 
 ## 3. (Nếu kịp) E11 — Qwen2.5-7B, prompt P2
 
@@ -174,7 +177,7 @@ def qwen_predict(texts):
 cfg = yaml.safe_load(Path("configs/E5.yaml").read_text(encoding="utf-8"))["data"]   # cùng split, cùng SHA-256
 val = load_split_data(Path(cfg["split_file"]), cfg["split_sha256"],
                       [Path(p) for p in cfg.get("raw_files", DEFAULT_RAW)], splits=("validation",))["validation"]
-report = robustness_report(qwen_predict, val)
+report = robustness_report(qwen_predict, val, preds_dir=OUT / "E11" / "seed1")
 print("clean", report["clean_macro_f1"], "vs stored 0.7934")
 ```
 
@@ -218,5 +221,13 @@ Một bảng chung, mỗi ô là thay đổi Macro-F1 trung bình 3 seed (đánh
 
 Không so "mô hình nào bền hơn" bằng mắt. Danh sách so sánh ghép cặp đã định trước nằm trong `context/decisions.md`
 (dòng 10/12: E5 − E2 trên `typo`, `ticker`; E8 − E5 trên `typo`; E11 − E5 trên `typo`, `upper`). Không thêm so sánh sau khi
-xem số. **Trước khi chạy mục 2:** chờ TV2 cập nhật hướng dẫn này để lưu thêm dự đoán theo ID cho từng loại biến đổi
-(cần cho so sánh ghép cặp); nếu đã chạy rồi thì chạy lại sau khi cập nhật.
+xem số. Sau khi có file của bạn, chạy so sánh (TV2 hoặc bạn), ví dụ:
+
+```powershell
+python -m evaluate.robustness --compare E2 E5 --kinds typo ticker --out results/robustness/compare_E5_E2.json
+python -m evaluate.robustness --compare E5 E8 --kinds typo --out results/robustness/compare_E8_E5.json
+python -m evaluate.robustness --compare E5 E11 --kinds typo upper --out results/robustness/compare_E11_E5.json
+```
+
+Kết quả: `difference_b_minus_a` = mức sụt của B − mức sụt của A (âm: B sụt nhiều hơn), CI theo từng cặp seed và
+`all_seeds_exclude_zero`. Chỉ khi giá trị này là `true` mới được viết "khác".
