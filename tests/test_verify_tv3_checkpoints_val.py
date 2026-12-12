@@ -13,6 +13,7 @@ from scripts.verify_tv3_checkpoints_val import (
     compare_validation_preds,
     inspect_checkpoint_archive,
 )
+from train.data import sha256_file
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -127,6 +128,42 @@ class VerifyTv3CheckpointsValTests(unittest.TestCase):
             self.assertFalse(entry["stored_validation"]["working_tree_dirty"])
             self.assertEqual(entry["stored_validation"]["gpu"], "Tesla T4")
             self.assertNotIn("text", json.dumps(entry))
+        self.assertEqual(len(seen), 15)
+
+    def test_integrated_week6_val_repro_manifest(self):
+        manifest_path = ROOT / "results" / "week6_tv3_val_repro_manifest.json"
+        self.assertTrue(manifest_path.exists())
+        raw_text = manifest_path.read_text(encoding="utf-8")
+        lower_text = raw_text.lower()
+        for forbidden in ("gold_final", "preds_t1", "preds_t2", "preds_t3", "headline"):
+            self.assertNotIn(forbidden, lower_text)
+        manifest = json.loads(raw_text)
+        self.assertEqual(manifest["split"], "validation")
+        self.assertEqual(manifest["mode"], "run-inference")
+        summary = manifest["summary"]
+        self.assertTrue(summary["all_passed"])
+        self.assertEqual(summary["inference_reproducibility_status"], "PASS")
+        self.assertEqual(summary["total_checkpoints"], len(TV3_EXPS) * len(SEEDS))
+        self.assertEqual(summary["checkpoint_readability_passed"], 15)
+        self.assertEqual(summary["validation_artifacts_verified"], 15)
+        self.assertEqual(summary["inference_reproducibility_passed"], 15)
+        seen = set()
+        for entry in manifest["entries"]:
+            seen.add((entry["experiment"], entry["seed"]))
+            self.assertEqual(entry["status"], "PASS")
+            ckpt = entry["checkpoint"]
+            self.assertTrue(ckpt["zip_valid"])
+            self.assertEqual(len(ckpt["sha256"]), 64)
+            stored = entry["stored_validation"]
+            self.assertEqual(stored["preds_sha256"], sha256_file(ROOT / stored["preds_path"]))
+            repro = entry["reproduction"]
+            self.assertTrue(repro["passed"])
+            self.assertTrue(repro["id_set_match"])
+            self.assertTrue(repro["id_order_match"])
+            self.assertLessEqual(repro["max_prob_diff"], MAX_PROB_DIFF_TOL)
+            self.assertEqual(repro["same_class_share"], REQUIRED_SAME_CLASS_SHARE)
+            self.assertEqual(repro["mismatch_count"], 0)
+            self.assertEqual(repro["reproduced_val_macro_f1"], stored["recomputed_val_macro_f1"])
         self.assertEqual(len(seen), 15)
 
 

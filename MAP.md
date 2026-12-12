@@ -171,4 +171,5 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 - `scripts/verify_tv3_checkpoints_val.py`, `tests/test_verify_tv3_checkpoints_val.py`, `notebooks/week6_tv3_checkpoint_check.ipynb`: Validation-only Phase A (`O 1-3`) checkpoint integrity & reproducibility harness checking `15` Drive `best.pt` archives (`E5, E6, E7, E8, E12 x seed 1..3`) against `preds_validation.jsonl` (`max_prob_diff <= 1e-3`, `same_class_share == 1.0`) without accessing test splits or test labels.
 - `results/week6_tv3_checkpoint_audit.json`: Local audit manifest confirming `15/15` Drive `best.pt` ZIP readability/integrity and `15/15` stored validation `preds_validation.jsonl` SHA-256 + Macro-F1 matches (`inference_reproducibility_status: PENDING_COLAB_T4` awaiting GPU execution).
+- `results/week6_tv3_val_repro_manifest.json` and `results/rq3_week6_contribution_report.md`: Integrated Colab `Tesla T4` Phase A (Ô 1–3, validation-only) verification manifest (`SHA-256: 453159f0...`) and Week 6 TV3 report confirming `15/15 PASS` (`max_prob_diff <= 5.00e-06 <= 1e-3`, `same_class_share = 1.0`).
 
