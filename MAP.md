@@ -166,3 +166,9 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `results/onnx/E5_seed1_benchmark.json`: `E5` seed-1 ONNX validation parity + CPU latency benchmark (`FP32 passed: true` at `33.92 ms`, `INT8 passed: false` with `argmax_agreement = 0.948632` at `13.69 ms` vs PyTorch `61.42 ms`).
 - `notebooks/week5_e8_e9_e10_and_onnx.ipynb`: Colab clean-rerun notebook following `docs/guides/TV3-tuan5.md` (`E5, E7, E6/E12, E8, E9_E5, E10_E5_{05,10,20}` from one clean commit & one GPU type, saving verified `best.pt` checkpoints to Google Drive, W&B online/offline support, isolated output directory so `working_tree_dirty == False`).
 - `results/rq3_week5_contribution_report.md`: TV3 Week 5 completion report with verified T4 validation tables, `15/15` Drive checkpoint verification, ONNX INT8 fail audit, and `final_configs.md` update.
+
+## Week 6 TV3 files
+
+- `scripts/verify_tv3_checkpoints_val.py`, `tests/test_verify_tv3_checkpoints_val.py`, `notebooks/week6_tv3_checkpoint_check.ipynb`: Validation-only Phase A (`O 1-3`) checkpoint integrity & reproducibility harness checking `15` Drive `best.pt` archives (`E5, E6, E7, E8, E12 x seed 1..3`) against `preds_validation.jsonl` (`max_prob_diff <= 1e-3`, `same_class_share == 1.0`) without accessing test splits or test labels.
+- `results/week6_tv3_checkpoint_audit.json`: Local audit manifest confirming `15/15` Drive `best.pt` ZIP readability/integrity and `15/15` stored validation `preds_validation.jsonl` SHA-256 + Macro-F1 matches (`inference_reproducibility_status: PENDING_COLAB_T4` awaiting GPU execution).
+
