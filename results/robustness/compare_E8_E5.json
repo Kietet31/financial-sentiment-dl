@@ -1,0 +1,58 @@
+[
+  {
+    "a": "E5",
+    "b": "E8",
+    "kind": "typo",
+    "pairs": [
+      {
+        "seed_a": 1,
+        "seed_b": 1,
+        "n": 1791,
+        "drop_a": -0.03641505665210276,
+        "drop_b": -0.0330256342102736,
+        "difference_b_minus_a": 0.0033894224418291596,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.011572779501448954,
+            0.019148731553387824
+          ]
+        }
+      },
+      {
+        "seed_a": 2,
+        "seed_b": 2,
+        "n": 1791,
+        "drop_a": -0.035400637477491004,
+        "drop_b": -0.0385450759454794,
+        "difference_b_minus_a": -0.0031444384679883974,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.01830308474837056,
+            0.012619174563458496
+          ]
+        }
+      },
+      {
+        "seed_a": 3,
+        "seed_b": 3,
+        "n": 1791,
+        "drop_a": -0.034570880158485084,
+        "drop_b": -0.03395254049234886,
+        "difference_b_minus_a": 0.000618339666136225,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.014760324922952848,
+            0.015421002463837869
+          ]
+        }
+      }
+    ],
+    "all_seeds_exclude_zero": false
+  }
+]

@@ -7,7 +7,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from evaluate.run_test import main, prediction_paths, run_test, unpaired_difference
-from evaluate.test_sets import CLUSTER, DEFAULT_RAW, GOLD, HEADLINES, PHRASEBANK, load_test_set
+from evaluate.test_sets import (
+    CLUSTER, DEFAULT_RAW, GOLD, HEADLINES, PHRASEBANK, TEST300_IDS, load_test_set, load_test_texts,
+)
 from train.data import LABELS, sha256_file
 
 
@@ -60,6 +62,25 @@ class TestRunTest(TestCase):
         self.options["expected_counts"]["T1"] = 4
         with self.assertRaisesRegex(ValueError, "Wrong sample count"):
             load_test_set("T1", **self.options)
+
+    def test_stage_a_uses_frozen_ids_and_text_without_gold_or_label_fields(self):
+        (self.root / GOLD).unlink()
+        self.write(TEST300_IDS, "id\n" + "\n".join(reversed(self.ids["T2"])) + "\n")
+        for source, name in ((DEFAULT_RAW[0], "T1"), (PHRASEBANK, "T3")):
+            self.write_rows(source, [{"id": i, "text": f"text {i}"} for i in self.ids[name]])
+            self.options["expected_hashes"][source] = sha256_file(self.root / source)
+        self.options["expected_hashes"][TEST300_IDS] = sha256_file(self.root / TEST300_IDS)
+        self.options["expected_counts"]["T3"] = 3
+        for name in ("T1", "T3"):
+            expected = [(i, f"text {i}") for i in self.ids[name]]
+            self.assertEqual(list(load_test_texts(name, **self.options).items()), expected)
+        self.assertEqual(
+            list(load_test_texts("T2", **self.options).items()),
+            [(i, "Fake title") for i in reversed(self.ids["T2"])],
+        )
+        self.write(TEST300_IDS, "id\nforeign-id\n")
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            load_test_texts("T2", **self.options)
 
     def test_guards(self):
         with patch("sys.argv", ["evaluate.run_test"]), patch("evaluate.run_test.run_test") as score_run:

@@ -1,0 +1,24 @@
+{
+  "experiment": "E6",
+  "seed": 3,
+  "checkpoint_sha256": "53b4779c33517f17cf09b709f38d586534d75ed469e8a632cfe4df41bb6f8931",
+  "validation_run_commit": "c99ba937b1d9d664bed0c6f6b5e33893eeb368cf",
+  "validation_run_dirty": false,
+  "val_macro_f1": 0.7983317178201642,
+  "validation_check": {
+    "max_prob_diff": 4.000000000004e-06,
+    "same_class_share": 1.0,
+    "checkpoint_sha256": "53b4779c33517f17cf09b709f38d586534d75ed469e8a632cfe4df41bb6f8931"
+  },
+  "test_sets": {
+    "T1": 1791,
+    "T2": 300,
+    "T3": 2264
+  },
+  "prediction_commit": "a9df9f30df65e97baf89771435bda83bac2ed011",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "written_at_utc": "2026-12-13T11:02:41.942525+00:00",
+  "group_freeze": "nh\u00f3m ch\u1ed1t 13/12, TV1 \u0111\u1ed3ng \u00fd ch\u1ea5m"
+}

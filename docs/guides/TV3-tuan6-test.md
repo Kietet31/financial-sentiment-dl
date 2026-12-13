@@ -7,8 +7,8 @@ LLM chưa có**. Hướng dẫn này là phần của bạn: E5, E6, E7, E8, E12
 
 ## Quy tắc không được phá
 
-1. **Không bao giờ đọc nhãn test.** `load_test_set` trả về `(văn bản, nhãn)`; bỏ nhãn ngay khi đọc, không in, không tính
-   điểm, không mở `labeling/gold_final.csv`. Không có ô nào trong notebook tính Macro-F1 trên test.
+1. **Chỉ lấy ID và văn bản.** Dùng `load_test_texts` cho Stage A. T2 lấy ID từ `labeling/test300_ids.csv` đã kiểm SHA-256.
+   TV1 dùng nhãn gold khi chấm chính thức ở Stage B.
 2. **Mỗi file chỉ ghi một lần.** Hàm ghi từ chối khi file đã có. Không chạy lại để "thử" và không chọn giữa hai lần chạy.
 3. **Đúng checkpoint của lần chạy validation** (`results/final_configs.md`): `G:\My Drive\fsdl_checkpoints\<E>\seed<k>\best.pt`
    từ commit sạch `c99ba93`. Trước khi chạm tập test, phải chứng minh mỗi checkpoint tái tạo đúng `preds_validation.jsonl`.
@@ -58,13 +58,10 @@ dst = Path("data/raw/headlines_2026/headlines.jsonl")
 dst.parent.mkdir(parents=True, exist_ok=True)
 shutil.copy(src, dst)
 
-# Kiểm tra cả ba tập: hash + số dòng. Chỉ in số lượng, không in văn bản hay nhãn.
-from evaluate.test_sets import load_test_set
-for name in ("T1", "T2", "T3"):
-    print(name, len(load_test_set(name)), "rows, SHA-256 OK")
 ```
 
-Phải in `T1 1791`, `T2 300`, `T3 2264`. Sai hash thì dừng và báo nhóm. **Không sửa** `EXPECTED_HASHES`.
+Ô 4 kiểm tra SHA-256 và số mẫu của ba tập (T1 1.791, T2 300, T3 2.264) trước khi dự đoán.
+Sai hash thì dừng và báo nhóm.
 
 ## Ô 2 — các hàm dùng chung
 
@@ -162,8 +159,10 @@ GROUP_FREEZE = ""   # gõ tay, ví dụ "nhóm chốt 13/12, TV1 đồng ý ch�
 assert GROUP_FREEZE, "Chưa có xác nhận chốt của nhóm"
 assert CHECKS and all(c["same_class_share"] == 1.0 for c in CHECKS.values()), "Chạy Ô 3 trước"
 
-# Đọc văn bản test, BỎ NHÃN NGAY. Không in gì ngoài số lượng.
-TEXTS = {name: {i: text for i, (text, _label) in load_test_set(name).items()} for name in ("T1", "T2", "T3")}
+from evaluate.test_sets import load_test_texts
+
+# Kiểm tra nguồn đã khóa, rồi lấy ID và văn bản.
+TEXTS = {name: load_test_texts(name) for name in ("T1", "T2", "T3")}
 print({name: len(t) for name, t in TEXTS.items()})
 
 records = []

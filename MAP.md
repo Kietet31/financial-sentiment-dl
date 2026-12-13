@@ -151,7 +151,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 ## Week 5 TV1 files
 
-- `evaluate/test_sets.py` loads locked T1–T3 sources with SHA-256 verification.
+- `evaluate/test_sets.py` verifies locked T1–T3 sources by SHA-256. Stage A loads IDs and text via `load_test_texts`. The manual scorer loads labels via `load_test_set`.
 - `evaluate/run_test.py` is the manual week 6 scorer. It publishes `results/test/test_scores.json`, `test_results.md` and `RUN_ONCE.json` after validating the prediction matrix.
 - `tests/test_run_test.py` exercises the loader and scorer with synthetic inputs.
 - `models/tfidf_lr.py --predict-test` is the manual week 6 prediction entry point for E0 seed 1. `tests/test_tfidf_lr.py` checks its output contract with synthetic inputs.
@@ -168,3 +168,13 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `results/onnx/E5_seed1_benchmark.json`: `E5` seed-1 ONNX validation parity + CPU latency benchmark (`FP32 passed: true` at `33.92 ms`, `INT8 passed: false` with `argmax_agreement = 0.948632` at `13.69 ms` vs PyTorch `61.42 ms`).
 - `notebooks/week5_e8_e9_e10_and_onnx.ipynb`: Colab clean-rerun notebook following `docs/guides/TV3-tuan5.md` (`E5, E7, E6/E12, E8, E9_E5, E10_E5_{05,10,20}` from one clean commit & one GPU type, saving verified `best.pt` checkpoints to Google Drive, W&B online/offline support, isolated output directory so `working_tree_dirty == False`).
 - `results/rq3_week5_contribution_report.md`: TV3 Week 5 completion report with verified T4 validation tables, `15/15` Drive checkpoint verification, ONNX INT8 fail audit, and `final_configs.md` update.
+
+## Week 6 TV3 files
+
+- `scripts/verify_tv3_checkpoints_val.py`, `tests/test_verify_tv3_checkpoints_val.py`, `notebooks/week6_tv3_checkpoint_check.ipynb`: Validation-only Phase A (`O 1-3`) checkpoint integrity & reproducibility harness checking `15` Drive `best.pt` archives (`E5, E6, E7, E8, E12 x seed 1..3`) against `preds_validation.jsonl` (`max_prob_diff <= 1e-3`, `same_class_share == 1.0`) without accessing test splits or test labels.
+- `results/week6_tv3_checkpoint_audit.json`: Local audit manifest confirming `15/15` Drive `best.pt` ZIP readability/integrity and `15/15` stored validation `preds_validation.jsonl` SHA-256 + Macro-F1 matches (`inference_reproducibility_status: PENDING_COLAB_T4` awaiting GPU execution).
+- `results/week6_tv3_val_repro_manifest.json` and `results/rq3_week6_contribution_report.md`: Integrated Colab `Tesla T4` Phase A (Ô 1–3, validation-only) verification manifest (`SHA-256: 453159f0...`) and Week 6 TV3 report confirming `15/15 PASS` (`max_prob_diff <= 5.00e-06 <= 1e-3`, `same_class_share = 1.0`).
+- `scripts/run_transformer_robustness.py`, `tests/test_transformer_robustness.py`, and `notebooks/week6_tv3_robustness.ipynb`: Validation-only Phase C robustness runner/validator and Colab T4 notebook implementing `docs/guides/TV3-tuan6.md` (`E5, E6, E7, E8, E12 × seeds 1..3`, optional `E11`, per-ID `preds_{clean,typo,ticker,upper,lower}.jsonl`, strict `share_text_changed` and `clean_macro_f1` parity checks).
+- `results/robustness/E{5,6,7,8,12}_validation.json`, `results/robustness/E{5,6,7,8,12}/seed{1,2,3}/preds_{clean,typo,ticker,upper,lower}.jsonl`, and `results/robustness/compare_{E5_E2,E8_E5}.json`: Verified `Tesla T4` (`ca5b9a7`) validation robustness reports (`15` runs, `75` per-ID JSONL files, `seed=1` perturbation/bootstrap RNG, `provenance.seed` in `{1,2,3}`) and official pre-registered paired comparisons (`context/decisions.md` `2026-12-10`).
+- `scripts/predict_test_tv3.py`, `tests/test_predict_test_tv3.py`, and `notebooks/week6_tv3_test_predictions.ipynb`: Stage A test-prediction runner, Colab T4 notebook, and local `tv3_test_preds.zip` + `TV3_SHA256SUMS` verifier (`docs/guides/TV3-tuan6-test.md` Cells 1–6; RUN_ONCE guards, never reads test labels).
+- `results/test/{E5,E6,E7,E8,E12}/seed{1,2,3}/provenance.json`, `results/test/E11/seed1/provenance.json`, and `results/test/TV3_SHA256SUMS`: Committed Stage A test-handoff evidence (`45` predictions verified in `tv3_test_preds.zip`, `SHA-256: 879958e0...`, commit `a9df9f3`, `Tesla T4`, `group_freeze: "nhóm chốt 13/12, TV1 đồng ý chấm"`, `resumed: false`); all `45` `preds_T{1,2,3}.jsonl` files stay out of Git and go to TV1 via ZIP.
