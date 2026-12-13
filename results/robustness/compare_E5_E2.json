@@ -1,0 +1,114 @@
+[
+  {
+    "a": "E2",
+    "b": "E5",
+    "kind": "typo",
+    "pairs": [
+      {
+        "seed_a": 1,
+        "seed_b": 1,
+        "n": 1791,
+        "drop_a": -0.04064950971424952,
+        "drop_b": -0.03641505665210276,
+        "difference_b_minus_a": 0.004234453062146759,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.017112750892000504,
+            0.023648108246346326
+          ]
+        }
+      },
+      {
+        "seed_a": 2,
+        "seed_b": 2,
+        "n": 1791,
+        "drop_a": -0.03926527068707519,
+        "drop_b": -0.035400637477491004,
+        "difference_b_minus_a": 0.0038646332095841895,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.013816843449698477,
+            0.021367546777208785
+          ]
+        }
+      },
+      {
+        "seed_a": 3,
+        "seed_b": 3,
+        "n": 1791,
+        "drop_a": -0.03115131067652399,
+        "drop_b": -0.034570880158485084,
+        "difference_b_minus_a": -0.0034195694819610933,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.020180837326208515,
+            0.014786539362366269
+          ]
+        }
+      }
+    ],
+    "all_seeds_exclude_zero": false
+  },
+  {
+    "a": "E2",
+    "b": "E5",
+    "kind": "ticker",
+    "pairs": [
+      {
+        "seed_a": 1,
+        "seed_b": 1,
+        "n": 1791,
+        "drop_a": 0.0,
+        "drop_b": -0.001794532859161535,
+        "difference_b_minus_a": -0.001794532859161535,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.007437070212283936,
+            0.003293015098679144
+          ]
+        }
+      },
+      {
+        "seed_a": 2,
+        "seed_b": 2,
+        "n": 1791,
+        "drop_a": 0.0,
+        "drop_b": -0.0017929131882780114,
+        "difference_b_minus_a": -0.0017929131882780114,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.006263753744357914,
+            0.002357194894658529
+          ]
+        }
+      },
+      {
+        "seed_a": 3,
+        "seed_b": 3,
+        "n": 1791,
+        "drop_a": 0.0,
+        "drop_b": -0.0022958861131973096,
+        "difference_b_minus_a": -0.0022958861131973096,
+        "bootstrap": {
+          "repetitions": 1000,
+          "seed": 1,
+          "ci95_percentile": [
+            -0.0072927078452463216,
+            0.002472675820832633
+          ]
+        }
+      }
+    ],
+    "all_seeds_exclude_zero": false
+  }
+]

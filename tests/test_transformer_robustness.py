@@ -127,6 +127,44 @@ class TransformerRobustnessValidatorTests(unittest.TestCase):
             self.assertNotIn(forbidden, nb_text)
         self.assertEqual(TV3_TRANSFORMER_EXPS, ("E5", "E6", "E7", "E8", "E12"))
 
+    def test_integrated_tv3_robustness_and_comparisons(self):
+        rob_root = ROOT / "results" / "robustness"
+        summary = validate_robustness_outputs(
+            experiments=TV3_TRANSFORMER_EXPS,
+            robustness_root=rob_root,
+            results_root=ROOT / "results",
+            reference_json=rob_root / "E2_validation.json",
+        )
+        self.assertEqual(summary["verified_runs"], 15)
+        self.assertEqual(summary["verified_jsonl_files"], 75)
+
+        phase_a = json.loads((ROOT / "results" / "week6_tv3_val_repro_manifest.json").read_text(encoding="utf-8"))
+        phase_a_sha = {(e["experiment"], e["seed"]): e["checkpoint"]["sha256"] for e in phase_a["entries"]}
+        for exp in TV3_TRANSFORMER_EXPS:
+            data = json.loads((rob_root / f"{exp}_validation.json").read_text(encoding="utf-8"))
+            for seed in (1, 2, 3):
+                se = data["seeds"][str(seed)]
+                self.assertEqual(se["seed"], 1)
+                self.assertEqual(se["provenance"]["seed"], seed)
+                self.assertEqual(se["provenance"]["checkpoint_sha256"], phase_a_sha[(exp, seed)])
+
+        for cmp_name, expected_a, expected_b, expected_kinds in (
+            ("compare_E5_E2.json", "E2", "E5", ["typo", "ticker"]),
+            ("compare_E8_E5.json", "E5", "E8", ["typo"]),
+        ):
+            cmp_path = rob_root / cmp_name
+            self.assertTrue(cmp_path.exists())
+            cmp_data = json.loads(cmp_path.read_text(encoding="utf-8"))
+            self.assertEqual([item["kind"] for item in cmp_data], expected_kinds)
+            for item in cmp_data:
+                self.assertEqual(item["a"], expected_a)
+                self.assertEqual(item["b"], expected_b)
+                self.assertEqual(len(item["pairs"]), 3)
+                expected_all = all(
+                    lo > 0 or hi < 0 for lo, hi in (p["bootstrap"]["ci95_percentile"] for p in item["pairs"])
+                )
+                self.assertEqual(item["all_seeds_exclude_zero"], expected_all)
+
 
 if __name__ == "__main__":
     unittest.main()
