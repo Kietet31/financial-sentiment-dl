@@ -1,0 +1,244 @@
+{
+  "commit": "b8b6854f24a703257b6ea5d22b7122d0c6929dc3",
+  "working_tree_dirty": false,
+  "config": {
+    "groups": [
+      {
+        "experiments": [
+          "E1",
+          "E2"
+        ],
+        "test_sets": [
+          "T1",
+          "T2",
+          "T3"
+        ]
+      },
+      {
+        "experiments": [
+          "E3",
+          "E4",
+          "E13"
+        ],
+        "test_sets": [
+          "T1"
+        ]
+      }
+    ],
+    "seeds": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": null,
+  "python": "3.11.5",
+  "libraries": {
+    "torch": "2.14.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.3"
+  },
+  "gpu": null,
+  "started_at_utc": "2026-12-12T15:05:49.518806+00:00",
+  "finished_at_utc": "2026-12-12T15:05:49.871704+00:00",
+  "elapsed_seconds": 0.353,
+  "runs": [
+    {
+      "experiment": "E1",
+      "seed": 1,
+      "checkpoint_sha256": "bc2f8a9aa66f71e06efb964614d9b5a142015d801b924165d603c9765a01f954",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "af1fd645e70a7812b69546af16fe5a8e566137e3",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7597261415729001,
+      "test_sets": {
+        "T1": 1791,
+        "T2": 300,
+        "T3": 2264
+      }
+    },
+    {
+      "experiment": "E1",
+      "seed": 2,
+      "checkpoint_sha256": "241d43f8ee9a47e5f58ce7063e249beba411b58e58b56d49780edb33b4bd9e4a",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "af1fd645e70a7812b69546af16fe5a8e566137e3",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7535229418448348,
+      "test_sets": {
+        "T1": 1791,
+        "T2": 300,
+        "T3": 2264
+      }
+    },
+    {
+      "experiment": "E1",
+      "seed": 3,
+      "checkpoint_sha256": "d14643fd63f9b15f4b8aa3eddbe1426298772e4a5611f7354f56a70f526fb556",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "af1fd645e70a7812b69546af16fe5a8e566137e3",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7504948402594406,
+      "test_sets": {
+        "T1": 1791,
+        "T2": 300,
+        "T3": 2264
+      }
+    },
+    {
+      "experiment": "E2",
+      "seed": 1,
+      "checkpoint_sha256": "3d98a598f034b31fdcaffdb39e535aa1bec05a529ffb80290dec5b3207ec1133",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "af1fd645e70a7812b69546af16fe5a8e566137e3",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7629050778560583,
+      "test_sets": {
+        "T1": 1791,
+        "T2": 300,
+        "T3": 2264
+      }
+    },
+    {
+      "experiment": "E2",
+      "seed": 2,
+      "checkpoint_sha256": "105d8af065a563f8924727a8933c219fa677b7a703f8abac63867c10bec58fd9",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "af1fd645e70a7812b69546af16fe5a8e566137e3",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7657609255054174,
+      "test_sets": {
+        "T1": 1791,
+        "T2": 300,
+        "T3": 2264
+      }
+    },
+    {
+      "experiment": "E2",
+      "seed": 3,
+      "checkpoint_sha256": "5b408b7cce76f2774509312cb958886021bb3ecf24f3a1a2a04e6e0b15c18ebd",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "af1fd645e70a7812b69546af16fe5a8e566137e3",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7466259228830614,
+      "test_sets": {
+        "T1": 1791,
+        "T2": 300,
+        "T3": 2264
+      }
+    },
+    {
+      "experiment": "E3",
+      "seed": 1,
+      "checkpoint_sha256": "945be98a4d0fe51e7ebfeadc95229f2edda9f84fcf12786051b12d7e05693677",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.751209925722638,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E3",
+      "seed": 2,
+      "checkpoint_sha256": "a189481b49d932d550560c92a733bf2157a912521e1b545b208b63fbb9f2f8e8",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7651318083311209,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E3",
+      "seed": 3,
+      "checkpoint_sha256": "9321f490bcf539aa8281caa35720525bfd3e026995f48d0e2b04bf026bf7b1e5",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7546726446158636,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E4",
+      "seed": 1,
+      "checkpoint_sha256": "17caef578d77e808f93fc6e4bc2873ee918d4074c3e8c7e277773009ea575479",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7161424836279928,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E4",
+      "seed": 2,
+      "checkpoint_sha256": "7a391667f1f6f9c224f3a2c0244bf95c8516af184787523aa6055cf973e4f3d0",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.6947859715882725,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E4",
+      "seed": 3,
+      "checkpoint_sha256": "d7f7efcf274983a63f134ce8699cfeb363197c38cb1bae5a57c1ebcf2fcde3c0",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7074640569568483,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E13",
+      "seed": 1,
+      "checkpoint_sha256": "77c70c36a608371858e97682f4a83bd2c018284b78ecd7b3cfa9a678abb905ec",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "07d16068a45638884cae249f0323e7c0abe38f95",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7570619679616811,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E13",
+      "seed": 2,
+      "checkpoint_sha256": "91db43504983270feeaf9fa1d753183aacdce14943514d532b130c60d6990e48",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "07d16068a45638884cae249f0323e7c0abe38f95",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.760403537020784,
+      "test_sets": {
+        "T1": 1791
+      }
+    },
+    {
+      "experiment": "E13",
+      "seed": 3,
+      "checkpoint_sha256": "02836f18b226e41469d04c8b907ea363988ee3b0d7dbca8395dfed840a548a5a",
+      "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+      "validation_run_commit": "07d16068a45638884cae249f0323e7c0abe38f95",
+      "validation_run_dirty": false,
+      "val_macro_f1": 0.7438083374816923,
+      "test_sets": {
+        "T1": 1791
+      }
+    }
+  ],
+  "completed_at_utc_parts": [
+    null,
+    null
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "experiment": "E4",
+  "split": "validation",
+  "seeds": {
+    "1": {
+      "provenance": {
+        "experiment": "E4",
+        "seed": 1,
+        "checkpoint_sha256": "17caef578d77e808f93fc6e4bc2873ee918d4074c3e8c7e277773009ea575479",
+        "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+        "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+        "validation_run_dirty": false,
+        "val_macro_f1": 0.7161424836279928
+      },
+      "n": 1791,
+      "seed": 1,
+      "clean_macro_f1": 0.7161,
+      "kinds": {
+        "typo": {
+          "share_text_changed": 0.6538,
+          "share_prediction_changed": 0.067,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.03015601452088934,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.04395675743948389,
+                -0.0158359121537125
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 77,
+              "only_b_correct": 29,
+              "p_value": 3.4525612188472383e-06
+            }
+          }
+        },
+        "ticker": {
+          "share_text_changed": 0.148,
+          "share_prediction_changed": 0.0,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": 0.0,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                0.0,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 0,
+              "only_b_correct": 0,
+              "p_value": 1.0
+            }
+          }
+        },
+        "upper": {
+          "share_text_changed": 0.9961,
+          "share_prediction_changed": 0.0011,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.0010079445359399974,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.002565607691407504,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 2,
+              "only_b_correct": 0,
+              "p_value": 0.5
+            }
+          }
+        },
+        "lower": {
+          "share_text_changed": 0.9983,
+          "share_prediction_changed": 0.0006,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.0011569705321430312,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.004434978246735846,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 1,
+              "only_b_correct": 0,
+              "p_value": 1.0
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "provenance": {
+        "experiment": "E4",
+        "seed": 2,
+        "checkpoint_sha256": "7a391667f1f6f9c224f3a2c0244bf95c8516af184787523aa6055cf973e4f3d0",
+        "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+        "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+        "validation_run_dirty": false,
+        "val_macro_f1": 0.6947859715882725
+      },
+      "n": 1791,
+      "seed": 1,
+      "clean_macro_f1": 0.6948,
+      "kinds": {
+        "typo": {
+          "share_text_changed": 0.6538,
+          "share_prediction_changed": 0.1083,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.04928731260570063,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.06456481853867135,
+                -0.03298507102639932
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 134,
+              "only_b_correct": 36,
+              "p_value": 1.7760463940027238e-14
+            }
+          }
+        },
+        "ticker": {
+          "share_text_changed": 0.148,
+          "share_prediction_changed": 0.0,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": 0.0,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                0.0,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 0,
+              "only_b_correct": 0,
+              "p_value": 1.0
+            }
+          }
+        },
+        "upper": {
+          "share_text_changed": 0.9961,
+          "share_prediction_changed": 0.0017,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": 0.0005979492079953852,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.0012091434883705454,
+                0.003289785709539347
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 1,
+              "only_b_correct": 1,
+              "p_value": 1.0
+            }
+          }
+        },
+        "lower": {
+          "share_text_changed": 0.9983,
+          "share_prediction_changed": 0.0011,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.0011376564277588708,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.004212508359109857,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 1,
+              "only_b_correct": 0,
+              "p_value": 1.0
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "provenance": {
+        "experiment": "E4",
+        "seed": 3,
+        "checkpoint_sha256": "d7f7efcf274983a63f134ce8699cfeb363197c38cb1bae5a57c1ebcf2fcde3c0",
+        "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+        "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+        "validation_run_dirty": false,
+        "val_macro_f1": 0.7074640569568483
+      },
+      "n": 1791,
+      "seed": 1,
+      "clean_macro_f1": 0.7075,
+      "kinds": {
+        "typo": {
+          "share_text_changed": 0.6538,
+          "share_prediction_changed": 0.0798,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.036946552835526836,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.050638403587671944,
+                -0.021638738898337062
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 99,
+              "only_b_correct": 28,
+              "p_value": 1.71744082628715e-10
+            }
+          }
+        },
+        "ticker": {
+          "share_text_changed": 0.148,
+          "share_prediction_changed": 0.0,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": 0.0,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                0.0,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 0,
+              "only_b_correct": 0,
+              "p_value": 1.0
+            }
+          }
+        },
+        "upper": {
+          "share_text_changed": 0.9961,
+          "share_prediction_changed": 0.0017,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.002164233762437351,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.004847934737634102,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 3,
+              "only_b_correct": 0,
+              "p_value": 0.25
+            }
+          }
+        },
+        "lower": {
+          "share_text_changed": 0.9983,
+          "share_prediction_changed": 0.0006,
+          "stats": {
+            "n": 1791,
+            "difference_b_minus_a": -0.0011974573786889264,
+            "bootstrap": {
+              "repetitions": 1000,
+              "seed": 1,
+              "ci95_percentile": [
+                -0.004530706629761919,
+                0.0
+              ]
+            },
+            "mcnemar_exact": {
+              "only_a_correct": 1,
+              "only_b_correct": 0,
+              "p_value": 1.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
