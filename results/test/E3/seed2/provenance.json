@@ -1,0 +1,12 @@
+{
+  "experiment": "E3",
+  "seed": 2,
+  "checkpoint_sha256": "a189481b49d932d550560c92a733bf2157a912521e1b545b208b63fbb9f2f8e8",
+  "vocab_sha256": "5bb8f78ca818d6e865dffb514f8466fdc3a340d343f99254a95ad0ee7f48d240",
+  "validation_run_commit": "277fc66b3d5ac8957f83b829a3c23b7860452c46",
+  "validation_run_dirty": false,
+  "val_macro_f1": 0.7651318083311209,
+  "test_sets": {
+    "T1": 1791
+  }
+}

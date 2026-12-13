@@ -98,9 +98,9 @@ Văn bản tiêu đề 2026 thuộc các nhà xuất bản và **không được
 
 | Thành viên | Vai trò |
 | --- | --- |
-| [Họ tên 1] (nhóm trưởng) | Dữ liệu, chống rò rỉ, thống kê; RQ1 |
-| [Họ tên 2] | RNN/CNN, vòng huấn luyện chung; RQ2 |
-| [Họ tên 3] | Transformer, LLM, demo; RQ3 |
+| Hồ Gia Bảo (3123580003), TV1 | Dữ liệu, chống rò rỉ, thống kê; RQ1 |
+| Đinh Vũ Thiên Ân (3123580002), TV2, nhóm trưởng | RNN/CNN, vòng huấn luyện chung; RQ2 |
+| Nguyễn Quốc Kiệt (3123580019), TV3 | Transformer, LLM, demo; RQ3 |
 
 ## Quy tắc làm việc
 
