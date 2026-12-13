@@ -6,13 +6,12 @@ Implements Cells 1-6 for TV3 test deliverables:
   - 16 provenance.json files + results/test/TV3_SHA256SUMS + tv3_test_preds.zip.
 
 Strict safeguards:
-  - Never reads, prints, scores, or saves test labels (drops _label immediately on load_test_set).
+  - Stage A selects ID and text fields only and does not open the T2 gold labels.
   - Enforces RUN_ONCE semantics via write_preds_once (refuses to overwrite existing prediction files).
   - Never stores headline texts, titles, URLs, or LLM top10 tokens.
   - Supports safe Colab resume (--resume) only for missing files/seeds without altering completed files.
 """
 import argparse
-import csv
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -26,7 +25,7 @@ import zipfile
 import yaml
 
 from evaluate.metrics import read_preds
-from evaluate.test_sets import CLUSTER, EXPECTED_HASHES, load_test_set
+from evaluate.test_sets import CLUSTER, EXPECTED_HASHES, EXPECTED_TEXT_COUNTS, load_test300_ids, load_test_texts
 from scripts.verify_tv3_checkpoints_val import run_validation_inference_check
 from train.data import LABELS, load_split, sha256_file
 
@@ -42,7 +41,7 @@ TV3_MATRIX = {
 }
 EXPECTED_TV3_FILE_COUNT = 45
 EXPECTED_PROVENANCE_COUNT = 16
-EXPECTED_SET_COUNTS = {"T1": 1791, "T2": 300, "T3": 2264}
+EXPECTED_SET_COUNTS = EXPECTED_TEXT_COUNTS
 
 
 def expected_tv3_matrix() -> list:
@@ -73,12 +72,8 @@ def write_preds_once(path: Path, preds: dict) -> None:
 
 
 def load_test_texts_only(names=("T1", "T2", "T3"), root: Path = Path(".")) -> dict:
-    """Load test texts via evaluate.test_sets.load_test_set and drop labels immediately."""
-    texts = {}
-    for name in names:
-        rows = load_test_set(name, Path(root))
-        texts[name] = {item_id: text for item_id, (text, _label) in rows.items()}
-    return texts
+    """Return ID-to-text mappings for the requested Stage A test sets."""
+    return {name: load_test_texts(name, root) for name in names}
 
 
 def _git_clean_commit(root: Path, require_clean_git: bool = True) -> str:
@@ -389,8 +384,7 @@ def _load_expected_t1_t2_ids_without_labels(root: Path) -> dict:
     """Load exact T1 (split file) and T2 (ID-only CSV) test IDs without touching any test labels."""
     root = Path(root)
     t1_ids = set(load_split(root / CLUSTER, EXPECTED_HASHES[CLUSTER])["test"])
-    with open(root / "labeling" / "test300_ids.csv", encoding="utf-8", newline="") as f:
-        t2_ids = {row["id"].strip() for row in csv.DictReader(f) if (row.get("id") or "").strip()}
+    t2_ids = set(load_test300_ids(root))
     return {"T1": t1_ids, "T2": t2_ids}
 
 

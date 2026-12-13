@@ -1,6 +1,6 @@
 # Báo cáo Tiến độ & Kiểm chứng Tuần 6 của TV3 (Validation-Only: Giai đoạn A, B, C)
 
-Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1–3, tái tạo validation `15/15 PASS`)**, **Giai đoạn B (đồng bộ PR #48 sau merge)**, và **Giai đoạn C (đánh giá robustness trên tập validation `cluster_split.jsonl`, 1.791 mẫu cho `E5, E6, E7, E8, E12` × 3 seeds)**. Tuyệt đối chưa chạy hay chạm tập test (`T1, T2, T3`) và chưa đọc `labeling/gold_final.csv`.
+Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1–3, tái tạo validation `15/15 PASS`)**, **Giai đoạn B (đồng bộ PR #48 sau merge)**, và **Giai đoạn C (đánh giá robustness trên tập validation `cluster_split.jsonl`, 1.791 mẫu cho `E5, E6, E7, E8, E12` × 3 seeds)**. Phần cuối ghi lại lần tạo dự đoán test và bàn giao cho TV1.
 
 ---
 
@@ -8,10 +8,10 @@ Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1�
 
 | Hạng mục | Trạng thái | Bằng chứng xác minh thực tế | Ghi chú / Bước tiếp theo |
 | :--- | :---: | :--- | :--- |
-| **Giai đoạn A — Ô 1–3 (`15/15` Checkpoint & Validation Reproducibility)** | **PASS (`15/15`)** | [week6_tv3_val_repro_manifest.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/week6_tv3_val_repro_manifest.json) (`SHA-256: 453159f002f22282273f3c51c1877f3e36fe49fe19b8f5da43ed980b9ccfa972`, `Tesla T4`): `15/15` đạt `max_prob_diff <= 1e-3` (`1.00e-06`–`5.00e-06`) và `same_class_share = 1.0`. | Tham chiếu chéo cả với [week6_tv3_checkpoint_audit.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/week6_tv3_checkpoint_audit.json). |
+| **Giai đoạn A — Ô 1–3 (`15/15` Checkpoint & Validation Reproducibility)** | **PASS (`15/15`)** | [week6_tv3_val_repro_manifest.json](week6_tv3_val_repro_manifest.json) (`SHA-256: 453159f002f22282273f3c51c1877f3e36fe49fe19b8f5da43ed980b9ccfa972`, `Tesla T4`): `15/15` đạt `max_prob_diff <= 1e-3` (`1.00e-06`–`5.00e-06`) và `same_class_share = 1.0`. | Tham chiếu chéo cả với [week6_tv3_checkpoint_audit.json](week6_tv3_checkpoint_audit.json). |
 | **Giai đoạn B — Theo dõi & Đồng bộ PR #48 (`Kaorichan/week6` $\to$ `main`)** | **MERGED (`76ab250`)** | PR #48 đã merge (`2026-12-13T04:26:29Z`) và merge sạch vào `tv3/week6` tại `162ee07`. | Đã giữ nguyên toàn bộ kết quả/code của TV2 (`E1–E4, E13`). |
 | **Giai đoạn C — Robustness Validation (`E5, E6, E7, E8, E12`, 3 seeds)** | **COMPLETE (`15/15` runs, `75/75` JSONL)** | Tích hợp từ `robustness_tv3.zip` (`SHA-256: 6f669f2c...`, chạy trên `Tesla T4` tại commit sạch `ca5b9a7`): `results/robustness/E{5,6,7,8,12}_validation.json`, `75` file `preds_*.jsonl` theo ID, và `compare_{E5_E2,E8_E5}.json`. | Mục `E11` (Qwen2.5-7B P2, tùy chọn trong hướng dẫn nếu kịp) chưa chạy. |
-| **Giai đoạn A Tập Test (Ô 4–5 / `45` file `T1, T2, T3`)** | **COMPLETE (`45/45` file gửi TV1; chờ TV1 chấm)** | Đóng gói và kiểm chứng độc lập [tv3_test_preds.zip](file:///C:/Users/ASUS/Downloads/tv3_test_preds.zip) (`1.066.248` bytes, `SHA-256: 879958e04c68600d689d971fcad46eb1719dcd89391f81a002c62e07a3f7b227`, chạy ngày `2026-12-13` trên `Tesla T4` tại commit sạch `a9df9f30df`, `resumed: false`, `group_freeze: "nhóm chốt 13/12, TV1 đồng ý chấm"`): `45/45` `.jsonl` (gitignored) + `16/16` `provenance.json` + [TV3_SHA256SUMS](file:///c:/Users/ASUS/financial-sentiment-dl/results/test/TV3_SHA256SUMS). | Tuyệt đối chưa đọc nhãn test, chưa chấm điểm test; chờ TV1 chạy `python -m evaluate.run_test --final-run` (Giai đoạn B). |
+| **Giai đoạn A Tập Test (Ô 4–5 / `45` file `T1, T2, T3`)** | **COMPLETE (`45/45` file gửi TV1; chờ TV1 chấm)** | Đóng gói và kiểm chứng độc lập `tv3_test_preds.zip` (`1.066.248` bytes, `SHA-256: 879958e04c68600d689d971fcad46eb1719dcd89391f81a002c62e07a3f7b227`, chạy ngày `2026-12-13` trên `Tesla T4` tại commit sạch `a9df9f30df`, `resumed: false`, `group_freeze: "nhóm chốt 13/12, TV1 đồng ý chấm"`): `45/45` `.jsonl` (gitignored) + `16/16` `provenance.json` + [TV3_SHA256SUMS](test/TV3_SHA256SUMS). | Stage A tạo dự đoán. TV1 chấm chính thức ở Stage B bằng `python -m evaluate.run_test --final-run`. |
 
 ---
 
@@ -44,9 +44,9 @@ Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1�
 
 ### 3.1. Xác minh Toàn vẹn Artifact & Giải thích Trường `seed` vs `provenance.seed`
 - **Validator chính thức (`python -m scripts.run_transformer_robustness --mode validate`):** **`PASS`** (`verified_runs = 15`, `verified_jsonl_files = 75`, không rò rỉ text/URL/headline).
-- **Khớp văn bản biến đổi với TV2 ([E2_validation.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/robustness/E2_validation.json)):** `share_text_changed` trùng khớp tuyệt đối trên mọi run: `typo = 0.6538`, `ticker = 0.148`, `upper = 0.9961`, `lower = 0.9983`.
+- **Khớp văn bản biến đổi với TV2 ([E2_validation.json](robustness/E2_validation.json)):** `share_text_changed` trùng khớp tuyệt đối trên mọi run: `typo = 0.6538`, `ticker = 0.148`, `upper = 0.9961`, `lower = 0.9983`.
 - **Khớp checkpoint & clean validation:** `15/15` trường `provenance.checkpoint_sha256` khớp `100%` với manifest Phase A; `preds_clean.jsonl` tái tạo khớp `results/<E>/seed<k>/preds_validation.jsonl` (`max_prob_diff` $\in [1.00\times 10^{-6},\, 5.00\times 10^{-6}]$, `same_class_share = 1.0000`, thứ tự 1.791 ID trùng khớp trên cả `75/75` file JSONL).
-- **Giải thích trường `seed == 1` trong `seeds[k].seed`:** Đây là **cấu hình có chủ đích của `evaluate/robustness.py`**, **không phải lỗi metadata**. Hàm `robustness_report(..., seed=1)` ghi tham số RNG dùng cho **biến đổi văn bản và paired bootstrap** vào khóa `report["seed"] = 1` ([robustness.py](file:///c:/Users/ASUS/financial-sentiment-dl/evaluate/robustness.py#L171)), trong khi `seeds[k]["provenance"]["seed"]` ghi training seed `{1, 2, 3}` (giống hệt cấu trúc [E2_validation.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/robustness/E2_validation.json) của TV2).
+- **Giải thích trường `seed == 1` trong `seeds[k].seed`:** Đây là **cấu hình có chủ đích của `evaluate/robustness.py`**, **không phải lỗi metadata**. Hàm `robustness_report(..., seed=1)` ghi tham số RNG dùng cho **biến đổi văn bản và paired bootstrap** vào khóa `report["seed"] = 1` ([robustness.py](../evaluate/robustness.py#L171)), trong khi `seeds[k]["provenance"]["seed"]` ghi training seed `{1, 2, 3}` (giống hệt cấu trúc [E2_validation.json](robustness/E2_validation.json) của TV2).
 
 ### 3.2. Tổng hợp Mức sụt Trung bình 3 Seed ($\Delta\text{Macro-F1} = \text{Perturbed} - \text{Clean}$, `n = 1.791`)
 *(Ký hiệu `*` khi **cả 3 seed** đều có 95% bootstrap CI không chứa 0 theo đúng quy tắc nhóm).*
@@ -80,7 +80,7 @@ Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1�
 | `E12` | 3 | `0.8062` | `-0.0287` `[-0.0423, -0.0144]` | `0.0659` | `-0.0023` `[-0.0058, +0.0004]` | `0.0028` |
 
 ### 3.4. So sánh Ghép cặp Định trước (`context/decisions.md` ngày `2026-12-10`)
-- File kết quả: [compare_E5_E2.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/robustness/compare_E5_E2.json) và [compare_E8_E5.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/robustness/compare_E8_E5.json) (paired bootstrap `1.000` lần, `seed = 1`; $\Delta D = D(B, k) - D(A, k)$).
+- File kết quả: [compare_E5_E2.json](robustness/compare_E5_E2.json) và [compare_E8_E5.json](robustness/compare_E8_E5.json) (paired bootstrap `1.000` lần, `seed = 1`; $\Delta D = D(B, k) - D(A, k)$).
 
 | So sánh (`B - A`) | Biến đổi | Seed 1: $\Delta D$ (95% CI) | Seed 2: $\Delta D$ (95% CI) | Seed 3: $\Delta D$ (95% CI) | `all_seeds_exclude_zero` | Kết luận theo quy tắc nhóm |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -100,6 +100,6 @@ Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1�
   - `E8` (`ProsusAI/finbert`) $\times$ `seed{1,2,3}` $\times$ `{T1 (1.791), T2 (300)}` = **`6` file** (`3` `provenance.json`; xác nhận không tạo `preds_T3.jsonl`).
   - `E11` (`Qwen/Qwen2.5-7B-Instruct`, `P2`, `NF4 4-bit`) $\times$ `seed1` $\times$ `{T1, T2, T3}` = **`3` file** (`1` `provenance.json`, hoàn tất `2026-12-13T11:31:57Z`).
 - **Bàn giao & Bảo mật:**
-  - Gói ZIP gửi TV1: [tv3_test_preds.zip](file:///C:/Users/ASUS/Downloads/tv3_test_preds.zip) (bản sao trùng khớp tại `G:\My Drive\fsdl_test_preds\tv3_test_preds.zip`; `1.066.248` bytes; `SHA-256: 879958e04c68600d689d971fcad46eb1719dcd89391f81a002c62e07a3f7b227`).
-  - Trên Git (`tv3/week6`) chỉ commit `16` file `results/test/<E>/seed<k>/provenance.json` + [TV3_SHA256SUMS](file:///c:/Users/ASUS/financial-sentiment-dl/results/test/TV3_SHA256SUMS); toàn bộ `45` file `.jsonl` bị `.gitignore` chặn.
-  - **Cam kết toàn vẹn thực nghiệm:** Không mở/đọc `labeling/gold_final.csv`, không in văn bản/nhãn test, không dùng nhãn test để tinh chỉnh mô hình hay tính điểm; TV1 chạy chấm một lần (`python -m evaluate.run_test --final-run`).
+  - Gói ZIP gửi TV1: `tv3_test_preds.zip` (bản sao trùng khớp tại `G:\My Drive\fsdl_test_preds\tv3_test_preds.zip`; `1.066.248` bytes; `SHA-256: 879958e04c68600d689d971fcad46eb1719dcd89391f81a002c62e07a3f7b227`).
+  - Trên Git (`tv3/week6`) chỉ commit `16` file `results/test/<E>/seed<k>/provenance.json` + [TV3_SHA256SUMS](test/TV3_SHA256SUMS); toàn bộ `45` file `.jsonl` bị `.gitignore` chặn.
+  - **Đính chính về lần chạy `a9df9f30df`:** Loader cũ đã đọc nhãn từ `labeling/gold_final.csv` để nạp T2, rồi loại bỏ nhãn trước khi truyền văn bản vào mô hình. Lần chạy chỉ tạo dự đoán, không tính điểm. Loader Stage A sau chỉnh sửa lấy ID T2 từ `labeling/test300_ids.csv` và chỉ lấy các trường ID, văn bản từ dữ liệu nguồn. Gói bàn giao giữ kết quả của lần chạy gốc.

@@ -151,7 +151,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 ## Week 5 TV1 files
 
-- `evaluate/test_sets.py` loads locked T1–T3 sources with SHA-256 verification.
+- `evaluate/test_sets.py` verifies locked T1–T3 sources by SHA-256. Stage A loads IDs and text via `load_test_texts`. The manual scorer loads labels via `load_test_set`.
 - `evaluate/run_test.py` is the manual week 6 scorer. It publishes `results/test/test_scores.json`, `test_results.md` and `RUN_ONCE.json` after validating the prediction matrix.
 - `tests/test_run_test.py` exercises the loader and scorer with synthetic inputs.
 - `models/tfidf_lr.py --predict-test` is the manual week 6 prediction entry point for E0 seed 1. `tests/test_tfidf_lr.py` checks its output contract with synthetic inputs.
@@ -178,4 +178,3 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `results/robustness/E{5,6,7,8,12}_validation.json`, `results/robustness/E{5,6,7,8,12}/seed{1,2,3}/preds_{clean,typo,ticker,upper,lower}.jsonl`, and `results/robustness/compare_{E5_E2,E8_E5}.json`: Verified `Tesla T4` (`ca5b9a7`) validation robustness reports (`15` runs, `75` per-ID JSONL files, `seed=1` perturbation/bootstrap RNG, `provenance.seed` in `{1,2,3}`) and official pre-registered paired comparisons (`context/decisions.md` `2026-12-10`).
 - `scripts/predict_test_tv3.py`, `tests/test_predict_test_tv3.py`, and `notebooks/week6_tv3_test_predictions.ipynb`: Stage A test-prediction runner, Colab T4 notebook, and local `tv3_test_preds.zip` + `TV3_SHA256SUMS` verifier (`docs/guides/TV3-tuan6-test.md` Cells 1–6; RUN_ONCE guards, never reads test labels).
 - `results/test/{E5,E6,E7,E8,E12}/seed{1,2,3}/provenance.json`, `results/test/E11/seed1/provenance.json`, and `results/test/TV3_SHA256SUMS`: Committed Stage A test-handoff evidence (`45` predictions verified in `tv3_test_preds.zip`, `SHA-256: 879958e0...`, commit `a9df9f3`, `Tesla T4`, `group_freeze: "nhóm chốt 13/12, TV1 đồng ý chấm"`, `resumed: false`); all `45` `preds_T{1,2,3}.jsonl` files stay out of Git and go to TV1 via ZIP.
-
