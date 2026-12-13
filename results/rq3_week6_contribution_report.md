@@ -10,8 +10,8 @@ Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1�
 | :--- | :---: | :--- | :--- |
 | **Giai đoạn A — Ô 1–3 (`15/15` Checkpoint & Validation Reproducibility)** | **PASS (`15/15`)** | [week6_tv3_val_repro_manifest.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/week6_tv3_val_repro_manifest.json) (`SHA-256: 453159f002f22282273f3c51c1877f3e36fe49fe19b8f5da43ed980b9ccfa972`, `Tesla T4`): `15/15` đạt `max_prob_diff <= 1e-3` (`1.00e-06`–`5.00e-06`) và `same_class_share = 1.0`. | Tham chiếu chéo cả với [week6_tv3_checkpoint_audit.json](file:///c:/Users/ASUS/financial-sentiment-dl/results/week6_tv3_checkpoint_audit.json). |
 | **Giai đoạn B — Theo dõi & Đồng bộ PR #48 (`Kaorichan/week6` $\to$ `main`)** | **MERGED (`76ab250`)** | PR #48 đã merge (`2026-12-13T04:26:29Z`) và merge sạch vào `tv3/week6` tại `162ee07`. | Đã giữ nguyên toàn bộ kết quả/code của TV2 (`E1–E4, E13`). |
-| **Giai đoạn C — Robustness Validation (`E5, E6, E7, E8, E12`, 3 seeds)** | **COMPLETE (`15/15` runs, `75/75` JSONL)** | Tích hợp từ `robustness_tv3.zip` (`SHA-256: 6f669f2c...`, chạy trên `Tesla T4` tại commit sạch `ca5b9a7`): `results/robustness/E{5,6,7,8,12}_validation.json`, `75` file `preds_*.jsonl` theo ID, và `compare_{E5_E2,E8_E5}.json`. | Mục `E11` (Qwen2.5-7B P2, tùy chọn trong hướng dẫn nếu kịp) chưa chạy; cập nhật `PLAN.md` trước khi mở PR tổng hợp. |
-| **Giới hạn Tập Test (Ô 4–5 / `T1, T2, T3`)** | **Chưa chạy (Đóng băng)** | Không chạy Ô 4–5, không đọc test labels, không sinh `preds_T{1,2,3}.jsonl`. | Chỉ thực hiện khi nhóm trưởng thông báo **"chốt"** và TV1 sẵn sàng chấm (`RUN_ONCE`). |
+| **Giai đoạn C — Robustness Validation (`E5, E6, E7, E8, E12`, 3 seeds)** | **COMPLETE (`15/15` runs, `75/75` JSONL)** | Tích hợp từ `robustness_tv3.zip` (`SHA-256: 6f669f2c...`, chạy trên `Tesla T4` tại commit sạch `ca5b9a7`): `results/robustness/E{5,6,7,8,12}_validation.json`, `75` file `preds_*.jsonl` theo ID, và `compare_{E5_E2,E8_E5}.json`. | Mục `E11` (Qwen2.5-7B P2, tùy chọn trong hướng dẫn nếu kịp) chưa chạy. |
+| **Giai đoạn A Tập Test (Ô 4–5 / `45` file `T1, T2, T3`)** | **COMPLETE (`45/45` file gửi TV1; chờ TV1 chấm)** | Đóng gói và kiểm chứng độc lập [tv3_test_preds.zip](file:///C:/Users/ASUS/Downloads/tv3_test_preds.zip) (`1.066.248` bytes, `SHA-256: 879958e04c68600d689d971fcad46eb1719dcd89391f81a002c62e07a3f7b227`, chạy ngày `2026-12-13` trên `Tesla T4` tại commit sạch `a9df9f30df`, `resumed: false`, `group_freeze: "nhóm chốt 13/12, TV1 đồng ý chấm"`): `45/45` `.jsonl` (gitignored) + `16/16` `provenance.json` + [TV3_SHA256SUMS](file:///c:/Users/ASUS/financial-sentiment-dl/results/test/TV3_SHA256SUMS). | Tuyệt đối chưa đọc nhãn test, chưa chấm điểm test; chờ TV1 chạy `python -m evaluate.run_test --final-run` (Giai đoạn B). |
 
 ---
 
@@ -88,3 +88,18 @@ Tài liệu này tổng hợp bằng chứng hoàn tất **Giai đoạn A (Ô 1�
 | **`E5 - E2`** | `ticker` | `-0.0018` `[-0.0074, +0.0033]` | `-0.0018` `[-0.0063, +0.0024]` | `-0.0023` `[-0.0073, +0.0025]` | **`false`** | **Không đủ cơ sở kết luận khác nhau** (dù E5 đổi lớp `0.67–0.78%` còn E2 giữ nguyên `0.0000%` nhờ `<ticker>`, 3/3 CI chứa 0). |
 | **`E8 - E5`** | `typo` | `+0.0034` `[-0.0116, +0.0191]` | `-0.0031` `[-0.0183, +0.0126]` | `+0.0006` `[-0.0148, +0.0154]` | **`false`** | **Không đủ cơ sở kết luận khác nhau** (3/3 CI chứa 0). |
 | `E11 - E5` | `typo`, `upper` | *Chưa chạy* | — | — | — | Cần chạy thêm `E11` (tùy chọn trong `docs/guides/TV3-tuan6.md`) nếu kịp. |
+
+---
+
+## 4. Giai đoạn A Tập Test — Bàn giao `45` File Dự đoán (`E5–E8, E12` + `E11`)
+
+- **Nguồn thực thi:** `notebooks/week6_tv3_test_predictions.ipynb` (`scripts/predict_test_tv3.py`) trên **Google Colab `Tesla T4`** từ commit sạch `a9df9f30df65e97baf89771435bda83bac2ed011`, với xác nhận nhóm `group_freeze: "nhóm chốt 13/12, TV1 đồng ý chấm"`, chạy liền mạch không đứt phiên (`resumed: false`).
+- **Kiểm tra Ô 3 ngay trước Ô 4:** `15/15` checkpoint đều đạt `max_prob_diff` $\in [1.00\times 10^{-6},\, 5.00\times 10^{-6}] \le 10^{-3}$ và `same_class_share = 1.0`.
+- **Ma trận `45` file dự đoán đã kiểm chứng qua `verify-zip` (`PASS`) và kiểm khớp `45/45` SHA-256 trên đĩa:**
+  - `E5, E6, E7, E12` $\times$ `seed{1,2,3}` $\times$ `{T1 (1.791), T2 (300), T3 (2.264)}` = **`36` file** (`12` `provenance.json`).
+  - `E8` (`ProsusAI/finbert`) $\times$ `seed{1,2,3}` $\times$ `{T1 (1.791), T2 (300)}` = **`6` file** (`3` `provenance.json`; xác nhận không tạo `preds_T3.jsonl`).
+  - `E11` (`Qwen/Qwen2.5-7B-Instruct`, `P2`, `NF4 4-bit`) $\times$ `seed1` $\times$ `{T1, T2, T3}` = **`3` file** (`1` `provenance.json`, hoàn tất `2026-12-13T11:31:57Z`).
+- **Bàn giao & Bảo mật:**
+  - Gói ZIP gửi TV1: [tv3_test_preds.zip](file:///C:/Users/ASUS/Downloads/tv3_test_preds.zip) (bản sao trùng khớp tại `G:\My Drive\fsdl_test_preds\tv3_test_preds.zip`; `1.066.248` bytes; `SHA-256: 879958e04c68600d689d971fcad46eb1719dcd89391f81a002c62e07a3f7b227`).
+  - Trên Git (`tv3/week6`) chỉ commit `16` file `results/test/<E>/seed<k>/provenance.json` + [TV3_SHA256SUMS](file:///c:/Users/ASUS/financial-sentiment-dl/results/test/TV3_SHA256SUMS); toàn bộ `45` file `.jsonl` bị `.gitignore` chặn.
+  - **Cam kết toàn vẹn thực nghiệm:** Không mở/đọc `labeling/gold_final.csv`, không in văn bản/nhãn test, không dùng nhãn test để tinh chỉnh mô hình hay tính điểm; TV1 chạy chấm một lần (`python -m evaluate.run_test --final-run`).

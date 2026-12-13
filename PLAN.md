@@ -83,7 +83,7 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 - [ ] Cả nhóm: TV1/TV3 xác nhận kế hoạch so sánh robustness (10/12) trước khi TV3 chạy
 - [x] TV2: robustness E1–E4, E13 trên validation, 3 seed, `results/robustness/E{1,2,3,4,13}_validation.json` (10/12; Macro-F1 sạch khớp lần chạy validation đã lưu). Lỗi chính tả: trung bình −0,032…−0,039, CI không chứa 0 ở cả 3 seed cho cả 5 mô hình; đổi mã cổ phiếu = 0 đúng như thiết kế; HOA/thường ≈ 0 (|Δ| ≤ 0,0012). Chưa kết luận khác biệt giữa các mô hình (chưa so ghép cặp)
 - [x] TV2: giai đoạn A tập test — 27 tệp dự đoán E1–E4, E13 (12/12, commit chạy `b8b6854`, cây sạch); `--check-validation` khớp 15/15 (sai khác 0); chỉ ghi theo `MATRIX` (E1, E2: T1–T3; E3, E4, E13: T1); không đọc nhãn, không tính điểm. Commit `provenance.json` + `results/test/TV2_SHA256SUMS`; tệp dự đoán gửi TV1 qua zip
-- [ ] TV3: robustness Transformer, LLM
+- [x] TV3: robustness Transformer (`E5, E6, E7, E8, E12`, 3 seed; `E11` tùy chọn chưa chạy) & giai đoạn A tập test — 45 tệp dự đoán `E5–E8, E12` + `E11` (`2026-12-13`, commit `a9df9f3`, `Tesla T4`, cây sạch; Ô 3 khớp `15/15`, không đứt phiên); commit `16` `provenance.json` + `results/test/TV3_SHA256SUMS`; `tv3_test_preds.zip` gửi TV1 (`SHA-256: 879958e0...`).
 
 ## Tuần 7 (3–9/12)
 

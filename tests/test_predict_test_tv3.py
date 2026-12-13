@@ -7,6 +7,7 @@ import unittest
 
 from evaluate.test_sets import CLUSTER, EXPECTED_HASHES
 from scripts.predict_test_tv3 import (
+    EXPECTED_PROVENANCE_COUNT,
     EXPECTED_TV3_FILE_COUNT,
     SEEDS,
     TV3_EXPS,
@@ -16,7 +17,7 @@ from scripts.predict_test_tv3 import (
     verify_tv3_test_zip,
     write_preds_once,
 )
-from train.data import load_split
+from train.data import load_split, sha256_file
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -112,10 +113,44 @@ class PredictTestTv3Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 package_and_checksum(out_dir, zip_path, texts_by_set=texts_by_set)
 
-    def test_results_test_has_no_tv3_test_files_yet(self):
-        self.assertFalse((ROOT / "results" / "test" / "TV3_SHA256SUMS").exists())
-        for exp in (*TV3_EXPS, "E11"):
-            self.assertFalse((ROOT / "results" / "test" / exp).exists())
+    def test_integrated_tv3_test_provenance_and_checksums(self):
+        test_root = ROOT / "results" / "test"
+        sums_path = test_root / "TV3_SHA256SUMS"
+        self.assertTrue(sums_path.is_file())
+        lines = [line.strip() for line in sums_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(lines), EXPECTED_TV3_FILE_COUNT)
+        expected_paths = {f"results/test/{exp}/seed{seed}/preds_{name}.jsonl" for exp, seed, name in expected_tv3_matrix()}
+        seen_paths = set()
+        for line in lines:
+            digest, rel = line.split()
+            self.assertEqual(len(digest), 64)
+            seen_paths.add(rel)
+            local_file = ROOT / rel
+            if local_file.is_file():
+                self.assertEqual(sha256_file(local_file), digest)
+        self.assertEqual(seen_paths, expected_paths)
+        for seed in SEEDS:
+            self.assertFalse((test_root / "E8" / f"seed{seed}" / "preds_T3.jsonl").exists())
+
+        phase_a = json.loads((ROOT / "results" / "week6_tv3_val_repro_manifest.json").read_text(encoding="utf-8"))
+        phase_a_sha = {(e["experiment"], e["seed"]): e["checkpoint"]["sha256"] for e in phase_a["entries"]}
+        prov_count = 0
+        for exp in TV3_EXPS:
+            for seed in SEEDS:
+                prov = json.loads((test_root / exp / f"seed{seed}" / "provenance.json").read_text(encoding="utf-8"))
+                self.assertEqual(prov["experiment"], exp)
+                self.assertEqual(prov["seed"], seed)
+                self.assertEqual(prov["checkpoint_sha256"], phase_a_sha[(exp, seed)])
+                self.assertTrue(str(prov.get("group_freeze") or "").strip())
+                self.assertEqual(prov["gpu"], "Tesla T4")
+                self.assertEqual(set(prov["test_sets"]), set(TV3_MATRIX[exp]))
+                prov_count += 1
+        e11 = json.loads((test_root / "E11" / "seed1" / "provenance.json").read_text(encoding="utf-8"))
+        self.assertEqual(e11["experiment"], "E11")
+        self.assertEqual(e11["seed"], 1)
+        self.assertTrue(str(e11.get("group_freeze") or "").strip())
+        self.assertEqual(set(e11["test_sets"]), set(TV3_MATRIX["E11"]))
+        self.assertEqual(prov_count + 1, EXPECTED_PROVENANCE_COUNT)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+{
+  "experiment": "E11",
+  "seed": 1,
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "quantization": "nf4-4bit",
+  "prompt": "P2",
+  "prompt_sha256": "fc649c074e25cf9345948fb2baf291fd738cb43bb3651647f1da8acc344111b3",
+  "validation_macro_f1": 0.7934,
+  "test_sets": {
+    "T1": 1791,
+    "T2": 300,
+    "T3": 2264
+  },
+  "prediction_commit": "a9df9f30df65e97baf89771435bda83bac2ed011",
+  "gpu": "Tesla T4",
+  "transformers": "5.24.1",
+  "written_at_utc": "2026-12-13T11:31:57.823643+00:00",
+  "group_freeze": "nh\u00f3m ch\u1ed1t 13/12, TV1 \u0111\u1ed3ng \u00fd ch\u1ea5m"
+}
