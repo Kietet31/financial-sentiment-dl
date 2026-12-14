@@ -87,9 +87,9 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 
 ## Tuần 7 (3–9/12)
 
-- [ ] TV1: phân tích lỗi theo nhóm
-- [ ] TV2: trực quan attention; FastAPI + Dockerfile
-- [ ] TV3: xuất ONNX, đo latency CPU; demo Gradio
+- [ ] ~~TV1: phân tích lỗi theo nhóm~~ — **cắt 14/12** (`context/decisions.md`)
+- [ ] ~~TV2: trực quan attention; FastAPI + Dockerfile~~ — **cắt 14/12** (`context/decisions.md`)
+- [ ] TV3: xuất ONNX, đo latency CPU; demo Gradio — **bắt buộc nộp, giữ.** Đã có `results/onnx/E5_seed1_benchmark.json` nhưng chạy khi cây có thay đổi → chạy lại từ commit sạch; `app/` chưa có demo
 
 ## Tuần 8 (10–16/12)
 
