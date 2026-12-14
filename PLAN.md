@@ -32,32 +32,32 @@ Chi tiết từng việc và checkpoint CP0–CP2: [docs/WEEK1.md](docs/WEEK1.md
 
 - [x] TV1: tải Twitter FNS, PhraseBank, GloVe; kiểm tra giấy phép; EDA — [kết quả 01/11](results/TV1_WEEK1.md), hash và hình trong `results/`
 - [ ] TV1: chốt hướng dẫn gán nhãn (`labeling/GUIDE.md`) — đã bổ sung quy tắc, 9 ví dụ FNS và ca khó ngày 01/11; chờ cả 3 người duyệt CP2
-- [ ] TV2: xuất tiêu đề 2026 từ pipeline; đóng gói script khử trùng lặp
-- [ ] TV2: tokenizer, nạp GloVe
+- [x] TV2: xuất tiêu đề 2026 từ pipeline; đóng gói script khử trùng lặp — `scripts/export_headlines.py` (`348825e`), `scripts/dedup.py`
+- [x] TV2: tokenizer, nạp GloVe — `models/tokenizer.py` (`3fa1716`), `models/embeddings.py`
 - [x] TV3: chạy thử DistilBERT nhỏ và Qwen 4-bit trên Colab — `notebooks/colab_setup.ipynb`, log và ngân sách GPU trong `results/smoke/` (`bc36845`)
-- [ ] Cả nhóm: kiểm tra khả thi — tỷ lệ trùng thực tế trong Twitter FNS (quyết định mức rò rỉ E10) — TV1 đã đo: 12,72% trong cụm trùng, trần thô 50,28%; chờ nhóm quyết định
+- [ ] Cả nhóm: kiểm tra khả thi — tỷ lệ trùng thực tế trong Twitter FNS (quyết định mức rò rỉ E10) — TV1 đã đo: 12,72% trong cụm trùng, trần thô 50,28%; thực tế đã giải quyết bằng Phương án A E10 (23/11), chờ nhóm tick
 - [ ] Cả nhóm: nộp proposal — đã rà nội dung; còn placeholder thông tin nhóm/MSSV và chưa có xác nhận nộp
 
 ## Tuần 2 (29/10–4/11) ◆ split chốt kèm hash; gán thử 30 tiêu đề
 
 Chi tiết, hợp đồng chung và checkpoint CP2 (bù)–CP4: [docs/WEEK2.md](docs/WEEK2.md) (đề xuất dời mốc ◆ sang 07/11).
 
-- [ ] TV1: phân cụm, kiểm tra 100 cặp, split + SHA-256; baseline E0
-- [ ] TV2: vòng huấn luyện chung (seed, config, log, early stopping)
+- [x] TV1: phân cụm, kiểm tra 100 cặp, split + SHA-256; baseline E0 — `data/splits/SHA256SUMS` (`60d193c`), `results/E0/seed1/`
+- [x] TV2: vòng huấn luyện chung (seed, config, log, early stopping) — `train/loop.py`, `train/run.py` (`d072a03`)
 - [x] TV3: prompt A/B/C, kiểm tra top-10 logits; khung đánh giá chung — `evaluate/metrics.py`, `tests/test_metrics.py`, `configs/llm_prompts.yaml`, `notebooks/llm_prompts.ipynb`, `results/E11/{P1,P2,P3}/preds_validation.jsonl`, `results/llm_prompts/top10_check.json` (chốt `P2` với validation `macro_f1 = 0.7934`)
-- [ ] Cả nhóm: gán thử 30 tiêu đề, sửa hướng dẫn — bỏ đánh dấu 23/11: nhãn gán thử do LLM tạo, chuyển sang `labeling/llm_annotations/`
+- [ ] Cả nhóm: gán thử 30 tiêu đề, sửa hướng dẫn — **thay thế** bởi quyết định gold 02/12; bỏ đánh dấu 23/11: nhãn gán thử do LLM tạo, chuyển sang `labeling/llm_annotations/`
 
 - [x] TV1: selected 30 trial IDs (seed 2026); see `labeling/trial30_ids.csv`.
-- [ ] TV1: share the IDs and exclude them when selecting the final 2026 test set.
+- [x] TV1: share the IDs and exclude them when selecting the final 2026 test set — checked 14/12: 0 of 30 trial IDs in `labeling/test300_ids.csv`.
 
 ## Tuần 3 (5–11/11)
 
 Chi tiết theo lịch bù (S1, đến 20/11): [docs/WEEK3.md](docs/WEEK3.md).
 
-- [ ] TV1: bootstrap, McNemar, mô phỏng mức chênh phát hiện được
+- [x] TV1: bootstrap, McNemar, mô phỏng mức chênh phát hiện được — `evaluate/stats.py` (`db48dc9`), `scripts/simulate_power.py`, `results/power/`
 - [x] TV2: TextCNN (E1), BiLSTM-Attention (E2) trên validation — Macro-F1 validation E1 0,755 ± 0,005, E2 0,758 ± 0,010 (3 seed; `results/rq2_validation.md`)
-- [ ] TV3: DistilBERT (E5), đóng băng (E7)
-- [ ] Cả nhóm: gán nhãn đợt 1 (~70 nhãn/người) — 23/11: nhãn của TV1, TV3 do LLM tạo, không dùng; TV2 gán tay toàn bộ 300 tiêu đề vào `labeling/gold/`
+- [x] TV3: DistilBERT (E5), đóng băng (E7) — `results/E5/`, `results/E7/` (chạy lại sạch trên T4, PR #46)
+- [ ] Cả nhóm: gán nhãn đợt 1 (~70 nhãn/người) — **thay thế** bởi quyết định gold 02/12 (TV2 300 + nhãn nhóm). 23/11: nhãn của TV1, TV3 do LLM tạo, không dùng; TV2 gán tay toàn bộ 300 tiêu đề vào `labeling/gold/`
 
 ## Tuần 4 (12–18/11)
 
@@ -65,31 +65,31 @@ Chi tiết theo lịch bù (S2, đến 27/11), kèm thiết kế lại E10 và k
 
 - [x] TV1: tạo dữ liệu rò rỉ 5/10/20% vào validation theo Phương án A — manifest, hash và hướng dẫn tại `results/E10/`; loader huấn luyện chưa tích hợp overlay.
 - [x] TV2: ablation E3, E4 (3 seed) — validation E3 0,757 ± 0,007, E4 0,706 ± 0,011 (E2 0,758); `results/rq2_validation.md`, commit chạy `277fc66`
-- [ ] TV3: LLM nhãn mềm ~3k tiêu đề; E6, E12
-- [ ] Cả nhóm: gán nhãn đợt 2 (~65 nhãn/người)
+- [x] TV3: LLM nhãn mềm; E6, E12 — `results/llm_soft_labels/` (1.409 tiêu đề đủ điều kiện, không phải ~3k), `results/E6/`, `results/E12/` (PR #46)
+- [ ] Cả nhóm: gán nhãn đợt 2 (~65 nhãn/người) — **thay thế** bởi quyết định gold 02/12
 
 ## Tuần 5 (19–25/11) ◆ kappa xong, nhãn test 2026 chốt
 
 Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold, E8, E9, E10 và chốt cấu hình: [docs/WEEK5.md](docs/WEEK5.md).
 
-- [ ] TV1: kappa, phân xử, chốt nhãn; tổng hợp RQ1
-- [ ] TV2: E9, E10 cho BiLSTM; E13 — E13 xong 23/11: validation 0,754 ± 0,009 (E2 0,758), `results/rq2_validation.md`
-- [ ] TV3: E9, E10 cho DistilBERT; E8; E11
+- [x] TV1: kappa, phân xử, chốt nhãn; tổng hợp RQ1 — kappa TV2–nhóm 0,51, phân xử 34 ID, khóa gold `labeling/gold_final.csv` (PR #36, `1fdc172`); RQ1 PR #44, `results/rq1_validation.md`
+- [x] TV2: E9, E10 cho BiLSTM; E13 — E9 0,774 ± 0,001 (PR #35), E10 5/10/20% (PR #42), `results/gpu/E9_E2`, `results/gpu/E10_E2_*`; E13 xong 23/11: validation 0,754 ± 0,009 (E2 0,758), `results/rq2_validation.md`
+- [x] TV3: E9, E10 cho DistilBERT; E8; E11 — `results/E9_E5/`, `results/E10_E5_{05,10,20}/`, `results/E8/`, `results/E11/` (PR #30, #46)
 
 ## Tuần 6 (26/11–2/12) ◆ chạy test một lần, kết quả cố định
 
-- [ ] TV1: chạy ba tập test; bảng kết quả, CI, McNemar
+- [ ] TV1: chạy ba tập test; bảng kết quả, CI, McNemar — **còn mở (14/12):** code chấm `evaluate/run_test.py` có (`c1a2f59`), đã nhận 27 + 45 tệp dự đoán từ TV2, TV3; chưa có điểm test trên repo; trễ so với mốc ◆ 07/12
 - [x] TV2: tạo bộ robustness — `evaluate/robustness.py` + `tests/test_robustness.py` (20 test, chỉ validation); lưu dự đoán theo ID và so sánh mức sụt ghép cặp (`--compare`, kế hoạch `context/decisions.md` 10/12)
-- [ ] Cả nhóm: TV1/TV3 xác nhận kế hoạch so sánh robustness (10/12) trước khi TV3 chạy
+- [ ] Cả nhóm: TV1/TV3 xác nhận kế hoạch so sánh robustness (10/12) trước khi TV3 chạy — TV3 đã chạy 13/12 (PR #49); repo chưa ghi xác nhận
 - [x] TV2: robustness E1–E4, E13 trên validation, 3 seed, `results/robustness/E{1,2,3,4,13}_validation.json` (10/12; Macro-F1 sạch khớp lần chạy validation đã lưu). Lỗi chính tả: trung bình −0,032…−0,039, CI không chứa 0 ở cả 3 seed cho cả 5 mô hình; đổi mã cổ phiếu = 0 đúng như thiết kế; HOA/thường ≈ 0 (|Δ| ≤ 0,0012). Chưa kết luận khác biệt giữa các mô hình (chưa so ghép cặp)
 - [x] TV2: giai đoạn A tập test — 27 tệp dự đoán E1–E4, E13 (12/12, commit chạy `b8b6854`, cây sạch); `--check-validation` khớp 15/15 (sai khác 0); chỉ ghi theo `MATRIX` (E1, E2: T1–T3; E3, E4, E13: T1); không đọc nhãn, không tính điểm. Commit `provenance.json` + `results/test/TV2_SHA256SUMS`; tệp dự đoán gửi TV1 qua zip
 - [x] TV3: robustness Transformer (`E5, E6, E7, E8, E12`, 3 seed; `E11` tùy chọn chưa chạy) & giai đoạn A tập test — 45 tệp dự đoán `E5–E8, E12` + `E11` (`2026-12-13`, commit `a9df9f3`, `Tesla T4`, cây sạch; Ô 3 khớp `15/15`, không đứt phiên); commit `16` `provenance.json` + `results/test/TV3_SHA256SUMS`; `tv3_test_preds.zip` gửi TV1 (`SHA-256: 879958e0...`).
 
 ## Tuần 7 (3–9/12)
 
-- [ ] TV1: phân tích lỗi theo nhóm
-- [ ] TV2: trực quan attention; FastAPI + Dockerfile
-- [ ] TV3: xuất ONNX, đo latency CPU; demo Gradio
+- [ ] ~~TV1: phân tích lỗi theo nhóm~~ — **cắt 14/12** (`context/decisions.md`)
+- [ ] ~~TV2: trực quan attention; FastAPI + Dockerfile~~ — **cắt 14/12** (`context/decisions.md`)
+- [ ] TV3: xuất ONNX, đo latency CPU; demo Gradio — **bắt buộc nộp, giữ.** Đã có `results/onnx/E5_seed1_benchmark.json` nhưng chạy khi cây có thay đổi → chạy lại từ commit sạch; `app/` chưa có demo
 
 ## Tuần 8 (10–16/12)
 
