@@ -98,6 +98,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `scripts/build_report.py`, `tests/test_build_report.py`: merge all `report/*.md` into `submission/build/BaoCao_giuaky.html` and `.pdf` (Edge/Chrome headless; MathJax from CDN, needs internet). `submission/build/` is gitignored; pass it to `make_submission.py --extra`.
 - `scripts/plot_curves.py`, `tests/test_plot_curves.py`: loss and validation Macro-F1 per epoch from `run.json` history; figures in `results/figures/curves_<E>.png`.
 - `scripts/summarize_runs.py`, `tests/test_summarize_runs.py`: one training-log table from every `run.json` (run, seed, commit, clean tree, device, start time, minutes, epochs, best epoch, validation Macro-F1; skips archive/feasibility/power/test); output `results/training_log.md` for the teacher.
+- `scripts/build_training_log_xlsx.py`, `tests/test_build_training_log_xlsx.py`: Excel version `results/training_log.xlsx` — Summary (per-experiment mean/std validation Macro-F1 as formulas over Runs, bar chart; E6 grid rows last, not charted), Runs (one row per run), Epochs (per-epoch loss/Macro-F1), About. Validation only.
 
 ## Week 2 TV3 files
 
