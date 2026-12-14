@@ -42,6 +42,9 @@ python -m train.run --config configs/E2.yaml --seed 1
 python scripts/plot_curves.py results/E1 results/gpu/E2 --out results/figures
 ```
 
+Nhật ký huấn luyện (67 lần chạy, 493 dòng theo epoch) dựng lại bằng `python scripts/build_training_log_xlsx.py` →
+`results/training_log.xlsx` (mở một lần bằng Excel để công thức được tính).
+
 Huấn luyện GPU chạy trên Colab/Kaggle T4 (xem `notebooks/`). Tiêu đề 2026 cần pipeline thu thập riêng nên không tái lập
 được từ repo; các bảng trên FNS tái lập được. Mỗi thí nghiệm ghi `results/<E>/seed<k>/run.json` (commit, config, seed, thư viện, GPU).
 

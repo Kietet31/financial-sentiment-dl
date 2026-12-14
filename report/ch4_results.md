@@ -1,6 +1,7 @@
 # Chương 4. Thiết lập thực nghiệm và kết quả
 
-> **Bản nháp giữa kỳ (05/12/2026). Mọi số trong chương là Macro-F1 trên validation** (1.791 tweet của
+> **Bản cuối kỳ, cập nhật 14/12/2026 — CHỜ KẾT QUẢ TEST.** Mục 4.8 (ba tập test) còn trống cho đến khi TV1 chạy test đúng một lần.
+> **Mọi số còn lại trong chương là Macro-F1 trên validation** (1.791 tweet của
 > `data/splits/cluster_split.jsonl`, SHA-256 `8c2c35ea…`), không phải test. Nguồn từng con số: `results/rq1_validation.md`,
 > `results/rq2_validation.md`, `results/rq3_week4_contribution_report.md` và `results/*/run.json`.
 > Các lần chạy Transformer (E5–E8, E9_E5, E10_E5) là lần chạy **sạch** trên Tesla T4, commit `c99ba93` (cập nhật 05/12);
@@ -155,7 +156,8 @@ Hình sinh bằng `python scripts/plot_curves.py ...` từ trường `history` t
 | E8 FinBERT | ![E8](../results/figures/curves_E8.png) |
 | E10_E5 mức 20% | ![E10_E5_20](../results/figures/curves_E10_E5_20.png) |
 
-Quan sát: loss validation của BiLSTM (E2) đạt cực tiểu quanh epoch 4–5 rồi tăng trong khi loss train tiếp tục giảm, dấu hiệu quá khớp; Macro-F1 validation vẫn dao động và đạt đỉnh muộn hơn, nên early stopping theo Macro-F1 (không theo loss) chọn epoch muộn hơn cực tiểu loss. DistilBERT hội tụ chỉ sau 3–4 epoch. Các hình còn lại (E3, E7, E9, E10, E12, E13) trong `results/figures/`.
+Quan sát: loss validation của BiLSTM (E2) đạt cực tiểu quanh epoch 4–5 rồi tăng trong khi loss train tiếp tục giảm, dấu hiệu quá khớp; Macro-F1 validation vẫn dao động và đạt đỉnh muộn hơn, nên early stopping theo Macro-F1 (không theo loss) chọn epoch muộn hơn cực tiểu loss. DistilBERT hội tụ chỉ sau 3–4 epoch. Các hình còn lại (E3, E7, E9, E10, E12, E13) trong `results/figures/`. Nhật ký huấn luyện đầy đủ (67 lần chạy, 493 dòng theo epoch:
+loss train, loss validation, Macro-F1, thời gian) ở `results/training_log.xlsx` và `results/training_log.md`, sinh từ các `run.json`.
 
 ## 4.6 Chi phí tính toán
 
@@ -173,19 +175,96 @@ Quan sát: loss validation của BiLSTM (E2) đạt cực tiểu quanh epoch 4�
 
 **ONNX (E5, seed 1, một lần đo ngày 02/12, `results/onnx/E5_seed1_benchmark.json`):** bản FP32 qua kiểm tra khớp với PyTorch, 33,92 ms
 so với 61,42 ms của PyTorch; bản INT8 nhanh hơn (13,69 ms) nhưng độ đồng thuận argmax chỉ 0,9486, dưới ngưỡng 0,98, nên **không đạt**.
-Đây là một lần đo trên một seed, chưa lặp lại; demo Gradio và FastAPI chưa thực hiện.
+Đây là một lần đo trên một seed, chưa lặp lại, và chạy khi cây làm việc có thay đổi (`working_tree_dirty: true`); cần đo lại từ commit sạch.
+Demo Gradio: **[CHỜ — TV3]**. FastAPI + Docker: **đã cắt** ngày 14/12 (`context/decisions.md`).
 
-## 4.7 Phân tích lỗi (tạm)
+## 4.7 Độ bền trước nhiễu (robustness, validation)
+
+Mỗi checkpoint đã chốt được chấm lại trên 1.791 tweet validation sau một phép biến đổi văn bản (`evaluate/robustness.py`, seed
+biến đổi 1): `typo` (mỗi từ thường từ 4 chữ cái bị viết sai với xác suất 0,15, giữ URL và mã; 65% tiêu đề bị đổi), `ticker` (thay mỗi mã cổ phiếu bằng một mã khác; 15% tiêu đề có mã),
+`upper` / `lower` (đổi toàn bộ chữ hoa/thường). Mức sụt $D(m,k)$ = Macro-F1(biến đổi) − Macro-F1(sạch); CI 95% bằng paired bootstrap
+1.000 lần. Kế hoạch so sánh viết trước ngày 10/12, trước khi có số Transformer (`context/decisions.md`). RNN/CNN chấm trên CPU từ
+checkpoint của các lần chạy CPU (`af1fd64`, `277fc66`, `07d1606`); Transformer chấm trên Tesla T4, commit `ca5b9a7`. Nguồn:
+`results/robustness/<E>_validation.json`.
+
+| Mô hình | Macro-F1 sạch | `typo` | `ticker` | `upper` | `lower` |
+| --- | --- | --- | --- | --- | --- |
+| E1 TextCNN | 0,7546 | −0,0363 (3/3) | 0,0000 | −0,0012 | +0,0005 |
+| E2 BiLSTM-Attention | 0,7584 | −0,0370 (3/3) | 0,0000 | −0,0006 | +0,0002 |
+| E3 max-pooling | 0,7570 | −0,0323 (3/3) | 0,0000 | −0,0005 | +0,0006 |
+| E4 embedding ngẫu nhiên | 0,7061 | −0,0388 (3/3) | 0,0000 | −0,0009 | −0,0012 |
+| E13 focal loss | 0,7538 | −0,0376 (3/3) | 0,0000 | 0,0000 | 0,0000 |
+| E5 DistilBERT | 0,8030 | −0,0355 (3/3) | −0,0020 | 0,0000 | 0,0000 |
+| E6 nhãn mềm | 0,8051 | −0,0283 (3/3) | −0,0018 | 0,0000 | 0,0000 |
+| E7 đóng băng | 0,5913 | −0,0161 (2/3) | −0,0009 | 0,0000 | 0,0000 |
+| E8 FinBERT | 0,8352 | −0,0352 (3/3) | 0,0000 | 0,0000 | 0,0000 |
+| E12 nhãn cứng | 0,8089 | −0,0328 (3/3) | −0,0005 | 0,0000 | 0,0000 |
+
+Mỗi ô là mức sụt trung bình 3 seed; trong ngoặc là số seed có CI 95% không chứa 0 (ô không ghi: 0/3).
+
+**So sánh chính (định trước), mức sụt ghép cặp theo seed** (`results/robustness/compare_*.json`):
+
+| So sánh | Biến đổi | Seed 1 | Seed 2 | Seed 3 | Khác biệt (CI cả ba seed loại trừ 0)? |
+| --- | --- | --- | --- | --- | --- |
+| E5 − E2 | `typo` | +0,0042 [−0,0171; +0,0236] | +0,0039 [−0,0138; +0,0214] | −0,0034 [−0,0202; +0,0148] | Không |
+| E5 − E2 | `ticker` | −0,0018 [−0,0074; +0,0033] | −0,0018 [−0,0063; +0,0024] | −0,0023 [−0,0073; +0,0025] | Không |
+| E8 − E5 | `typo` | +0,0034 [−0,0116; +0,0191] | −0,0031 [−0,0183; +0,0126] | +0,0006 [−0,0148; +0,0154] | Không |
+
+So sánh E11 − E5 chỉ làm nếu chạy E11 trên dữ liệu biến đổi; E11 không được chạy, nên không có so sánh này.
+
+**Kết quả (validation):**
+
+- **Lỗi chính tả làm mọi mô hình huấn luyện đầy đủ sụt khoảng 0,03–0,04 Macro-F1**, CI loại trừ 0 ở cả ba seed. E7 (encoder đóng băng) sụt ít hơn (−0,016) nhưng điểm sạch của nó đã thấp.
+- **Không mô hình nào bền hơn mô hình nào một cách đáng tin:** cả ba so sánh định trước đều có CI chứa 0. Tokenizer từ con của DistilBERT không giúp chống lỗi chính tả so với BiLSTM + GloVe, và tiền huấn luyện miền tài chính (E8) cũng không.
+- **Đổi mã cổ phiếu gần như không ảnh hưởng:** bằng 0 với RNN/CNN theo thiết kế (mọi mã thành `<ticker>`), dưới 0,002 với Transformer.
+- **Chữ hoa/thường:** bằng 0 với Transformer (mô hình `uncased`), |Δ| ≤ 0,0012 với RNN/CNN.
+- Các so sánh E1/E3/E4/E13 − E2 trên `typo` được viết **sau khi** đã thấy mức sụt RNN, nên chỉ mô tả (bảng trên), không dùng làm kết luận.
+
+## 4.8 Kết quả trên ba tập test — **[CHỜ KẾT QUẢ TEST: TV1 chạy đúng một lần]**
+
+> Mục này cố ý để trống. Cấu hình, checkpoint, tập test và các so sánh đã chốt trước trong `results/final_configs.md`; dự đoán
+> của TV2 (27 tệp) và TV3 (45 tệp) đã nộp kèm `provenance.json` và SHA-256 (`results/test/`). Không điền, ước lượng hay làm tròn
+> số nào ở đây trước khi TV1 chấm bằng `evaluate/run_test.py`.
+
+| Thí nghiệm | T1 FNS (1.791) | T2 tiêu đề 2026 (300) | T3 PhraseBank AllAgree |
+| --- | --- | --- | --- |
+| E0 TF-IDF + LR | [CHỜ] | [CHỜ] | [CHỜ] |
+| E1 TextCNN | [CHỜ] | [CHỜ] | [CHỜ] |
+| E2 BiLSTM-Attention | [CHỜ] | [CHỜ] | [CHỜ] |
+| E3 max-pooling | [CHỜ] | — | — |
+| E4 embedding ngẫu nhiên | [CHỜ] | — | — |
+| E13 focal loss | [CHỜ] | — | — |
+| E5 DistilBERT | [CHỜ] | [CHỜ] | [CHỜ] |
+| E6 nhãn mềm | [CHỜ] | [CHỜ] | [CHỜ] |
+| E7 đóng băng | [CHỜ] | [CHỜ] | [CHỜ] |
+| E8 FinBERT | [CHỜ] | [CHỜ] | — (đã học PhraseBank) |
+| E11 Qwen zero-shot (1 lần) | [CHỜ] | [CHỜ] | [CHỜ] |
+| E12 nhãn cứng | [CHỜ] | [CHỜ] | [CHỜ] |
+
+Macro-F1 trung bình ± độ lệch chuẩn 3 seed; "—" = không chạy theo `final_configs.md`.
+
+**So sánh định trước** (CI 95% paired bootstrap và McNemar theo từng seed; "khác" chỉ khi CI cả ba seed loại trừ 0):
+
+| RQ | So sánh | Tập | Kết quả |
+| --- | --- | --- | --- |
+| RQ2 | E1 − E2, E3 − E2, E4 − E2, E13 − E2 (F1 `bearish` cho E13) | T1 | [CHỜ] |
+| RQ3 suy giảm | E2, E5: Macro-F1 trên T1 so với T2 (CI bootstrap độc lập từng tập và của hiệu) | T1, T2 | [CHỜ] |
+| RQ3 nhãn LLM | E12 − E5, E6 − E5, **E6 − E12** | T2 (và T1) | [CHỜ] |
+| RQ3 phụ | E7 − E5, E8 − E5 | T1, T2 | [CHỜ] |
+| Tham chiếu | E0, E11 | T1–T3 | [CHỜ] |
+
+## 4.9 Phân tích lỗi
 
 - **Lớp `bearish` khó nhất ở mọi mô hình:** F1 bearish 0,44–0,79 so với 0,80–0,91 ở `neutral`; E5, E12, E6 đều khoảng 0,73–0,74. Cải thiện của E12 và E6 so với E5 đến chủ yếu từ lớp `bullish` (0,7851 → 0,7943 và 0,7964), còn FinBERT (E8) cải thiện nhiều nhất ở `bearish` (0,7861).
 - **Bất đồng khi gán nhãn cũng tập trung ở ranh giới `bearish`/`neutral`:** trên 112 ID hai người gán độc lập, đồng ý 69,6% và kappa Cohen 0,51; bất đồng lớn nhất là một người ghi `bearish` còn nhóm ghi `neutral` (16 ID). Điều này gợi ý một phần "lỗi" của mô hình ở lớp này phản ánh nhãn mơ hồ.
-- **Ma trận nhầm lẫn, lỗi theo nhóm (độ dài, nguồn, cụm) và trực quan attention: chưa thực hiện** (kế hoạch tuần 7: TV1 phân tích lỗi, TV2 trực quan attention).
+- **Phân tích lỗi theo nhóm (độ dài, nguồn, cụm) và trực quan attention: đã cắt** ngày 14/12 do thiếu thời gian (`context/decisions.md`); không trình bày như đã làm.
 
-## 4.8 Hạn chế của kết quả hiện tại
+## 4.10 Hạn chế của kết quả
 
-1. **Chưa có test.** Mọi kết luận là trên validation; kết quả cuối thay đổi thế nào chưa biết.
-2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9486 < 0,98)** và mới đo một lần trên một seed; chưa có demo.
+1. **Kết quả test: [CHỜ].** Đến khi mục 4.8 được điền, mọi kết luận là trên validation, vốn đã dùng để chọn epoch và $(T, \alpha)$ nên hơi lạc quan.
+2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9486 < 0,98)**; bản đo hiện có là một lần, một seed, cây làm việc có thay đổi.
 3. **Điểm GPU và CPU lệch ~0,007**, cùng cỡ với một số hiệu ứng đang xét; chỉ so sánh trong cùng loại thiết bị.
 4. **Ba seed** là ít; độ lệch chuẩn của E2 trên GPU (0,017) lớn hơn nhiều khác biệt giữa E1, E2, E3, E13.
 5. **Kappa nhãn 2026 là 0,51**, dưới mục tiêu 0,6; xem chương 3 về nguồn gốc nhãn vàng và cách phân xử.
 6. **E10 dùng bản sao chính xác của ID validation** làm phần lớn rò rỉ, nên mạnh hơn rò rỉ gần trùng tự nhiên.
+7. **Robustness chỉ đo trên validation, một seed biến đổi**, bốn loại nhiễu nhân tạo; không đại diện cho mọi nhiễu thực tế.

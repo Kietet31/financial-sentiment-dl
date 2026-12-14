@@ -36,5 +36,15 @@ class ChaptersTest(unittest.TestCase):
             self.assertTrue((br.ROOT / "report" / c).exists(), c)
 
 
+class CoverTest(unittest.TestCase):
+    def test_final_cover_is_default_and_note_is_escaped(self):
+        html = br.cover("3", "A · B", note="chờ <test>")
+        self.assertIn("CUỐI KỲ", html)
+        self.assertIn("chờ &lt;test&gt;", html)
+
+    def test_midterm_cover_still_available(self):
+        self.assertIn("GIỮA KỲ", br.cover("3", "A", stage="midterm"))
+
+
 if __name__ == "__main__":
     unittest.main()

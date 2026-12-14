@@ -1,7 +1,7 @@
 # Chương 1. Mở đầu
 
-> **Bản nháp giữa kỳ (05/12/2026).** Số liệu trong báo cáo này là kết quả trên **validation**. Ba tập test chưa được
-> đánh giá; theo kế hoạch đã chốt, mỗi tập chỉ chạy đúng một lần (xem mục 4.1 và chương 5).
+> **Bản cuối kỳ (cập nhật 14/12/2026) — CHỜ KẾT QUẢ TEST.** Số liệu hiện có là kết quả trên **validation**. Ba tập test
+> chạy đúng một lần; kết quả sẽ điền vào mục 4.8 và chương 5 (các chỗ ghi **[CHỜ]**).
 
 ## 1.1 Bài toán
 
@@ -41,21 +41,22 @@ RQ3 đo độ lệch **kết hợp** giữa nguồn/văn phong và thời gian; 
 - Thí nghiệm rò rỉ có kiểm soát (E10): cố ý đưa 5/10/20% ID validation vào train và đo mức tăng điểm, tách riêng nhóm bị lộ và nhóm sạch.
 - Chưng cất nhãn mềm từ LLM (E6) so với nhãn cứng (E12) cho DistilBERT.
 
-## 1.5 Phạm vi báo cáo giữa kỳ
+## 1.5 Phạm vi báo cáo
 
-Báo cáo này trình bày những gì đã hoàn tất đến 05/12/2026 và nói rõ phần chưa làm:
+Báo cáo này trình bày những gì đã hoàn tất đến 14/12/2026 và nói rõ phần chưa làm hoặc đã cắt:
 
-| Đã có | Chưa có (kế hoạch) |
-| --- | --- |
-| Split, nhãn vàng 300 ID đã khóa, E0–E8, E11–E13 (validation; Transformer chạy sạch trên Tesla T4) | Kết quả trên ba tập test (chạy một lần, sau khi chốt cấu hình) |
-| E9, E10 cho BiLSTM và DistilBERT trên validation; ONNX FP32 (một lần đo) | Lặp lại đo ONNX (INT8 chưa đạt kiểm tra khớp) |
-| Bootstrap, McNemar, mô phỏng mức chênh phát hiện được | Phân tích lỗi theo nhóm, trực quan attention, robustness |
-| Mã huấn luyện, đánh giá, dự đoán test | Demo Gradio, FastAPI + Docker |
+| Đã có | Chưa có | Đã cắt (14/12) |
+| --- | --- | --- |
+| Split, nhãn vàng 300 ID đã khóa, E0–E13 trên validation (Transformer chạy sạch trên Tesla T4) | **Kết quả ba tập test [CHỜ]** — dự đoán đã nộp, chưa chấm | FastAPI + Docker |
+| E9, E10 cho BiLSTM và DistilBERT; robustness cho E1–E8, E12, E13 | Đo lại ONNX từ commit sạch (INT8 chưa đạt kiểm tra khớp) | Trực quan attention |
+| Bootstrap, McNemar, mô phỏng mức chênh phát hiện được; nhật ký huấn luyện 67 lần chạy | Demo Gradio **[CHỜ — TV3]** | Phân tích lỗi theo nhóm |
+| Mã huấn luyện, đánh giá, dự đoán test; dự đoán test giai đoạn A (72 tệp) | | |
 
-Thứ tự cắt khi thiếu thời gian đã ghi trong `SPEC.md`: E13 → E12 → FastAPI/Docker. Luôn giữ E0–E4, E9, E10 và test 2026.
+Thứ tự cắt khi thiếu thời gian đã ghi trong `SPEC.md`: E13 → E12 → FastAPI/Docker. E13 và E12 đã chạy xong; ngày 14/12 nhóm cắt
+FastAPI/Docker, trực quan attention và phân tích lỗi theo nhóm (`context/decisions.md`). Luôn giữ E0–E4, E9, E10 và test 2026.
 
 ## 1.6 Bố cục
 
 Chương 2 trình bày mô hình (RNN/CNN/attention; Transformer và chưng cất). Chương 3 trình bày dữ liệu, chia tập và nhãn.
-Chương 4 trình bày thiết lập, kết quả trên validation và các ablation. Chương 5 nêu kết luận tạm, hạn chế và việc còn lại.
+Chương 4 trình bày thiết lập, kết quả trên validation, các ablation, độ bền trước nhiễu và kết quả test. Chương 5 nêu kết luận tạm, hạn chế và việc còn lại.
 Phụ lục ghi công cụ AI, nguồn dữ liệu, mô hình tiền huấn luyện và cách tái lập.
