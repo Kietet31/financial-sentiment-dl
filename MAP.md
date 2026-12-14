@@ -97,6 +97,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `report/ch1_intro.md`, `ch4_results.md`, `ch5_conclusion.md`, `phu_luc.md`: midterm draft chapters (validation results only; places marked **[CẬP NHẬT]** change after TV3's clean reruns). `phu_luc.md` holds the AI-tool disclosure, sources and reproduction steps.
 - `scripts/build_report.py`, `tests/test_build_report.py`: merge all `report/*.md` into `submission/build/BaoCao_giuaky.html` and `.pdf` (Edge/Chrome headless; MathJax from CDN, needs internet). `submission/build/` is gitignored; pass it to `make_submission.py --extra`.
 - `scripts/plot_curves.py`, `tests/test_plot_curves.py`: loss and validation Macro-F1 per epoch from `run.json` history; figures in `results/figures/curves_<E>.png`.
+- `scripts/summarize_runs.py`, `tests/test_summarize_runs.py`: one training-log table from every `run.json` (run, seed, commit, clean tree, device, start time, minutes, epochs, best epoch, validation Macro-F1; skips archive/feasibility/power/test); output `results/training_log.md` for the teacher.
 
 ## Week 2 TV3 files
 
