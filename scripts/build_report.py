@@ -80,19 +80,30 @@ def render_chapter(path: Path) -> str:
     return embed_images(restore_math(body, spans), path.parent)
 
 
-def cover(group: str, members: str) -> str:
+STAGES = {
+    # stage: (cover title, HTML title, output file stem)
+    "final": ("BÁO CÁO CUỐI KỲ — HỌC SÂU", "Báo cáo cuối kỳ", "BaoCao_cuoiky"),
+    "midterm": ("BÁO CÁO GIỮA KỲ — HỌC SÂU", "Báo cáo giữa kỳ", "BaoCao_giuaky"),
+}
+
+
+def cover(group: str, members: str, stage: str = "final", note: str = "") -> str:
+    """Cover page HTML for `stage` ("final" or "midterm"); `note` is a status line under the names."""
+    title = STAGES[stage][0]
     return (
-        '<div class="cover"><h1 style="page-break-before:auto">BÁO CÁO GIỮA KỲ — HỌC SÂU</h1>'
+        f'<div class="cover"><h1 style="page-break-before:auto">{title}</h1>'
         "<h2>Phân tích cảm xúc tiêu đề tin tài chính có kiểm soát rò rỉ dữ liệu</h2>"
         f"<p>Nhóm {html.escape(group)}</p><p>{html.escape(members)}</p>"
-        "<p>Bản nháp giữa kỳ, 05/12/2026 — kết quả trên validation, chưa chạy test</p></div>"
+        + (f"<p>{html.escape(note)}</p>" if note else "")
+        + "</div>"
     )
 
 
-def build_html(group: str, members: str) -> str:
-    parts = [cover(group, members)] + [render_chapter(ROOT / "report" / c) for c in CHAPTERS]
+def build_html(group: str, members: str, stage: str = "final", note: str = "") -> str:
+    """Whole report as one HTML string: cover + every chapter in CHAPTERS."""
+    parts = [cover(group, members, stage, note)] + [render_chapter(ROOT / "report" / c) for c in CHAPTERS]
     return (
-        '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo giữa kỳ</title>'
+        f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>{STAGES[stage][1]}</title>'
         f"<style>{CSS}</style>"
         "<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]}}</script>"
         '<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>'
@@ -118,11 +129,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", type=Path, default=Path("submission/build"))
     ap.add_argument("--group", default="[số nhóm]")
     ap.add_argument("--members", default="[Họ tên các thành viên]", help="names shown on the cover")
+    ap.add_argument("--stage", choices=sorted(STAGES), default="final")
+    ap.add_argument("--note", default="", help="status line on the cover, e.g. a date or 'chờ kết quả test'")
     ap.add_argument("--no-pdf", action="store_true")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
-    html_path = (a.out / "BaoCao_giuaky.html").resolve()
-    html_path.write_text(build_html(a.group, a.members), encoding="utf-8")
+    html_path = (a.out / f"{STAGES[a.stage][2]}.html").resolve()
+    html_path.write_text(build_html(a.group, a.members, a.stage, a.note), encoding="utf-8")
     print(f"wrote {html_path}")
     browser = None if a.no_pdf else find_browser()
     if browser:
