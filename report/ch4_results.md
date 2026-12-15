@@ -1,7 +1,7 @@
 # Chương 4. Thiết lập thực nghiệm và kết quả
 
-> **Bản cuối kỳ, cập nhật 14/12/2026 — CHỜ KẾT QUẢ TEST.** Mục 4.8 (ba tập test) còn trống cho đến khi TV1 chạy test đúng một lần.
-> **Mọi số còn lại trong chương là Macro-F1 trên validation** (1.791 tweet của
+> **Bản cuối kỳ, cập nhật 15/12/2026.** Kết quả ba tập test ở mục 4.8 (chấm 15/12). Mục 4.2–4.7 là kết quả **validation**, giữ nguyên như trước khi có test.
+> **Mọi số ngoài mục 4.8 là Macro-F1 trên validation** (1.791 tweet của
 > `data/splits/cluster_split.jsonl`, SHA-256 `8c2c35ea…`), không phải test. Nguồn từng con số: `results/rq1_validation.md`,
 > `results/rq2_validation.md`, `results/rq3_week4_contribution_report.md` và `results/*/run.json`.
 > Các lần chạy Transformer (E5–E8, E9_E5, E10_E5) là lần chạy **sạch** trên Tesla T4, commit `c99ba93` (cập nhật 05/12);
@@ -12,15 +12,15 @@
 
 | Mục | Giá trị |
 | --- | --- |
-| Dữ liệu huấn luyện | Twitter Financial News Sentiment, chia theo cụm: 8.349 train, 1.791 validation, 1.791 test (test chưa dùng) |
-| Tập test (chưa chạy) | T1 FNS trong miền (1.791); T2 tiêu đề 2026, 300 nhãn vàng khóa 04/12 (SHA-256 `637c9827…`); T3 Financial PhraseBank AllAgree |
+| Dữ liệu huấn luyện | Twitter Financial News Sentiment, chia theo cụm: 8.349 train, 1.791 validation, 1.791 test (chỉ dùng ở mục 4.8) |
+| Tập test (chấm 15/12, mục 4.8) | T1 FNS trong miền (1.791); T2 tiêu đề 2026, 300 nhãn vàng khóa 04/12 (SHA-256 `637c9827…`); T3 Financial PhraseBank AllAgree |
 | Độ đo | Macro-F1; F1 từng lớp; so sánh bằng paired bootstrap 1.000 lần (seed 1) và McNemar chính xác (`evaluate/stats.py`) |
 | Seed | 1, 2, 3 cho mọi thí nghiệm (E0 và E11: một lần chạy) |
 | Quy tắc | Một thay đổi mỗi thí nghiệm; từ điển, TF-IDF, ngưỡng chỉ fit trên train/validation; test chỉ chạy một lần |
 | Môi trường | RNN/CNN (E1–E4, E13) chạy trên CPU; E2/E9/E10 chạy lại trên Colab T4 để so cùng phần cứng; Transformer trên Colab T4; Python 3.11, thư viện ghim trong `requirements.lock` |
 | Lưu vết | `run.json` mỗi lần chạy: commit, cây làm việc sạch hay không, config, seed, phiên bản thư viện, GPU, thời gian, đường cong theo epoch |
 
-Khi chưa có test, mọi kết luận ở đây là **tạm**: validation đã được dùng để chọn epoch (early stopping) và $(T, \alpha)$ của E6,
+Các kết luận ở mục 4.2–4.7 là **tạm**, kết luận chính thức của RQ2 và RQ3 ở mục 4.8: validation đã được dùng để chọn epoch (early stopping) và $(T, \alpha)$ của E6,
 nên điểm validation hơi lạc quan so với test.
 
 ## 4.2 RQ2 — kiến trúc BiLSTM (ablation)
@@ -50,7 +50,7 @@ Chênh lệch ghép cặp theo seed so với E2 (CI 95% bootstrap):
 - **Attention chưa cho thấy lợi ích** trên câu ngắn như tweet: E3 gần bằng E2, dấu chênh đổi theo seed. McNemar có p < 0,05 ở seed 1 và 3 nhưng ngược chiều nhau: hai mô hình sai ở các tweet khác nhau.
 - **Focal loss không giúp**, kể cả lớp thiểu số `bearish` (F1 trung bình 0,657 so với 0,675 của E2).
 - **E1 − E2 chưa có kiểm định ghép cặp.** Hiệu trung bình 0,004 nhỏ hơn độ lệch chuẩn của E2 (0,010), nên chưa thể nói CNN hay BiLSTM tốt hơn.
-- Giả thuyết RQ2 được xác nhận cho GloVe, **không** được xác nhận cho attention và focal loss ở mức validation.
+- Giả thuyết RQ2 được xác nhận cho GloVe, **không** được xác nhận cho attention và focal loss ở mức validation. **Trên test, kết quả GloVe không còn đạt tiêu chí ba seed (mục 4.8).**
 
 Lưu ý E2 seed 1 đạt tốt nhất ở epoch 18 trong giới hạn `max_epochs: 20`, nên giới hạn này có thể đã cắt sớm; nếu tăng, phải đổi cho mọi thí nghiệm RQ2 cùng lúc và ghi vào `context/decisions.md`.
 
@@ -136,10 +136,10 @@ Tất cả chạy từ commit sạch `c99ba93` trên Tesla T4 (`working_tree_dir
 **Kết quả tạm (validation, trong miền):**
 
 - **Tinh chỉnh toàn bộ là thiết yếu:** đóng băng encoder (E7) làm Macro-F1 giảm 0,21, thấp hơn cả E0.
-- **FinBERT (E8) là mô hình tốt nhất trên validation** (0,8352), hơn E5 khoảng 0,03 với CI cả ba seed trên 0; hơn nhiều nhất ở lớp `bearish` (0,7324 → 0,7861). FinBERT đã được tiền huấn luyện trên văn bản tài chính, nên (theo `SPEC.md`) E8 không được đánh giá trên PhraseBank (T3) vì có thể đã gặp dữ liệu này.
+- **FinBERT (E8) là mô hình tốt nhất trên validation, nhưng lợi thế này không lặp lại trên test (mục 4.8)** (0,8352), hơn E5 khoảng 0,03 với CI cả ba seed trên 0; hơn nhiều nhất ở lớp `bearish` (0,7324 → 0,7861). FinBERT đã được tiền huấn luyện trên văn bản tài chính, nên (theo `SPEC.md`) E8 không được đánh giá trên PhraseBank (T3) vì có thể đã gặp dữ liệu này.
 - **DistilBERT tinh chỉnh hơn BiLSTM khoảng 0,04** (E5 0,8030 so với E2 0,7584 trên CPU; 0,7655 trên GPU) với chi phí tính toán lớn hơn nhiều (xem 4.6).
 - **E12, E6 chỉ hơn E5 dưới 0,006**, trong phạm vi dao động giữa seed; CI ghép cặp hầu hết chứa 0 (chỉ E12 seed 2 vượt E5 seed 2, CI [+0,00002; +0,0241]). Trên validation, nhãn mềm (E6) **không** hơn nhãn cứng (E12): 0,8051 so với 0,8089.
-- **Chưa trả lời được** phần "suy giảm trên tiêu đề 2026" và "E6 hơn E12 trên 2026": cả hai cần T2 (300 tiêu đề 2026), chưa chạy. Validation trong miền không đủ để kết luận về tổng quát hóa ngoài phân phối.
+- Phần "suy giảm trên tiêu đề 2026" và "E6 hơn E12 trên 2026" không trả lời được bằng validation; xem mục 4.8.
 - E11 (LLM zero-shot, 0,7934) cao hơn BiLSTM và gần DistilBERT, mà không huấn luyện.
 
 ## 4.5 Đường cong huấn luyện
@@ -220,38 +220,68 @@ So sánh E11 − E5 chỉ làm nếu chạy E11 trên dữ liệu biến đổi;
 - **Chữ hoa/thường:** bằng 0 với Transformer (mô hình `uncased`), |Δ| ≤ 0,0012 với RNN/CNN.
 - Các so sánh E1/E3/E4/E13 − E2 trên `typo` được viết **sau khi** đã thấy mức sụt RNN, nên chỉ mô tả (bảng trên), không dùng làm kết luận.
 
-## 4.8 Kết quả trên ba tập test — **[CHỜ KẾT QUẢ TEST: TV1 chạy đúng một lần]**
+## 4.8 Kết quả trên ba tập test
 
-> Mục này cố ý để trống. Cấu hình, checkpoint, tập test và các so sánh đã chốt trước trong `results/final_configs.md`; dự đoán
-> của TV2 (27 tệp) và TV3 (45 tệp) đã nộp kèm `provenance.json` và SHA-256 (`results/test/`). Không điền, ước lượng hay làm tròn
-> số nào ở đây trước khi TV1 chấm bằng `evaluate/run_test.py`.
+Chấm ngày 15/12/2026 bằng `evaluate/run_test.py` từ commit sạch `dc2623e` (bản ghi `results/test/RUN_ONCE.json`). Mô hình, tập test và
+so sánh đã chốt trước trong `results/final_configs.md`; SHA-256 của 75 tệp dự đoán, split và nhãn vàng khớp bản đã khóa. Nguồn số
+liệu: `results/test/test_scores.json`.
 
-| Thí nghiệm | T1 FNS (1.791) | T2 tiêu đề 2026 (300) | T3 PhraseBank AllAgree |
+| Thí nghiệm | T1 FNS (1.791) | T2 tiêu đề 2026 (300) | T3 PhraseBank AllAgree (2.264) |
 | --- | --- | --- | --- |
-| E0 TF-IDF + LR | [CHỜ] | [CHỜ] | [CHỜ] |
-| E1 TextCNN | [CHỜ] | [CHỜ] | [CHỜ] |
-| E2 BiLSTM-Attention | [CHỜ] | [CHỜ] | [CHỜ] |
-| E3 max-pooling | [CHỜ] | — | — |
-| E4 embedding ngẫu nhiên | [CHỜ] | — | — |
-| E13 focal loss | [CHỜ] | — | — |
-| E5 DistilBERT | [CHỜ] | [CHỜ] | [CHỜ] |
-| E6 nhãn mềm | [CHỜ] | [CHỜ] | [CHỜ] |
-| E7 đóng băng | [CHỜ] | [CHỜ] | [CHỜ] |
-| E8 FinBERT | [CHỜ] | [CHỜ] | — (đã học PhraseBank) |
-| E11 Qwen zero-shot (1 lần) | [CHỜ] | [CHỜ] | [CHỜ] |
-| E12 nhãn cứng | [CHỜ] | [CHỜ] | [CHỜ] |
+| E0 TF-IDF + LR (1 lần) | 0,7065 | 0,5713 | 0,6757 |
+| E1 TextCNN | 0,7464 ± 0,0079 | 0,5518 ± 0,0202 | 0,6647 ± 0,0106 |
+| E2 BiLSTM-Attention | 0,7444 ± 0,0044 | 0,5614 ± 0,0311 | 0,6984 ± 0,0303 |
+| E3 max-pooling | 0,7459 ± 0,0106 | — | — |
+| E4 embedding ngẫu nhiên | 0,7060 ± 0,0184 | — | — |
+| E13 focal loss | 0,7530 ± 0,0145 | — | — |
+| E5 DistilBERT | 0,8194 ± 0,0049 | 0,6256 ± 0,0083 | 0,8355 ± 0,0069 |
+| E6 nhãn mềm | 0,8181 ± 0,0042 | 0,6225 ± 0,0207 | 0,8470 ± 0,0031 |
+| E7 đóng băng | 0,5903 ± 0,0040 | 0,5287 ± 0,0164 | 0,6429 ± 0,0167 |
+| E8 FinBERT | 0,8155 ± 0,0009 | 0,6225 ± 0,0052 | — (đã học PhraseBank) |
+| E11 Qwen zero-shot (1 lần) | 0,7753 | 0,6021 | 0,8942 |
+| E12 nhãn cứng | 0,8191 ± 0,0044 | 0,6229 ± 0,0330 | 0,8416 ± 0,0088 |
 
-Macro-F1 trung bình ± độ lệch chuẩn 3 seed; "—" = không chạy theo `final_configs.md`.
+Macro-F1 trung bình ± độ lệch chuẩn 3 seed; "—" = không chạy theo `final_configs.md`. Phân bố nhãn (bearish/neutral/bullish): T1 269/1.162/360,
+T2 71/143/86, T3 303/1.391/570.
 
-**So sánh định trước** (CI 95% paired bootstrap và McNemar theo từng seed; "khác" chỉ khi CI cả ba seed loại trừ 0):
+**So sánh định trước:** hiệu Macro-F1 và CI 95% (bootstrap 1.000 lần; ghép cặp trong cùng tập, độc lập cho T1 − T2). Chỉ coi là khác khi CI
+của cả ba seed loại trừ 0. McNemar từng seed ở `results/test/test_results.md`.
 
-| RQ | So sánh | Tập | Kết quả |
-| --- | --- | --- | --- |
-| RQ2 | E1 − E2, E3 − E2, E4 − E2, E13 − E2 (F1 `bearish` cho E13) | T1 | [CHỜ] |
-| RQ3 suy giảm | E2, E5: Macro-F1 trên T1 so với T2 (CI bootstrap độc lập từng tập và của hiệu) | T1, T2 | [CHỜ] |
-| RQ3 nhãn LLM | E12 − E5, E6 − E5, **E6 − E12** | T2 (và T1) | [CHỜ] |
-| RQ3 phụ | E7 − E5, E8 − E5 | T1, T2 | [CHỜ] |
-| Tham chiếu | E0, E11 | T1–T3 | [CHỜ] |
+| So sánh | Seed 1 | Seed 2 | Seed 3 | CI cả ba seed loại trừ 0? |
+| --- | --- | --- | --- | --- |
+| E1 − E2 (T1) | +0,0079 [−0,0105; +0,0261] | +0,0031 [−0,0124; +0,0180] | −0,0051 [−0,0237; +0,0124] | Không (0/3) |
+| E3 − E2 (T1) | −0,0067 [−0,0217; +0,0086] | +0,0061 [−0,0049; +0,0170] | +0,0051 [−0,0086; +0,0179] | Không (0/3) |
+| E4 − E2 (T1) | −0,0146 [−0,0353; +0,0059] | −0,0579 [−0,0810; −0,0347] | −0,0426 [−0,0662; −0,0201] | Không (2/3) |
+| E13 − E2 (T1) | +0,0020 [−0,0149; +0,0175] | +0,0203 [+0,0080; +0,0336] | +0,0036 [−0,0125; +0,0202] | Không (1/3) |
+| E12 − E5 (T1) | −0,0108 [−0,0235; +0,0023] | +0,0073 [−0,0062; +0,0191] | +0,0025 [−0,0088; +0,0138] | Không (0/3) |
+| E6 − E5 (T1) | −0,0114 [−0,0239; +0,0019] | +0,0063 [−0,0069; +0,0190] | +0,0014 [−0,0095; +0,0122] | Không (0/3) |
+| E6 − E12 (T1) | −0,0006 [−0,0105; +0,0092] | −0,0010 [−0,0118; +0,0090] | −0,0011 [−0,0111; +0,0086] | Không (0/3) |
+| E7 − E5 (T1) | −0,2371 [−0,2651; −0,2081] | −0,2272 [−0,2543; −0,1997] | −0,2230 [−0,2494; −0,1956] | **Có** |
+| E8 − E5 (T1) | −0,0084 [−0,0261; +0,0086] | −0,0001 [−0,0194; +0,0195] | −0,0033 [−0,0214; +0,0144] | Không (0/3) |
+| E12 − E5 (T2) | +0,0278 [−0,0040; +0,0599] | −0,0237 [−0,0619; +0,0144] | −0,0120 [−0,0447; +0,0194] | Không (0/3) |
+| E6 − E5 (T2) | −0,0106 [−0,0455; +0,0243] | −0,0126 [−0,0584; +0,0301] | +0,0138 [−0,0250; +0,0549] | Không (0/3) |
+| E6 − E12 (T2) | −0,0384 [−0,0701; −0,0099] | +0,0111 [−0,0253; +0,0494] | +0,0258 [−0,0014; +0,0560] | Không (1/3) |
+| E7 − E5 (T2) | −0,0850 [−0,1531; −0,0126] | −0,0872 [−0,1591; −0,0162] | −0,1184 [−0,1792; −0,0486] | **Có** |
+| E8 − E5 (T2) | −0,0021 [−0,0491; +0,0429] | +0,0016 [−0,0421; +0,0493] | −0,0087 [−0,0574; +0,0386] | Không (0/3) |
+| E2 (T1 − T2) | +0,2134 [+0,1462; +0,2819] | +0,1824 [+0,1125; +0,2517] | +0,1533 [+0,0882; +0,2220] | **Có** |
+| E5 (T1 − T2) | +0,1949 [+0,1352; +0,2620] | +0,1993 [+0,1352; +0,2693] | +0,1872 [+0,1278; +0,2578] | **Có** |
+
+**RQ2 — kiến trúc (T1):**
+
+- **GloVe: không đạt tiêu chí ba seed.** Bỏ GloVe (E4) vẫn giảm trung bình 0,038 và CI dưới 0 ở seed 2 và 3, nhưng CI của seed 1 chứa 0. Trên validation cả ba seed đều đạt; kết luận chính thức theo test là **chưa xác nhận**, dù chiều giảm giống nhau ở cả ba seed.
+- **Attention: không có khác biệt đáng tin.** E3 − E2 đổi dấu theo seed, CI đều chứa 0.
+- **Focal loss: không có khác biệt đáng tin.** Chỉ seed 2 có CI trên 0; chênh F1 `bearish` là +0,0205; +0,0282; −0,0232 (seed 1, 2, 3), không nhất quán.
+- **TextCNN và BiLSTM-Attention:** không có khác biệt đáng tin.
+
+**RQ3 — ngoài phân phối:**
+
+- **Suy giảm trên tiêu đề 2026 được xác nhận.** Từ T1 sang T2, E2 giảm 0,15–0,21 và E5 giảm 0,19–0,20 Macro-F1, CI của cả ba seed trên 0. Mức giảm gồm cả khác biệt nguồn/văn phong, thời gian, cách gán nhãn và phân bố nhãn; không tách riêng được từng phần.
+- **Nhãn mềm không hơn nhãn cứng.** E6 − E12 trên T2 đổi dấu theo seed (seed 1 còn thấp hơn, CI dưới 0); trên T1 gần bằng 0. E6 và E12 cũng không hơn E5. Theo tiêu chí đã định, vế chưng cất của giả thuyết RQ3 **bị bác bỏ**.
+- **FinBERT không hơn DistilBERT trên test:** CI của E8 − E5 chứa 0 ở cả ba seed trên T1 và T2, trái với validation (+0,03).
+- **Đóng băng encoder (E7) kém hơn E5** trên cả T1 và T2.
+
+Các nhận xét sau chỉ mô tả, không thuộc so sánh định trước: DistilBERT có điểm trung bình cao hơn BiLSTM trên cả ba tập; E11 đạt điểm cao nhất
+trên T3 (0,8942), nhưng không loại trừ được khả năng Qwen đã gặp PhraseBank khi tiền huấn luyện.
 
 ## 4.9 Phân tích lỗi
 
@@ -261,7 +291,7 @@ Macro-F1 trung bình ± độ lệch chuẩn 3 seed; "—" = không chạy theo 
 
 ## 4.10 Hạn chế của kết quả
 
-1. **Kết quả test: [CHỜ].** Đến khi mục 4.8 được điền, mọi kết luận là trên validation, vốn đã dùng để chọn epoch và $(T, \alpha)$ nên hơi lạc quan.
+1. **T2 chỉ có 300 tiêu đề**, CI rộng: mức chênh nhỏ giữa E5, E6, E8, E12 có thể không phát hiện được. "Chưa thấy khác biệt" không có nghĩa là bằng nhau.
 2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9486 < 0,98)**; bản đo hiện có là một lần, một seed, cây làm việc có thay đổi.
 3. **Điểm GPU và CPU lệch ~0,007**, cùng cỡ với một số hiệu ứng đang xét; chỉ so sánh trong cùng loại thiết bị.
 4. **Ba seed** là ít; độ lệch chuẩn của E2 trên GPU (0,017) lớn hơn nhiều khác biệt giữa E1, E2, E3, E13.

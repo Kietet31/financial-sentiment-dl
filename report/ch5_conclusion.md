@@ -1,15 +1,18 @@
 # Chương 5. Kết luận, hạn chế và hướng mở rộng
 
-> **Bản cuối kỳ (cập nhật 14/12/2026) — CHỜ KẾT QUẢ TEST.** Các kết luận dưới đây dựa trên validation và là **tạm thời**;
-> cột "Trên test" sẽ điền sau khi chạy ba tập test đúng một lần (mục 4.8). Kết luận chính thức của RQ2, RQ3 dựa trên test.
+> **Bản cuối kỳ (cập nhật 15/12/2026).** Kết luận của RQ2 và RQ3 dựa trên ba tập test (mục 4.8); RQ1 chỉ đo trên validation theo
+> thiết kế. Khi test và validation khác nhau, báo cáo nêu cả hai và kết luận theo test.
 
-## 5.1 Trả lời tạm cho từng câu hỏi nghiên cứu
+## 5.1 Trả lời từng câu hỏi nghiên cứu
 
 | RQ | Kết quả trên validation | Trạng thái giả thuyết (validation) | Trên test |
 | --- | --- | --- | --- |
 | **RQ1** rò rỉ | BiLSTM: điểm tổng 0,7655 (0%) → 0,8005 (20%); trên ID bị lộ +0,12 đến +0,18, trên ID sạch gần 0; mức 5% thấp hơn 0%. DistilBERT: 0,8030 → 0,8050 → 0,8122 → 0,8179 (đơn điệu); trên ID bị lộ +0,05 đến +0,12, ID sạch gần 0. Ở cả hai mô hình, CI của chênh 0% → 20% trên điểm tổng chứa 0 ở một seed | **Xác nhận một phần:** rò rỉ làm phồng điểm đúng ở những tin bị lộ (CI cả ba seed > 0, cả hai mô hình); chưa xác nhận trên điểm tổng theo tiêu chí ba seed. **BiLSTM nhạy hơn** (+0,157 so với +0,104 trên tin bị lộ ở mức 20%) | Không áp dụng (RQ1 chỉ đo trên validation, quyết định 23/11) |
-| **RQ2** kiến trúc | Bỏ GloVe giảm ~0,05 (CI cả ba seed < 0). Bỏ attention (−0,001) và focal loss (−0,005) không khác E2 một cách đáng tin | **Xác nhận cho GloVe; không xác nhận cho attention và focal loss** | **[CHỜ]** E1/E3/E4/E13 − E2 trên T1 |
-| **RQ3** ngoài phân phối | DistilBERT tinh chỉnh hơn BiLSTM ~0,04; FinBERT (E8, 0,8352) hơn E5 ~0,03 (CI cả ba seed > 0); nhãn LLM (E12, E6) hơn mốc E5 dưới 0,006; E6 không hơn E12 trên validation | **Chưa trả lời:** cần T2 (300 tiêu đề 2026) để đo suy giảm và so E6 với E12 | **[CHỜ]** suy giảm T1 → T2 của E2, E5; E6 − E12 trên T2 |
+| **RQ2** kiến trúc | Bỏ GloVe giảm ~0,05 (CI cả ba seed < 0). Bỏ attention (−0,001) và focal loss (−0,005) không khác E2 một cách đáng tin | **Xác nhận cho GloVe; không xác nhận cho attention và focal loss** | **Không yếu tố nào đạt tiêu chí ba seed trên T1.** Bỏ GloVe giảm trung bình 0,038, CI dưới 0 ở 2/3 seed; attention 0/3; focal loss 1/3 |
+| **RQ3** ngoài phân phối | DistilBERT tinh chỉnh hơn BiLSTM ~0,04; FinBERT (E8, 0,8352) hơn E5 ~0,03 (CI cả ba seed > 0); nhãn LLM (E12, E6) hơn mốc E5 dưới 0,006; E6 không hơn E12 trên validation | Không trả lời được bằng validation | **Suy giảm: xác nhận** (E2 −0,18, E5 −0,19 từ T1 sang T2, 3/3 seed). **Nhãn mềm hơn nhãn cứng: bác bỏ** (E6 − E12 trên T2 đổi dấu theo seed). FinBERT không hơn DistilBERT (0/3) |
+
+**Hai kết quả validation không lặp lại trên test:** ảnh hưởng của GloVe (3/3 seed xuống 2/3) và lợi thế của FinBERT so với DistilBERT
+(3/3 xuống 0/3). Đây là lý do nhóm chốt cấu hình và so sánh trước, rồi mới chấm test.
 
 **Độ bền trước nhiễu (validation, mục 4.7):** lỗi chính tả làm mọi mô hình huấn luyện đầy đủ sụt 0,03–0,04 Macro-F1 (CI cả ba
 seed < 0); ba so sánh định trước (E5 − E2 trên `typo`, `ticker`; E8 − E5 trên `typo`) đều không cho thấy mô hình nào bền hơn.
@@ -19,7 +22,7 @@ khác biệt được giữ nguyên, không bỏ đi.
 
 ## 5.2 Hạn chế
 
-1. **[CHỜ]** Kết quả test; số validation đã dùng để chọn epoch và $(T, \alpha)$ nên hơi lạc quan.
+1. Số validation đã dùng để chọn epoch và $(T, \alpha)$ nên có thể lạc quan; kết luận RQ2, RQ3 lấy theo test.
 2. ONNX INT8 chưa đạt kiểm tra khớp (0,9486 < 0,98) và mới đo một lần trên một seed. FastAPI/Docker, trực quan attention và
    phân tích lỗi theo nhóm đã cắt ngày 14/12 vì thiếu thời gian.
 3. Chỉ ba seed; dao động giữa seed (đặc biệt E2 trên GPU, 0,017) lớn hơn nhiều khác biệt cần phát hiện.
@@ -33,7 +36,6 @@ khác biệt được giữ nguyên, không bỏ đi.
 
 | Việc | Ai |
 | --- | --- |
-| Chấm ba tập test đúng một lần (`evaluate/run_test.py`) từ 72 tệp dự đoán đã nộp; điền mục 4.8, cột "Trên test" ở 5.1 | TV1 |
 | Đo lại ONNX từ commit sạch; demo Gradio | TV3 |
 | Cấp link checkpoint (Drive/HF) cho giảng viên | TV2, TV3 |
 | Chạy lại từ README trên máy sạch | TV2 |

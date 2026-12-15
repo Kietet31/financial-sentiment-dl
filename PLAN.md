@@ -78,7 +78,7 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 
 ## Tuần 6 (26/11–2/12) ◆ chạy test một lần, kết quả cố định
 
-- [ ] TV1: chạy ba tập test; bảng kết quả, CI, McNemar — **còn mở (14/12):** code chấm `evaluate/run_test.py` có (`c1a2f59`), đã nhận 27 + 45 tệp dự đoán từ TV2, TV3; chưa có điểm test trên repo; trễ so với mốc ◆ 07/12
+- [x] TV1: chạy ba tập test; bảng kết quả, CI, McNemar — chấm 15/12 từ commit sạch `dc2623e` (PR #53, `results/test/{RUN_ONCE.json,test_scores.json,test_results.md}`); SHA-256 của 75 tệp dự đoán khớp
 - [x] TV2: tạo bộ robustness — `evaluate/robustness.py` + `tests/test_robustness.py` (20 test, chỉ validation); lưu dự đoán theo ID và so sánh mức sụt ghép cặp (`--compare`, kế hoạch `context/decisions.md` 10/12)
 - [ ] Cả nhóm: TV1/TV3 xác nhận kế hoạch so sánh robustness (10/12) trước khi TV3 chạy — TV3 đã chạy 13/12 (PR #49); repo chưa ghi xác nhận
 - [x] TV2: robustness E1–E4, E13 trên validation, 3 seed, `results/robustness/E{1,2,3,4,13}_validation.json` (10/12; Macro-F1 sạch khớp lần chạy validation đã lưu). Lỗi chính tả: trung bình −0,032…−0,039, CI không chứa 0 ở cả 3 seed cho cả 5 mô hình; đổi mã cổ phiếu = 0 đúng như thiết kế; HOA/thường ≈ 0 (|Δ| ≤ 0,0012). Chưa kết luận khác biệt giữa các mô hình (chưa so ghép cặp)
