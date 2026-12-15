@@ -155,6 +155,8 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 - `evaluate/test_sets.py` verifies locked T1–T3 sources by SHA-256. Stage A loads IDs and text via `load_test_texts`. The manual scorer loads labels via `load_test_set`.
 - `evaluate/run_test.py` is the manual week 6 scorer. It publishes `results/test/test_scores.json`, `test_results.md` and `RUN_ONCE.json` after validating the prediction matrix.
+- `results/test/E0/seed1/provenance.json` records E0's Stage A run and SHA-256 checksums
+  for its three test predictions.
 - `tests/test_run_test.py` exercises the loader and scorer with synthetic inputs.
 - `models/tfidf_lr.py --predict-test` is the manual week 6 prediction entry point for E0 seed 1. `tests/test_tfidf_lr.py` checks its output contract with synthetic inputs.
 
