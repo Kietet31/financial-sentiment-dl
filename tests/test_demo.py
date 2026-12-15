@@ -3,6 +3,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+import torch
+from transformers import AutoModelForSequenceClassification, DistilBertConfig
 
 import app.demo as demo
 from inference import predict
@@ -37,6 +41,19 @@ class PredictTest(unittest.TestCase):
         record.parent.mkdir(parents=True)
         record.write_text(json.dumps({"checkpoint_sha256": sha256_file(path)}), encoding="utf-8")
         predict.verify_checkpoint("E2", self.dir, self.dir)
+
+    def test_transformer_weights_come_from_the_checkpoint_not_a_download(self):
+        config = DistilBertConfig(vocab_size=20, dim=8, hidden_dim=16, n_layers=1, n_heads=2, num_labels=3)
+        trained = AutoModelForSequenceClassification.from_config(config)
+        path = predict.checkpoint_path("E5", self.dir)
+        path.parent.mkdir(parents=True)
+        torch.save(trained.state_dict(), path)
+        with mock.patch("transformers.AutoConfig.from_pretrained", return_value=config), \
+                mock.patch("transformers.AutoTokenizer.from_pretrained"), \
+                mock.patch("transformers.AutoModelForSequenceClassification.from_pretrained") as download:
+            loaded = predict.TransformerPredictor("E5", self.dir, ROOT).model
+        download.assert_not_called()
+        self.assertTrue(all(torch.equal(v, loaded.state_dict()[k]) for k, v in trained.state_dict().items()))
 
     def test_demo_needs_a_checkpoint(self):
         with self.assertRaises(FileNotFoundError):

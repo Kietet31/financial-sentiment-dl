@@ -86,7 +86,7 @@ python -m inference.predict "Apple beats earnings estimates" --model E2
 
 Chạy trên CPU. Cần ít nhất một checkpoint đã tải (link ở `submission/LIEN_KET_VA_NGUON.md`), đặt tại
 `checkpoints/<E>/seed1/best.pt` với `<E>` là E1, E2, E5 hoặc E8; demo so sánh cạnh nhau mọi mô hình có file và từ chối file
-không khớp SHA-256 của mô hình đã chấm test. E5 và E8 tải thêm mô hình gốc từ Hugging Face ở lần chạy đầu.
+không khớp SHA-256 của mô hình đã chấm test. E5 và E8 cần mạng ở lần chạy đầu để tải tokenizer và file cấu hình (dưới 1 MB mỗi mô hình).
 
 ## Trạng thái (15/12/2026)
 

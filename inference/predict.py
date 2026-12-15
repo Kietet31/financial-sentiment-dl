@@ -57,17 +57,22 @@ class RNNPredictor:
 
 
 class TransformerPredictor:
-    """DistilBERT or FinBERT. Same call and output as RNNPredictor. Downloads the base model on first use."""
+    """DistilBERT or FinBERT. Same call and output as RNNPredictor.
+
+    Only the small config and tokenizer files come from Hugging Face (first use); every weight is in the checkpoint.
+    """
 
     def __init__(self, experiment, checkpoints, root="."):
-        from transformers import AutoTokenizer
+        from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
 
         from models.transformer import build_transformer_model
 
         cfg = yaml.safe_load((Path(root) / "configs" / f"{experiment}.yaml").read_text(encoding="utf-8"))
         self.max_len = cfg["data"]["max_len"]
         self.tokenizer = AutoTokenizer.from_pretrained(cfg["model"]["pretrained_name"])
-        self.model, _ = build_transformer_model(cfg["model"])
+        config = AutoConfig.from_pretrained(cfg["model"]["pretrained_name"], num_labels=len(LABELS))
+        self.model, _ = build_transformer_model(
+            cfg["model"], model_loader=lambda _: AutoModelForSequenceClassification.from_config(config))
         self.model.load_state_dict(torch.load(checkpoint_path(experiment, checkpoints), map_location="cpu",
                                               weights_only=True))
         self.model.eval()
