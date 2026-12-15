@@ -47,10 +47,10 @@ Báo cáo này trình bày những gì đã hoàn tất đến 15/12/2026 và n�
 
 | Đã có | Chưa có | Đã cắt (14/12) |
 | --- | --- | --- |
-| Split, nhãn vàng 300 ID đã khóa, E0–E13 trên validation (Transformer chạy sạch trên Tesla T4) | Demo Gradio **[CHỜ — TV3]** | FastAPI + Docker |
+| Split, nhãn vàng 300 ID đã khóa, E0–E13 trên validation (Transformer chạy sạch trên Tesla T4) | | FastAPI + Docker |
 | E9, E10 cho BiLSTM và DistilBERT; robustness cho E1–E8, E12, E13 | Đo lại ONNX từ commit sạch (INT8 chưa đạt kiểm tra khớp) | Trực quan attention |
 | Bootstrap, McNemar, mô phỏng mức chênh phát hiện được; nhật ký huấn luyện 67 lần chạy | | Phân tích lỗi theo nhóm |
-| Mã huấn luyện, đánh giá, dự đoán test; kết quả ba tập test (75 kết quả, 48 phép so sánh theo seed) | | |
+| Mã huấn luyện, đánh giá, dự đoán test; kết quả ba tập test (75 kết quả, 48 phép so sánh theo seed); demo Gradio | | |
 
 Thứ tự cắt khi thiếu thời gian đã ghi trong `SPEC.md`: E13 → E12 → FastAPI/Docker. E13 và E12 đã chạy xong; ngày 14/12 nhóm cắt
 FastAPI/Docker, trực quan attention và phân tích lỗi theo nhóm (`context/decisions.md`). Luôn giữ E0–E4, E9, E10 và test 2026.

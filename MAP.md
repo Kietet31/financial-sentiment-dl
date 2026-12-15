@@ -47,8 +47,8 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | `models/` | TextCNN, BiLSTM-Attention, Transformer (`transformer.py` cho E5, E6, E7, E8, E9_E5, E10_E5_*, E12, hỗ trợ manifest E10 & opt-in W&B), nhãn mềm LLM (`llm_soft_labels.py`), chưng cất; `tokenizer.py` tách từ, `embeddings.py` từ điển + GloVe cho RNN/CNN; `registry.py` tên mô hình → hàm dựng; `textcnn.py` (E1); `bilstm_attention.py` (E2, E3) | TV2, TV3 |
 | `train/` | Vòng huấn luyện chung: `data.py` đọc split (kiểm SHA-256), `losses.py`, `loop.py`, `runlog.py`, `run.py` (`python -m train.run --config ...`) | TV2 |
 | `evaluate/` | Metric (`metrics.py`), bootstrap, McNemar, robustness | TV1, TV3 |
-| `inference/` | ONNX, latency, FastAPI, Dockerfile | TV3, TV2 |
-| `app/` | Demo Gradio | TV3 |
+| `inference/` | `predict.py`: dự đoán một tiêu đề bằng checkpoint E1, E2, E5, E8 (kiểm SHA-256) | TV2 |
+| `app/` | `demo.py`: demo Gradio (test: `tests/test_demo.py`) | TV2 (nhận từ TV3 15/12) |
 | `notebooks/` | Notebook thiết lập Colab (`notebooks/colab_setup.ipynb`), đánh giá prompt P1/P2/P3 (`notebooks/llm_prompts.ipynb`), chạy E5/E7 + nhãn mềm P2 (`notebooks/week3_transformer_and_soft_labels.ipynb`), chạy E12/E6 (`notebooks/week4_e12_and_e6_distillation.ipynb`), và chạy E8/E9/E10 + ONNX Tuần 5 (`notebooks/week5_e8_e9_e10_and_onnx.ipynb`) | TV3 |
 | `scripts/` | EDA, tiện ích dữ liệu; `review_pairs.py`, `dedup.py`, `export_headlines.py` (TV1/TV2); `export_onnx.py` xuất ONNX FP32/INT8 & đo latency CPU (TV3) | TV1, TV3 |
 | `tests/` | Test nhỏ cho từng thay đổi hành vi (`python -m unittest`) | Cả nhóm |

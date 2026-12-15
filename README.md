@@ -29,8 +29,8 @@ labeling/    # hướng dẫn gán nhãn, tính kappa
 models/      # TextCNN, BiLSTM-Attention, Transformer, chưng cất
 train/       # vòng huấn luyện chung (seed, early stopping, logging)
 evaluate/    # metric, paired bootstrap, McNemar, robustness
-inference/   # xuất ONNX, đo latency, FastAPI, Dockerfile
-app/         # demo Gradio
+inference/   # dự đoán một tiêu đề từ checkpoint (predict.py)
+app/         # demo Gradio (app/demo.py)
 scripts/     # EDA, công cụ dữ liệu
 results/     # bảng kết quả, log, hình (không chứa checkpoint)
 docs/        # proposal, kế hoạch
@@ -77,11 +77,21 @@ Bảng nào do lệnh nào sinh ra:
 Tiêu đề 2026 cần pipeline thu thập riêng (không thuộc repo), nên các bảng trên tập 2026 chỉ tái lập được từ ID và nhãn đã lưu.
 Checkpoint không nằm trong repo; link tải ở `submission/LIEN_KET_VA_NGUON.md`.
 
-## Trạng thái giữa kỳ (05/12/2026)
+## Demo
 
-Kết quả hiện có là trên **validation**; test chưa chạy. Báo cáo bản nháp: `report/` (chương 1–5, phụ lục);
-kế hoạch gói nộp: [docs/MIDTERM.md](docs/MIDTERM.md). Đã có trên validation: E0–E13 (Transformer chạy sạch trên Tesla T4),
-E9/E10 cho BiLSTM và DistilBERT. Việc chưa xong: ba tập test, phân tích lỗi, ONNX INT8 (chưa đạt kiểm tra khớp), demo.
+```bash
+python -m app.demo --checkpoints checkpoints              # mở http://127.0.0.1:7860
+python -m inference.predict "Apple beats earnings estimates" --model E2
+```
+
+Chạy trên CPU. Cần ít nhất một checkpoint đã tải (link ở `submission/LIEN_KET_VA_NGUON.md`), đặt tại
+`checkpoints/<E>/seed1/best.pt` với `<E>` là E1, E2, E5 hoặc E8; demo so sánh cạnh nhau mọi mô hình có file và từ chối file
+không khớp SHA-256 của mô hình đã chấm test. E5 và E8 tải thêm mô hình gốc từ Hugging Face ở lần chạy đầu.
+
+## Trạng thái (15/12/2026)
+
+Đã có: E0–E13 trên validation, kết quả ba tập test (`results/test/test_results.md`), robustness, báo cáo (`report/`), demo.
+Chưa xong: đo lại ONNX từ commit sạch (INT8 chưa đạt kiểm tra khớp).
 
 ## Dữ liệu
 

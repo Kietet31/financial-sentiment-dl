@@ -176,7 +176,8 @@ loss train, loss validation, Macro-F1, thời gian) ở `results/training_log.xl
 **ONNX (E5, seed 1, một lần đo ngày 02/12, `results/onnx/E5_seed1_benchmark.json`):** bản FP32 qua kiểm tra khớp với PyTorch, 33,92 ms
 so với 61,42 ms của PyTorch; bản INT8 nhanh hơn (13,69 ms) nhưng độ đồng thuận argmax chỉ 0,9486, dưới ngưỡng 0,98, nên **không đạt**.
 Đây là một lần đo trên một seed, chưa lặp lại, và chạy khi cây làm việc có thay đổi (`working_tree_dirty: true`); cần đo lại từ commit sạch.
-Demo Gradio: **[CHỜ — TV3]**. FastAPI + Docker: **đã cắt** ngày 14/12 (`context/decisions.md`).
+Demo Gradio (`app/demo.py`) chạy trên CPU, nhận một tiêu đề tiếng Anh và so sánh cạnh nhau xác suất ba lớp từ checkpoint seed 1 của TextCNN và BiLSTM-Attention
+(thêm DistilBERT, FinBERT khi có checkpoint); chỉ nạp checkpoint khớp SHA-256 với mô hình đã chấm test. FastAPI + Docker: **đã cắt** ngày 14/12 (`context/decisions.md`).
 
 ## 4.7 Độ bền trước nhiễu (robustness, validation)
 
