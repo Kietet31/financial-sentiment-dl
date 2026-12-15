@@ -36,7 +36,7 @@ khác biệt được giữ nguyên, không bỏ đi.
 
 | Việc | Ai |
 | --- | --- |
-| Đo lại ONNX từ commit sạch; demo Gradio | TV3 |
+| Đo lại ONNX từ commit sạch | TV3 |
 | Cấp link checkpoint (Drive/HF) cho giảng viên | TV2, TV3 |
 | Chạy lại từ README trên máy sạch | TV2 |
 | Điền bảng thành viên, slide, dựng gói nộp | Cả nhóm, TV1 |

@@ -41,12 +41,15 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def load_model(experiment, seed, root=".", device="cpu"):
-    """Rebuild one trained model. Output: (model in eval mode, vocab, config, provenance dict)."""
+def load_model(experiment, seed, root=".", device="cpu", ckpt_root=None):
+    """Rebuild one trained model; checkpoints are read from ckpt_root (default <root>/checkpoints).
+
+    Output: (model in eval mode, vocab, config, provenance dict).
+    """
     root = Path(root)
     cfg = yaml.safe_load((root / "configs" / f"{experiment}.yaml").read_text(encoding="utf-8"))
     run_dir = root / "results" / experiment / f"seed{seed}"
-    ckpt = root / "checkpoints" / experiment / f"seed{seed}" / "best.pt"
+    ckpt = Path(ckpt_root or root / "checkpoints") / experiment / f"seed{seed}" / "best.pt"
     if not ckpt.is_file():
         raise FileNotFoundError(f"Missing checkpoint {ckpt}")
     vocab = Vocab.load(run_dir / "vocab.json")

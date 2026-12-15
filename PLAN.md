@@ -89,7 +89,8 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 
 - [ ] ~~TV1: phân tích lỗi theo nhóm~~ — **cắt 14/12** (`context/decisions.md`)
 - [ ] ~~TV2: trực quan attention; FastAPI + Dockerfile~~ — **cắt 14/12** (`context/decisions.md`)
-- [ ] TV3: xuất ONNX, đo latency CPU; demo Gradio — **bắt buộc nộp, giữ.** Đã có `results/onnx/E5_seed1_benchmark.json` nhưng chạy khi cây có thay đổi → chạy lại từ commit sạch; `app/` chưa có demo
+- [ ] TV3: xuất ONNX, đo latency CPU — **bắt buộc nộp.** Đã có `results/onnx/E5_seed1_benchmark.json` nhưng chạy khi cây có thay đổi → chạy lại từ commit sạch
+- [x] TV2 (nhận từ TV3 15/12): demo Gradio — `app/demo.py`, `inference/predict.py`; đã chạy thử với E1, E2 thật; E5, E8 chờ checkpoint của TV3
 
 ## Tuần 8 (10–16/12)
 
