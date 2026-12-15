@@ -1,8 +1,7 @@
 # Chương 2 (phần RNN/CNN) — Mô hình CNN, RNN và attention cho phân loại tiêu đề tài chính
 
-> **Bản nháp (TV2, 23/11/2026).** Phần Transformer và chưng cất do TV3 viết (`report/ch2_transformer.md`).
+> Phần Transformer và chưng cất ở mục 2.8–2.11.
 > Số liệu ở mục 2.7 là **validation**, không phải test; kết quả cuối của RQ2 lấy từ test (mục 4.8).
-> Đánh dấu `[HÌNH]` là chỗ cần vẽ hình khi ghép báo cáo.
 
 Bài toán: cho một câu ngắn (tweet hoặc tiêu đề tin tài chính), dự đoán một trong ba nhãn
 `bearish` (0), `neutral` (1), `bullish` (2). Mọi mô hình trong phần này có chung ba bước:
@@ -45,7 +44,11 @@ trong câu không", bất kể vị trí và độ dài câu.
 Cấu hình (`configs/E1.yaml`): kích thước 3, 4, 5, mỗi kích thước 100 bộ lọc → vector câu 300 chiều → dropout 0,3
 (Srivastava và cộng sự, 2014) → lớp tuyến tính 3 lớp. Chỉ những cửa sổ bắt đầu trong phần chữ thật mới được
 max-pool, nên phần đệm `<pad>` không bao giờ ảnh hưởng kết quả. Số tham số: 1,45 triệu, trong đó 1,33 triệu là
-embedding và chỉ ~121 nghìn là phần CNN. `[HÌNH: sơ đồ TextCNN 3 nhánh bộ lọc → max-pool → nối → softmax]`
+embedding và chỉ ~121 nghìn là phần CNN.
+
+![Kiến trúc TextCNN](figures/textcnn.png)
+
+*Hình 2.1. TextCNN (E1): ba nhánh tích chập song song, mỗi nhánh giữ lại giá trị lớn nhất theo thời gian.*
 
 Điểm mạnh: nhanh (~1 phút/seed trên CPU), song song hoàn toàn. Điểm yếu: chỉ thấy cụm từ tối đa 5 từ và bỏ qua thứ
 tự giữa các cụm.
@@ -91,9 +94,12 @@ s = \sum_{t \le n} a_t\, h_t .
 $$
 
 $a_t \ge 0$, $\sum_t a_t = 1$: mô hình tự học **từ nào quan trọng** cho nhãn. Trọng số $a_t$ được lưu lại
-(`last_attention`) để trực quan hóa ở tuần 7. Lưu ý: trọng số attention cao **không** chứng minh từ đó là nguyên nhân
-của dự đoán (Jain và Wallace, 2019); trong báo cáo chỉ dùng hình attention như minh họa định tính.
-`[HÌNH: BiLSTM + attention, thanh màu trọng số trên một tiêu đề ví dụ FNS]`
+(`last_attention`), nhưng báo cáo không trực quan hóa chúng (đã cắt, mục 1.6). Lưu ý: trọng số attention cao **không** chứng minh từ đó là nguyên nhân
+của dự đoán (Jain và Wallace, 2019).
+
+![Kiến trúc BiLSTM-Attention](figures/bilstm_attention.png)
+
+*Hình 2.2. BiLSTM-Attention (E2). E3 thay attention bằng max-pooling; E4 thay GloVe bằng embedding ngẫu nhiên.*
 
 **Max-pooling** (E3): $s_j = \max_{t \le n} h_{t,j}$ cho từng chiều $j$ — không có tham số học thêm.
 E3 chỉ khác E2 ở dòng `pooling: max`, nên chênh lệch E2 − E3 đo đúng đóng góp của attention.

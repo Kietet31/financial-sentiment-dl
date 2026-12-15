@@ -41,7 +41,41 @@ RQ3 đo độ lệch **kết hợp** giữa nguồn/văn phong và thời gian; 
 - Thí nghiệm rò rỉ có kiểm soát (E10): cố ý đưa 5/10/20% ID validation vào train và đo mức tăng điểm, tách riêng nhóm bị lộ và nhóm sạch.
 - Chưng cất nhãn mềm từ LLM (E6) so với nhãn cứng (E12) cho DistilBERT.
 
-## 1.5 Phạm vi báo cáo
+## 1.5 Kiến trúc dự án
+
+Dự án có hai lớp kiến trúc: **quy trình nghiên cứu** (làm gì trước, làm gì sau) và **kiến trúc mã nguồn** (phần nào phụ trách việc gì).
+
+![Quy trình nghiên cứu](figures/pipeline.png)
+
+*Hình 1.1. Quy trình nghiên cứu. Ô màu cam là các điểm khóa: split, cấu hình và các phép so sánh được chốt trước khi chấm test. Qwen zero-shot (E11) không huấn luyện nên không vẽ riêng; nó được chấm trên cùng ba tập test.*
+
+Quy trình đi theo một chiều. Tập test chỉ được dùng sau khi mọi lựa chọn đã chốt trên validation, và không có mũi tên nào quay từ kết quả test về bước huấn luyện. Nhánh RQ1 tách riêng vì rò rỉ chỉ được tạo và đo trên validation.
+
+![Kiến trúc mã nguồn](figures/code.png)
+
+*Hình 1.2. Kiến trúc mã nguồn. Mũi tên chỉ hướng dữ liệu đi giữa các thư mục.*
+
+| Thành phần | Nhiệm vụ | File chính |
+| --- | --- | --- |
+| `data/` | Tải dữ liệu công khai theo phiên bản cố định; lưu split dưới dạng ID | `download.py`, `splits/` |
+| `configs/` | Mỗi thí nghiệm một file; file mới chỉ đổi một yếu tố so với mốc | `E0.yaml` … `E13.yaml` |
+| `models/` | Tách từ, embedding và các mô hình | `textcnn.py`, `bilstm_attention.py`, `transformer.py`, `llm_soft_labels.py` |
+| `train/` | Kiểm SHA-256, nạp dữ liệu, huấn luyện, early stopping, ghi nhật ký | `data.py`, `loop.py`, `run.py`, `runlog.py` |
+| `evaluate/` | Macro-F1, bootstrap, McNemar, robustness, chấm test | `metrics.py`, `stats.py`, `robustness.py`, `run_test.py` |
+| `results/` | Cấu hình, commit, seed, đường cong và dự đoán của từng lần chạy | `<E>/seed<k>/run.json` |
+| `inference/`, `app/` | Dự đoán một tiêu đề; demo so sánh các mô hình | `predict.py`, `demo.py` |
+
+Transformer có vòng huấn luyện riêng trong `models/transformer.py`, nhưng dùng chung phần nạp dữ liệu, hàm mất mát, nhật ký và độ đo với RNN/CNN.
+
+Ba nguyên tắc giữ cho các so sánh công bằng:
+
+1. **Một nguồn dữ liệu duy nhất.** Mọi mô hình đọc cùng một split và chương trình dừng nếu SHA-256 không khớp.
+2. **Một thay đổi mỗi thí nghiệm.** Khác biệt giữa hai mô hình nằm trong file cấu hình, không nằm rải rác trong mã.
+3. **Truy vết được.** Mỗi kết quả gắn với commit, seed, phiên bản thư viện và mã SHA-256 của checkpoint đã dùng.
+
+Kiến trúc chi tiết của từng mô hình ở chương 2 (Hình 2.1 đến 2.4).
+
+## 1.6 Phạm vi báo cáo
 
 Báo cáo này trình bày những gì đã hoàn tất đến 15/12/2026 và nói rõ phần chưa làm hoặc đã cắt:
 
@@ -55,7 +89,7 @@ Báo cáo này trình bày những gì đã hoàn tất đến 15/12/2026 và n�
 Thứ tự cắt khi thiếu thời gian đã ghi trong `SPEC.md`: E13 → E12 → FastAPI/Docker. E13 và E12 đã chạy xong; ngày 14/12 nhóm cắt
 FastAPI/Docker, trực quan attention và phân tích lỗi theo nhóm (`context/decisions.md`). Luôn giữ E0–E4, E9, E10 và test 2026.
 
-## 1.6 Bố cục
+## 1.7 Bố cục
 
 Chương 2 trình bày mô hình (RNN/CNN/attention; Transformer và chưng cất). Chương 3 trình bày dữ liệu, chia tập và nhãn.
 Chương 4 trình bày thiết lập, kết quả trên validation, các ablation, độ bền trước nhiễu và kết quả test. Chương 5 nêu kết luận, hạn chế và việc còn lại.

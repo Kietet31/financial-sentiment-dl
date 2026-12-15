@@ -33,15 +33,18 @@ MATH = re.compile(r"(\$\$.+?\$\$|\$[^$\n]+?\$)", re.S)
 IMG = re.compile(r'src="([^"]+\.png)"')
 
 CSS = """
-body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:auto;padding:1cm;color:#111}
+@page{size:A4;margin:2cm 2cm 2cm 2.5cm}
+body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:auto;color:#111}
+@media screen{body{padding:1cm}}
 h1{font-size:18pt;margin-top:1.2em;page-break-before:always}
 h1:first-of-type{page-break-before:auto}
-h2{font-size:14pt} h3{font-size:12.5pt}
+h2{font-size:14pt} h3{font-size:12.5pt} h1,h2,h3{break-after:avoid}
 table{border-collapse:collapse;margin:.6em 0;font-size:9.5pt;width:100%;page-break-inside:auto}
-th,td{border:1px solid #888;padding:3px 5px;vertical-align:top} th{background:#eee}
+th,td{border:1px solid #888;padding:3px 5px;vertical-align:top} td code,th code{overflow-wrap:anywhere} th{background:#eee}
 tr{page-break-inside:avoid}
 blockquote{border-left:3px solid #aaa;margin:.6em 0;padding:.1em .8em;color:#444;background:#f6f6f6}
-code{font-family:Consolas,monospace;font-size:9.5pt} pre{background:#f3f3f3;padding:6px;overflow:auto}
+code{font-family:Consolas,monospace;font-size:9.5pt} pre{background:#f3f3f3;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+p:has(>img){break-after:avoid}
 img{max-width:100%} .cover{text-align:center;margin-top:5cm;page-break-after:always}
 """
 
