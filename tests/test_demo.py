@@ -42,23 +42,24 @@ class PredictTest(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             demo.build_demo(self.dir, ROOT)
 
-    def test_demo_classifies_and_handles_empty_text(self):
-        fake_checkpoint(self.dir)
-        calls = []
-
-        def loader(*args):
-            calls.append(args[0])
-            return lambda text: ({"bearish": 0.1, "neutral": 0.2, "bullish": 0.7}, text.split())
-
-        app = demo.build_demo(self.dir, ROOT, loader)
+    def test_demo_compares_all_models_and_handles_empty_text(self):
+        fake_checkpoint(self.dir, "E1")
+        fake_checkpoint(self.dir, "E2")
+        probs = {"E1": {"bearish": 0.8, "neutral": 0.1, "bullish": 0.1},
+                 "E2": {"bearish": 0.1, "neutral": 0.2, "bullish": 0.7}}
+        app = demo.build_demo(self.dir, ROOT, lambda e, *_: lambda text: (probs[e], [e, *text.split()]))
         classify = next(f.fn for f in app.fns.values() if getattr(f.fn, "__name__", "") == "classify")
-        self.assertEqual(classify("stock up", "E2"), ({"bearish": 0.1, "neutral": 0.2, "bullish": 0.7}, "stock up"))
-        classify("again", "E2")
-        self.assertEqual(calls, ["E2"])                  # the model is loaded once
-        self.assertEqual(classify("   ", "E2"), (None, ""))
+        summary, *rest = classify("stock up")
+        self.assertIn("TextCNN → bearish, BiLSTM-Attention → bullish", summary)
+        self.assertEqual(rest, [probs["E1"], probs["E2"], "E1 stock up", "E2 stock up"])
+        self.assertEqual(classify("   "), ["", None, None, "", ""])
 
-    def test_model_note_uses_the_stored_test_scores(self):
-        self.assertIn("0,744", demo.model_note("E2", demo.test_scores(ROOT)))
+    def test_agreement_line(self):
+        self.assertIn("Cả 2 mô hình cùng dự đoán: bullish", demo.agreement({"E1": "bullish", "E2": "bullish"}))
+        self.assertEqual(demo.agreement({"E2": "bullish"}), "")
+
+    def test_scores_table_uses_the_stored_test_scores(self):
+        self.assertIn("| BiLSTM-Attention (E2) | 0,744 | 0,561 |", demo.scores_table(["E2"], demo.test_scores(ROOT)))
 
 
 if __name__ == "__main__":
