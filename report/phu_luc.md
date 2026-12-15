@@ -24,6 +24,7 @@ Các quyết định thiết kế, siêu tham số và kết luận do nhóm quy
 | Financial PhraseBank AllAgree | Malo và cộng sự (2014); `takala/financial_phrasebank`, CC BY-NC-SA 3.0 | test ngoài miền (T3) |
 | GloVe 6B 100d | Pennington và cộng sự (2014), Stanford NLP, PDDL | embedding của E1–E4, E13 |
 | `distilbert/distilbert-base-uncased` | Sanh và cộng sự (2019) | E5, E6, E7, E12 |
+| `ProsusAI/finbert` (FinBERT) | Araci (2019) | E8 |
 | `Qwen/Qwen2.5-7B-Instruct` | Qwen Team (2024) | E11, nhãn mềm/cứng |
 | `all-MiniLM-L6-v2` | sentence-transformers | tạo cụm gần trùng |
 | Tiêu đề 2026 | Nhà xuất bản gốc (RSS), GDELT | Văn bản **không** được phân phối lại; repo chỉ lưu ID và nhãn |
@@ -36,8 +37,8 @@ Giấy phép chi tiết và cách ghi nguồn: `data/README.md`. Danh sách tả
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.lock
-python data/download.py                              # tải dữ liệu công khai theo revision ghim
-python -m unittest discover -s tests                 # 140+ test nhỏ
+python data/download.py            # tải dữ liệu công khai theo revision ghim
+python -m unittest discover -s tests  # hơn 200 test nhỏ
 python -m train.run --config configs/E2.yaml --seed 1
 python scripts/plot_curves.py results/E1 results/gpu/E2 --out results/figures
 ```
