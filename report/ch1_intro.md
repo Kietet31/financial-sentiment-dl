@@ -91,6 +91,6 @@ FastAPI/Docker, trực quan attention và phân tích lỗi theo nhóm (`context
 
 ## 1.7 Bố cục
 
-Chương 2 trình bày mô hình (RNN/CNN/attention; Transformer và chưng cất). Chương 3 trình bày dữ liệu, chia tập và nhãn.
+Chương 2 trình bày các mô hình: RNN/CNN và attention (mục 2.1–2.7), Transformer và chưng cất (mục 2.8–2.11). Chương 3 trình bày dữ liệu, chia tập và nhãn.
 Chương 4 trình bày thiết lập, kết quả trên validation, các ablation, độ bền trước nhiễu và kết quả test. Chương 5 nêu kết luận, hạn chế và việc còn lại.
 Phụ lục ghi công cụ AI, nguồn dữ liệu, mô hình tiền huấn luyện và cách tái lập.

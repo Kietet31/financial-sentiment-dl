@@ -95,6 +95,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 - `submission/THANH_VIEN.md`, `submission/LIEN_KET_VA_NGUON.md`: templates for the member/contribution table and for download links, data/model sources and AI tools used (fill in before submitting).
 - `scripts/make_submission.py`, `tests/test_make_submission.py`: build `Nhom??_TenDeTai_HoTen_MaSV.zip` from git-tracked files only; refuses `.env`, `data/raw`, checkpoints, ONNX.
 - `report/ch1_intro.md`, `ch4_results.md`, `ch5_conclusion.md`, `phu_luc.md`: midterm draft chapters (validation results only; places marked **[CẬP NHẬT]** change after TV3's clean reruns). `phu_luc.md` holds the AI-tool disclosure, sources and reproduction steps.
+- `report/tom_tat.md`, `report/tai_lieu_tham_khao.md`: abstract, and the one reference list for all chapters (a test checks that every entry is cited and every citation is listed).
 - `scripts/draw_architecture.py`: draws the six architecture diagrams in `report/figures/` (pipeline, code, TextCNN, BiLSTM-Attention, DistilBERT, distillation).
 - `scripts/build_report.py`, `tests/test_build_report.py`: merge all `report/*.md` into `submission/build/BaoCao_cuoiky.html` and `.pdf` (`--stage midterm` gives `BaoCao_giuaky`; `--note` adds a status line to the cover) (Edge/Chrome headless; MathJax from CDN, needs internet). `submission/build/` is gitignored; pass it to `make_submission.py --extra`.
 - `scripts/plot_curves.py`, `tests/test_plot_curves.py`: loss and validation Macro-F1 per epoch from `run.json` history; figures in `results/figures/curves_<E>.png`.

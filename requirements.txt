@@ -10,6 +10,10 @@ scipy>=1.11
 pyyaml>=6.0
 matplotlib>=3.8
 
+# Report PDF (scripts/build_report.py)
+markdown>=3.6
+pypdf>=5.0
+
 # Duplicate clustering (RQ1)
 datasketch>=1.6
 sentence-transformers>=3.0

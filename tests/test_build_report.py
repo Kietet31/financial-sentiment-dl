@@ -1,5 +1,6 @@
 """Tests for scripts/build_report.py: formulas survive Markdown, every chapter file exists."""
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -34,6 +35,25 @@ class ChaptersTest(unittest.TestCase):
     def test_all_chapter_files_exist(self):
         for c in br.CHAPTERS:
             self.assertTrue((br.ROOT / "report" / c).exists(), c)
+
+
+class ContentsTest(unittest.TestCase):
+    def test_headings_get_ids_and_pages(self):
+        body, headings = br.number_headings("<h1>A</h1><p>x</p><h2>B <code>E5</code></h2><h3>C</h3>")
+        self.assertEqual(headings, [("sec0", 1, "A"), ("sec1", 2, "B <code>E5</code>")])
+        self.assertIn('<h2 id="sec1">', body)
+        toc = br.contents(headings, {"sec1": 7})
+        self.assertIn('href="#sec1"><span>B <code>E5</code></span><i></i><b>7</b>', toc)
+
+
+class ReferencesTest(unittest.TestCase):
+    def test_references_and_citations_match(self):
+        read = lambda name: (br.ROOT / "report" / name).read_text(encoding="utf-8")  # noqa: E731
+        listed = set(re.findall(r"^- (?:(Qwen) Team|([^\W\d_]+),).*?\((\d{4})\)", read("tai_lieu_tham_khao.md"), re.M))
+        listed = {(a or b, year) for a, b, year in listed}
+        text = "\n".join(read(c) for c in br.CHAPTERS if c != "tai_lieu_tham_khao.md")
+        name = r"([A-Z][A-Za-z]+)(?: Team| và cộng sự| và [A-Z][a-z]+)?(?:, | \()((?:19|20)\d{2})\b"
+        self.assertEqual(listed, set(re.findall(name, text)))
 
 
 class CoverTest(unittest.TestCase):

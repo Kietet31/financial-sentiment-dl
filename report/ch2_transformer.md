@@ -1,5 +1,3 @@
-# Chương 2 (phần Transformer & Chưng cất) — Mô hình Transformer và chưng cất tri thức từ LLM cho phân loại tiêu đề tài chính
-
 > Phần này nối tiếp mục 2.1–2.7 về RNN/CNN và attention.
 > Mọi số liệu thực nghiệm trong chương này là kết quả trên tập **validation** (`1.791` mẫu của `data/splits/cluster_split.jsonl`), **không phải** kết quả trên tập test; ba tập test chỉ được đánh giá đúng một lần ở tuần 6 (`AGENTS.md` quy tắc 1).
 
@@ -17,7 +15,7 @@ $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_
 
 Trong đó ma trận mặt nạ $M$ gán $0$ cho các token thật và $-\infty$ cho các vị trí đệm `<pad>`. Khác với BiLSTM phải truyền trạng thái tuần tự qua $n$ bước thời gian, self-attention nối trực tiếp mọi cặp token $(i, j)$ trong câu chỉ bằng một phép nhân ma trận có đường đi độ dài $O(1)$. Nhờ vậy, các cấu trúc đảo chiều hoặc phụ thuộc xa trong tiêu đề tài chính — ví dụ mối liên hệ giữa cụm từ chỉ chủ thể ở đầu câu và mệnh đề điều kiện *"despite beating Q3 EPS estimates"* ở cuối câu — được mô hình hóa đồng thời trên nhiều không gian con qua $h = 12$ đầu chú ý (multi-head attention).
 
-**DistilBERT (Sanh và cộng sự, 2019).** Để phù hợp với ngân sách tính toán GPU T4 và yêu cầu suy luận độ trễ thấp trên CPU (xuất ONNX ở tuần 7), dự án sử dụng `distilbert-base-uncased` làm mô hình học trò (student) trung tâm của RQ3. DistilBERT được chưng cất từ `bert-base-uncased` (12 tầng, ~110 triệu tham số) xuống còn **6 tầng Transformer encoder** ($d = 768$, $h = 12$, tầng FFN trung gian $3.072$ chiều, hàm kích hoạt GELU), giữ lại ~97% năng lực biểu diễn ngôn ngữ của BERT nhưng giảm 40% số tham số và tăng tốc độ suy luận ~60%. Trên đỉnh vector ẩn của token `[CLS]` ở tầng thứ 6 ($h_{\text{[CLS]}} \in \mathbb{R}^{768}$), tầng phân loại của `AutoModelForSequenceClassification` áp dụng:
+**DistilBERT (Sanh và cộng sự, 2019).** Để phù hợp với ngân sách tính toán GPU T4 và yêu cầu suy luận độ trễ thấp trên CPU (xuất ONNX ở tuần 7), dự án sử dụng `distilbert-base-uncased` làm mô hình học trò (student) trung tâm của RQ3. DistilBERT được chưng cất từ `bert-base-uncased` (Devlin và cộng sự, 2019; 12 tầng, ~110 triệu tham số) xuống còn **6 tầng Transformer encoder** ($d = 768$, $h = 12$, tầng FFN trung gian $3.072$ chiều, hàm kích hoạt GELU), giữ lại ~97% năng lực biểu diễn ngôn ngữ của BERT nhưng giảm 40% số tham số và tăng tốc độ suy luận ~60%. Trên đỉnh vector ẩn của token `[CLS]` ở tầng thứ 6 ($h_{\text{[CLS]}} \in \mathbb{R}^{768}$), tầng phân loại của `AutoModelForSequenceClassification` áp dụng:
 
 $$z = W_{\text{cls}}\,\mathrm{Dropout}\!\Big(\mathrm{ReLU}\big(W_{\text{pre}}\, h_{\text{[CLS]}} + b_{\text{pre}}\big)\Big) + b_{\text{cls}}, \qquad W_{\text{pre}} \in \mathbb{R}^{768 \times 768},\ W_{\text{cls}} \in \mathbb{R}^{3 \times 768}.$$
 
@@ -41,7 +39,7 @@ Một câu hỏi nền tảng khi áp dụng Transformer tiền huấn luyện c
 | Đầu phân loại (`pre_classifier` + `classifier`) | Huấn luyện (`requires_grad = True`) | Huấn luyện (`requires_grad = True`) |
 | Số tham số huấn luyện / Tổng tham số | **$66.955.779 / 66.955.779$ (`100,00%`)** | **$592.899 / 66.955.779$ (`0,89%`)** |
 | Số tham số đóng băng | $0$ (`0,00%`) | $66.362.880$ (`99,11%`) |
-| Siêu tham số chung | Weighted CE (trọng số lớp tính chỉ trên train FNS), AdamW ($\text{lr} = 2\times 10^{-5}$, $\mathrm{weight\_decay} = 0{,}01$), linear warmup 10% + linear decay, batch 32, tối đa 4 epoch, dropout 0,3, FP16 AMP, early stopping theo `val_macro_f1` | Giữ nguyên 100% như `E5` |
+| Siêu tham số chung | Weighted CE (trọng số lớp tính chỉ trên train FNS), AdamW (Loshchilov và Hutter, 2019; $\text{lr} = 2\times 10^{-5}$, $\mathrm{weight\_decay} = 0{,}01$), linear warmup 10% + linear decay, batch 32, tối đa 4 epoch, dropout 0,3, FP16 AMP, early stopping theo `val_macro_f1` | Giữ nguyên 100% như `E5` |
 
 Ở `E7`, chỉ có $592.899$ tham số của hai tầng tuyến tính `pre_classifier` ($768 \times 768 + 768 = 590.592$) và `classifier` ($768 \times 3 + 3 = 2.307$) được cập nhật (`models/transformer.py`, `results/E7/seed1/run.json`).
 
@@ -101,14 +99,3 @@ Nguồn: E5: `results/E5/seed{1,2,3}/run.json`; E7: `results/E7/seed{1,2,3}/run.
 2. **Ảnh hưởng của nhiệt độ $T$ và hệ số trộn $\alpha$ trong dò lưới `E6` (`results/E6/grid.md`):** Trong $1.409$ tiêu đề GDELT `train_unlabeled` được chấm bằng prompt `P2`, có tới $1.186/1.409$ ($84{,}17\%$) tiêu đề có nhãn cứng `argmax` là `neutral` (`results/llm_soft_labels/p2_soft_labels.jsonl`). Ở nhiệt độ $T = 1$, trung bình entropy của phân phối mục tiêu chỉ đạt $0{,}0735\text{ nats}$, nhưng khi nâng nhiệt độ lên $T = 2$ và $T = 4$, entropy trung bình tăng lên $0{,}3654\text{ nats}$ và $0{,}7416\text{ nats}$. Kết quả dò lưới 9 tổ hợp trên `seed = 1` cho thấy $T^* = 2{,}0,\ \alpha^* = 0{,}7$ đạt Macro-F1 validation cao nhất (`0,8072`), trong khi việc làm phẳng quá mức ở $T = 4{,}0,\ \alpha = 0{,}7$ làm giảm Macro-F1 xuống `0,7947`. Vì cặp $(T^*, \alpha^*)$ được chọn trực tiếp từ 9 cấu hình trên `seed = 1`, kết quả của `seed = 1` (`0,8072`) mang độ lạc quan chọn mẫu (*selection optimism*); trung bình không thiên lệch trên hai seed độc lập còn lại (`seed 2 = 0,8098`, `seed 3 = 0,7983`) là **$0{,}8041 \pm 0{,}0081$**.
 3. **So sánh thận trọng giữa `E5`, `E12` và `E6` trên tập Validation:** Cả `E12` ($0{,}8089 \pm 0{,}0080$, chênh $+0{,}59\text{ pp}$ so với `E5`) và `E6` ($0{,}8051 \pm 0{,}0060$ trên cả 3 seeds; $0{,}8041 \pm 0{,}0081$ trên 2 seed ngoài selection) đều đạt trung bình Macro-F1 trên validation nhỉnh hơn nhẹ so với `E5` ($0{,}8030 \pm 0{,}0054$), chủ yếu nhờ cải thiện F1 ở lớp `bullish` (`0,7851` ở `E5` $\to$ `0,7943` ở `E12` và `0,7964` ở `E6`). Tuy nhiên, mức chênh lệch trung bình giữa `E12`, `E6` và `E5` trên tập validation trong miền (Twitter FNS) là tương đối nhỏ (dưới $0{,}6$ điểm phần trăm, nằm trong phạm vi dao động giữa các seed và khoảng tin cậy 95% của paired bootstrap giữa từng cặp seed hầu hết vẫn chứa 0; chỉ riêng `E12` seed 2 vượt `E5` seed 2 với CI 95% `[+0,00002; +0,0241]`).
 4. **Giới hạn suy diễn:** Mọi con số ở trên chỉ phản ánh hiệu năng trên tập **validation trong miền (Twitter FNS)**; không được dùng kết quả validation trong miền để kết luận mô hình nào tổng quát hóa ngoài phân phối tốt hơn. Đánh giá khả năng tổng quát hóa ngoài phân phối (RQ3) trên tập test tiêu đề báo chí 2026 (`300` câu gold do người gán) và Financial PhraseBank sẽ chỉ được thực hiện đúng một lần ở tuần 6.
-
----
-
-## Tài liệu tham khảo (phần Transformer & Chưng cất)
-
-- Araci, D. (2019). FinBERT: Financial sentiment analysis with pre-trained language models. *arXiv:1908.10063*.
-- Devlin, J., Chang, M.-W., Lee, K., Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. *NAACL-HLT*.
-- Hinton, G., Vinyals, O., Dean, J. (2015). Distilling the knowledge in a neural network. *NIPS Deep Learning and Representation Learning Workshop*.
-- Qwen Team (2024). Qwen2.5 Technical Report. *arXiv:2412.15115*.
-- Sanh, V., Debut, L., Chaumond, J., Wolf, T. (2019). DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter. *NeurIPS EMC² Workshop (arXiv:1910.01108)*.
-- Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., Polosukhin, I. (2017). Attention is all you need. *NeurIPS*.
