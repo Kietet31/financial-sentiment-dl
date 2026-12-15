@@ -1,0 +1,54 @@
+{
+  "commit": "b8b6854f24a703257b6ea5d22b7122d0c6929dc3",
+  "working_tree_dirty": false,
+  "config": {
+    "experiment": "E0",
+    "rq": "reference",
+    "data": {
+      "split_file": "data/splits/cluster_split.jsonl",
+      "split_sha256": "8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa"
+    },
+    "model": {
+      "name": "tfidf_lr",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "C": 1.0
+    },
+    "seeds": [
+      1
+    ]
+  },
+  "seed": 1,
+  "python": "3.11.9",
+  "libraries": {
+    "torch": "2.15.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pyyaml": "6.0.4"
+  },
+  "gpu": null,
+  "started_at_utc": "2026-12-12T14:54:18.237972+00:00",
+  "finished_at_utc": "2026-12-12T14:54:19.230565+00:00",
+  "elapsed_seconds": 0.993,
+  "label_order": [
+    "bearish",
+    "neutral",
+    "bullish"
+  ],
+  "prediction_sha256": {
+    "preds_T1.jsonl": "a7b3c794558856c3ef49d710754fe16c56c9bbf1c23ecb236c939e4ea5cdd9f4",
+    "preds_T2.jsonl": "c37fe08ed6081d0c2141a91d138be440a0847f95cb334124077ee4ec5d87949c",
+    "preds_T3.jsonl": "3670559c5d83846c780e8e85f15dbdde741d3da37a6798022a909a885c53dff3"
+  },
+  "source_sha256": {
+    "data/splits/cluster_split.jsonl": "8c2c35ea789acf5b2bd9c74c5e59fa0df325034422be42ae7b47f2e8c9c46aaa",
+    "data/raw/fns/train.jsonl": "52158609a11e71afd3dab4cd292773bd3397a9e7890c9354fb5b16cebf7acde0",
+    "data/raw/fns/validation.jsonl": "a8cb54b82b1a01c767cdc9b63c697483360fe43ab37cc90c68cb90169af4484a",
+    "labeling/gold_final.csv": "637c98279cd30ff88acf2d2d19eadf543e5ca98ac3b01c987156f4901a3b3510",
+    "data/raw/headlines_2026/headlines.jsonl": "28bd2f3d6c2622fb10a7b3d83399996aee1ca4e83e62efe2669e99fd4d9e988f",
+    "data/raw/phrasebank/allagree.jsonl": "6eaede7aa7f0c6b42b5fbbca64a6fc7e73a450261a487f31143643eaa0def7d8"
+  }
+}
