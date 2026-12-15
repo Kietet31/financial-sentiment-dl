@@ -267,6 +267,10 @@ của cả ba seed loại trừ 0. McNemar từng seed ở `results/test/test_re
 | E2 (T1 − T2) | +0,2134 [+0,1462; +0,2819] | +0,1824 [+0,1125; +0,2517] | +0,1533 [+0,0882; +0,2220] | **Có** |
 | E5 (T1 − T2) | +0,1949 [+0,1352; +0,2620] | +0,1993 [+0,1352; +0,2693] | +0,1872 [+0,1278; +0,2578] | **Có** |
 
+![Chênh lệch Macro-F1 và CI 95%](figures/test_ci.png)
+
+*Hình 4.1. Mười sáu so sánh định trước trên test, mỗi vạch là CI 95% của một seed. Hiệu T1 − T2 trong bảng được vẽ ngược dấu (T2 − T1) để mức giảm nằm bên trái. Hai khung dùng hai thang đo khác nhau.*
+
 **RQ2 — kiến trúc (T1):**
 
 - **GloVe: không đạt tiêu chí ba seed.** Bỏ GloVe (E4) vẫn giảm trung bình 0,038 và CI dưới 0 ở seed 2 và 3, nhưng CI của seed 1 chứa 0. Trên validation cả ba seed đều đạt; kết luận chính thức theo test là **chưa xác nhận**, dù chiều giảm giống nhau ở cả ba seed.
