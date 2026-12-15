@@ -52,7 +52,7 @@ class ReferencesTest(unittest.TestCase):
         listed = set(re.findall(r"^- (?:(Qwen) Team|([^\W\d_]+),).*?\((\d{4})\)", read("tai_lieu_tham_khao.md"), re.M))
         listed = {(a or b, year) for a, b, year in listed}
         text = "\n".join(read(c) for c in br.CHAPTERS if c != "tai_lieu_tham_khao.md")
-        name = r"([A-Z][A-Za-z]+)(?: Team| và cộng sự| và [A-Z][a-z]+)?(?:, | \()((?:19|20)\d{2})\b"
+        name = r"([A-Z][A-Za-z]+)(?: Team| và cộng sự| và [A-Z][A-Za-z]+)?(?:, | \()((?:19|20)\d{2})\b"
         self.assertEqual(listed, set(re.findall(name, text)))
 
 

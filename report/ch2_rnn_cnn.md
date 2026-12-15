@@ -94,7 +94,7 @@ s = \sum_{t \le n} a_t\, h_t .
 $$
 
 $a_t \ge 0$, $\sum_t a_t = 1$: mô hình tự học **từ nào quan trọng** cho nhãn. Trọng số $a_t$ được lưu lại
-(`last_attention`), nhưng báo cáo không trực quan hóa chúng (đã cắt, mục 1.6). Lưu ý: trọng số attention cao **không** chứng minh từ đó là nguyên nhân
+(`last_attention`), nhưng báo cáo không trực quan hóa chúng (đã cắt, mục 1.7). Lưu ý: trọng số attention cao **không** chứng minh từ đó là nguyên nhân
 của dự đoán (Jain và Wallace, 2019).
 
 ![Kiến trúc BiLSTM-Attention](figures/bilstm_attention.png)
