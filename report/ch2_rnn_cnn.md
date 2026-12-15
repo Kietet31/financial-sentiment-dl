@@ -1,7 +1,7 @@
 # Chương 2 (phần RNN/CNN) — Mô hình CNN, RNN và attention cho phân loại tiêu đề tài chính
 
 > **Bản nháp (TV2, 23/11/2026).** Phần Transformer và chưng cất do TV3 viết (`report/ch2_transformer.md`).
-> Số liệu ở mục 2.7 là **validation**, không phải test; kết quả cuối của RQ2 lấy từ test ở tuần 6.
+> Số liệu ở mục 2.7 là **validation**, không phải test; kết quả cuối của RQ2 lấy từ test (mục 4.8).
 > Đánh dấu `[HÌNH]` là chỗ cần vẽ hình khi ghép báo cáo.
 
 Bài toán: cho một câu ngắn (tweet hoặc tiêu đề tin tài chính), dự đoán một trong ba nhãn
@@ -159,7 +159,7 @@ Nhận xét tạm (chi tiết và CI từng seed: `results/rq2_validation.md`):
   Không có GloVe, BiLSTM gần như chỉ ngang TF-IDF + LR.
 - **Attention, focal loss và lựa chọn CNN/LSTM chưa cho khác biệt rõ:** chênh lệch ≤ 0,005, nhỏ hơn dao động giữa
   các seed, CI chứa 0. Với câu ngắn như tweet, cách gộp vector câu ít quan trọng hơn chất lượng biểu diễn từ.
-- Kết luận chính thức chỉ rút ra từ test ở tuần 6.
+- Kết luận chính thức lấy từ test (mục 4.8): không yếu tố nào, kể cả GloVe, đạt tiêu chí CI cả ba seed loại trừ 0.
 
 ## Tài liệu tham khảo
 
