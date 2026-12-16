@@ -92,13 +92,14 @@ class ExportOnnxTests(unittest.TestCase):
         self.assertTrue(bench_path.is_file(), f"Missing {bench_path}")
         bench = json.loads(bench_path.read_text(encoding="utf-8"))
         self.assertEqual(bench["split_evaluated"], "validation")
+        self.assertFalse(bench["working_tree_dirty"])
         self.assertEqual(
             bench["validation_macro_f1"],
-            {"pytorch_fp32": 0.7975, "onnx_fp32": 0.7975, "onnx_int8": 0.7957},
+            {"pytorch_fp32": 0.7968, "onnx_fp32": 0.7968, "onnx_int8": 0.7986},
         )
         self.assertTrue(bench["parity"]["onnx_fp32_vs_pytorch"]["passed"])
         self.assertFalse(bench["parity"]["onnx_int8_vs_pytorch"]["passed"])
-        self.assertEqual(bench["parity"]["onnx_int8_vs_pytorch"]["argmax_agreement"], 0.948632)
+        self.assertEqual(bench["parity"]["onnx_int8_vs_pytorch"]["argmax_agreement"], 0.94919)
         self.assertEqual(bench["cpu_latency_ms"]["onnx_fp32"]["num_samples"], 200)
         self.assertEqual(bench["cpu_latency_ms"]["onnx_int8"]["warmup"], 20)
 
