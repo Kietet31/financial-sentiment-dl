@@ -89,8 +89,8 @@ Chi tiết theo lịch bù (S3, đến Thứ Sáu 04/12): phân xử, khóa gold
 
 - [ ] ~~TV1: phân tích lỗi theo nhóm~~ — **cắt 14/12** (`context/decisions.md`)
 - [ ] ~~TV2: trực quan attention; FastAPI + Dockerfile~~ — **cắt 14/12** (`context/decisions.md`)
-- [ ] TV3: xuất ONNX, đo latency CPU — **bắt buộc nộp.** Đã có `results/onnx/E5_seed1_benchmark.json` nhưng chạy khi cây có thay đổi → chạy lại từ commit sạch
-- [x] TV2 (nhận từ TV3 15/12): demo Gradio — `app/demo.py`, `inference/predict.py`; đã chạy thử với E1, E2 thật; E5, E8 chờ checkpoint của TV3
+- [x] TV3: xuất ONNX, đo latency CPU — **bắt buộc nộp.** Đo lại từ commit sạch `090b0e7` (PR #58, 16/12): FP32 đạt kiểm tra khớp, INT8 chưa đạt (0,9492 < 0,98)
+- [x] TV2 (nhận từ TV3 15/12): demo Gradio — `app/demo.py`, `inference/predict.py`; chạy đủ E1, E2, E5, E8 (checkpoint seed 1 khớp SHA-256)
 
 ## Tuần 8 (10–16/12)
 

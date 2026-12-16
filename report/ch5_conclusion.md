@@ -23,7 +23,7 @@ khác biệt được giữ nguyên, không bỏ đi.
 ## 5.2 Hạn chế
 
 1. Số validation đã dùng để chọn epoch và $(T, \alpha)$ nên có thể lạc quan; kết luận RQ2, RQ3 lấy theo test.
-2. ONNX INT8 chưa đạt kiểm tra khớp (0,9486 < 0,98) và mới đo một lần trên một seed. FastAPI/Docker, trực quan attention và
+2. ONNX INT8 chưa đạt kiểm tra khớp (0,9492 < 0,98); độ trễ mới đo một lần trên một seed và một CPU. FastAPI/Docker, trực quan attention và
    phân tích lỗi theo nhóm đã cắt ngày 14/12 vì thiếu thời gian.
 3. Chỉ ba seed; dao động giữa seed (đặc biệt E2 trên GPU, 0,017) lớn hơn nhiều khác biệt cần phát hiện.
 4. Nhãn vàng 2026 có kappa 0,51 trước phân xử (dưới mục tiêu 0,6). Một phần nhãn vàng đến từ bộ nhãn chung do nhóm duyệt mà
@@ -36,7 +36,6 @@ khác biệt được giữ nguyên, không bỏ đi.
 
 | Việc | Ai |
 | --- | --- |
-| Đo lại ONNX từ commit sạch | TV3 |
 | Cấp link checkpoint (Drive/HF) cho giảng viên | TV2, TV3 |
 | Chạy lại từ README trên máy sạch | TV2 |
 | Điền bảng thành viên, slide, dựng gói nộp | Cả nhóm, TV1 |

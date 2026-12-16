@@ -173,11 +173,14 @@ loss train, loss validation, Macro-F1, thời gian) ở `results/training_log.xl
 | E8 FinBERT | Colab T4 | ~168 giây | 109,48 triệu tham số |
 | E11 + nhãn mềm | Colab T4 | ~10,5 phút để chấm 1.409 tiêu đề | Qwen2.5-7B 4-bit |
 
-**ONNX (E5, seed 1, một lần đo ngày 02/12, `results/onnx/E5_seed1_benchmark.json`):** bản FP32 qua kiểm tra khớp với PyTorch, 33,92 ms
-so với 61,42 ms của PyTorch; bản INT8 nhanh hơn (13,69 ms) nhưng độ đồng thuận argmax chỉ 0,9486, dưới ngưỡng 0,98, nên **không đạt**.
-Đây là một lần đo trên một seed, chưa lặp lại, và chạy khi cây làm việc có thay đổi (`working_tree_dirty: true`); cần đo lại từ commit sạch.
-Demo Gradio (`app/demo.py`) chạy trên CPU, nhận một tiêu đề tiếng Anh và so sánh cạnh nhau xác suất ba lớp từ checkpoint seed 1 của TextCNN và BiLSTM-Attention
-(thêm DistilBERT, FinBERT khi có checkpoint); chỉ nạp checkpoint khớp SHA-256 với mô hình đã chấm test. FastAPI + Docker: **đã cắt** ngày 14/12 (`context/decisions.md`).
+**ONNX (E5, seed 1, đo lại ngày 16/12 từ commit sạch `090b0e7`, `results/onnx/E5_seed1_benchmark.json`):** đo trên CPU laptop
+Intel Core i3-7020U, 1 luồng, batch 1, 20 lần khởi động và 200 tiêu đề validation. Bản FP32 qua kiểm tra khớp với PyTorch
+(độ đồng thuận argmax 1,0; sai lệch logit tối đa 1,8·10⁻⁵; Macro-F1 validation 0,7968, bằng PyTorch), trung vị 86,94 ms so với 157,58 ms của PyTorch
+(nhanh gấp ~1,81 lần). Bản INT8 nhỏ hơn (64 MB so với 255 MB) và nhanh hơn (71,39 ms) nhưng độ đồng thuận argmax chỉ 0,9492, dưới ngưỡng 0,98,
+nên **không đạt**; định dạng khuyến nghị vẫn là ONNX FP32. Độ trễ dao động lớn trên máy này (p95 gần gấp đôi trung vị), nên chỉ so sánh tương đối
+giữa ba định dạng trong cùng lần đo; số ms tuyệt đối phụ thuộc CPU. Lần đo cũ ngày 02/12 (cây làm việc có thay đổi) đã được thay thế.
+Demo Gradio (`app/demo.py`) chạy trên CPU, nhận một tiêu đề tiếng Anh và so sánh cạnh nhau xác suất ba lớp từ checkpoint seed 1 của TextCNN, BiLSTM-Attention,
+DistilBERT và FinBERT; chỉ nạp checkpoint khớp SHA-256 với mô hình đã chấm test. FastAPI + Docker: **đã cắt** ngày 14/12 (`context/decisions.md`).
 
 ## 4.7 Độ bền trước nhiễu (robustness, validation)
 
@@ -297,7 +300,7 @@ trên T3 (0,8942), nhưng không loại trừ được khả năng Qwen đã g�
 ## 4.10 Hạn chế của kết quả
 
 1. **T2 chỉ có 300 tiêu đề**, CI rộng: mức chênh nhỏ giữa E5, E6, E8, E12 có thể không phát hiện được. "Chưa thấy khác biệt" không có nghĩa là bằng nhau.
-2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9486 < 0,98)**; bản đo hiện có là một lần, một seed, cây làm việc có thay đổi.
+2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9492 < 0,98)**; độ trễ là một lần đo, một seed, trên một CPU laptop.
 3. **Điểm GPU và CPU lệch ~0,007**, cùng cỡ với một số hiệu ứng đang xét; chỉ so sánh trong cùng loại thiết bị.
 4. **Ba seed** là ít; độ lệch chuẩn của E2 trên GPU (0,017) lớn hơn nhiều khác biệt giữa E1, E2, E3, E13.
 5. **Kappa nhãn 2026 là 0,51**, dưới mục tiêu 0,6; xem chương 3 về nguồn gốc nhãn vàng và cách phân xử.
