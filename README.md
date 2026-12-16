@@ -1,5 +1,7 @@
 # Phân tích cảm xúc tiêu đề tin tài chính có kiểm soát rò rỉ dữ liệu
 
+> **Personal Repository Notice:** This is an independently maintained personal copy of the collaborative academic group project at [thienandinh29/financial-sentiment-dl](https://github.com/thienandinh29/financial-sentiment-dl) (Group 3, Deep Learning final project: End-to-end Financial Sentiment Analysis with data-leakage control, RNN/CNN, Transformer models, LLM Knowledge Distillation, Robustness Evaluation, and ONNX CPU Optimization). All original Git commit history, code, results, and contributor authorship are preserved. No open-source license has been assigned by the original group yet; keep private until grading and group permissions are finalized.
+
 Đồ án cuối kỳ môn Học sâu. Phân loại tiêu đề tin tài chính tiếng Anh thành
 bearish / neutral / bullish bằng PyTorch, tập trung vào **đo đúng**: chia tập theo
 cụm tin gần trùng, kiểm định ngoài phân phối trên tin 2026 do nhóm gán nhãn, và kết
@@ -88,10 +90,9 @@ Chạy trên CPU. Cần ít nhất một checkpoint đã tải (link ở `submis
 `checkpoints/<E>/seed1/best.pt` với `<E>` là E1, E2, E5 hoặc E8; demo so sánh cạnh nhau mọi mô hình có file và từ chối file
 không khớp SHA-256 của mô hình đã chấm test. E5 và E8 cần mạng ở lần chạy đầu để tải tokenizer và file cấu hình (dưới 1 MB mỗi mô hình).
 
-## Trạng thái (15/12/2026)
+## Trạng thái (17/12/2026)
 
-Đã có: E0–E13 trên validation, kết quả ba tập test (`results/test/test_results.md`), robustness, báo cáo (`report/`), demo.
-Chưa xong: đo lại ONNX từ commit sạch (INT8 chưa đạt kiểm tra khớp).
+Đã có: E0–E13 trên validation, kết quả ba tập test (`results/test/test_results.md`), robustness (`results/robustness/`), ONNX FP32/INT8 từ commit sạch (`results/onnx/E5_seed1_benchmark.json`: FP32 đạt kiểm tra khớp, INT8 chưa đạt ngưỡng đồng thuận 0,98 nên khuyến nghị `onnx_fp32`), báo cáo (`report/`), demo Gradio (`app/demo.py`).
 
 ## Dữ liệu
 
@@ -104,13 +105,17 @@ Chưa xong: đo lại ONNX từ commit sạch (INT8 chưa đạt kiểm tra kh�
 
 Văn bản tiêu đề 2026 thuộc các nhà xuất bản và **không được commit** vào repo.
 
-## Nhóm
+## Nhóm & Ghi nhận đóng góp (Contributors & Attribution)
 
-| Thành viên | Vai trò |
-| --- | --- |
-| Hồ Gia Bảo (3123580003), TV1 | Dữ liệu, chống rò rỉ, thống kê; RQ1 |
-| Đinh Vũ Thiên Ân (3123580002), TV2, nhóm trưởng | RNN/CNN, vòng huấn luyện chung; RQ2 |
-| Nguyễn Quốc Kiệt (3123580019), TV3 | Transformer, LLM, demo; RQ3 |
+Dự án gốc: [https://github.com/thienandinh29/financial-sentiment-dl](https://github.com/thienandinh29/financial-sentiment-dl) (đóng góp nhóm thống nhất: 33,33% mỗi thành viên; chi tiết tại [submission/THANH_VIEN.md](submission/THANH_VIEN.md)).
+
+| Thành viên | GitHub | Vai trò | Đóng góp chính |
+| --- | --- | --- | --- |
+| Hồ Gia Bảo (3123580003) | `sbltsora11` | TV1: dữ liệu, chống rò rỉ, thống kê; RQ1 | Tải và EDA dữ liệu; cụm gần trùng và split cố định (SHA-256); E0; bootstrap, McNemar, mô phỏng mức chênh; E10 manifest; hướng dẫn gán nhãn, kappa, phân xử, khóa gold; công cụ chấm test; chương 3 |
+| Đinh Vũ Thiên Ân (3123580002), nhóm trưởng | `ThienAnDinh29` | TV2: RNN/CNN, vòng huấn luyện chung; RQ2 | Tokenizer, GloVe; vòng huấn luyện chung (`train/`); E1–E4, E13; E9, E10 cho BiLSTM trên Colab T4; gán tay 300 tiêu đề test 2026 (188 nhãn vàng + 112 nhãn người thứ hai để tính kappa); script dự đoán test; demo Gradio so sánh bốn mô hình; chương 2 (RNN/CNN) |
+| Nguyễn Quốc Kiệt (3123580019) | `kietet31` | TV3: Transformer, LLM; RQ3 | Colab smoke test; prompt P1–P3, E11; E5, E7, E12, E6 (chưng cất); nhãn mềm Qwen; E8, E9_E5, E10_E5; robustness trên validation cho E5–E8, E12 (3 seed) và so sánh ghép cặp E5–E2, E8–E5; kiểm chứng 15 checkpoint và tạo 45 tệp dự đoán giai đoạn A tập test (E5–E8, E12, E11); xuất ONNX và đo latency CPU từ commit sạch; lưu checkpoint Transformer; chương 2 (Transformer) |
+
+Giấy phép mã nguồn: chưa gán giấy phép mã nguồn mở (bảo lưu quyền tác giả của ba thành viên nhóm gốc).
 
 ## Quy tắc làm việc
 
