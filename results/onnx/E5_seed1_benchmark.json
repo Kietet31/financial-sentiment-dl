@@ -1,6 +1,6 @@
 {
-  "commit": "0f4f290ac75f857e4428400c8ba96830193ab2dd",
-  "working_tree_dirty": true,
+  "commit": "090b0e7294cb24371c8b94dee30813d889476e8c",
+  "working_tree_dirty": false,
   "config": {
     "experiment": "E5",
     "rq": "RQ3",
@@ -39,20 +39,20 @@
     ]
   },
   "seed": 1,
-  "python": "3.13.16",
+  "python": "3.12.1",
   "libraries": {
-    "torch": "2.14.1+cu130",
+    "torch": "2.14.1",
     "numpy": "2.4.6",
-    "scikit-learn": "1.6.1",
-    "pyyaml": "6.0.3",
-    "transformers": "5.22.1",
+    "scikit-learn": "1.10.0",
+    "pyyaml": "6.0.2",
+    "transformers": "5.27.1",
     "onnx": "1.23.2",
     "onnxruntime": "1.32.0"
   },
-  "gpu": "NVIDIA L4",
-  "started_at_utc": "2026-12-02T12:54:37.377015+00:00",
-  "finished_at_utc": "2026-12-02T12:59:00.212385+00:00",
-  "elapsed_seconds": 262.835,
+  "gpu": null,
+  "started_at_utc": "2026-12-16T15:26:51.188963+00:00",
+  "finished_at_utc": "2026-12-16T15:41:14.620095+00:00",
+  "elapsed_seconds": 863.431,
   "split_evaluated": "validation",
   "label_order": [
     "bearish",
@@ -69,15 +69,15 @@
     "frozen_params": 0
   },
   "artifacts": {
-    "onnx_fp32_path": "checkpoints/onnx/E5/seed1/model_fp32.onnx",
-    "onnx_fp32_size_mb": 0.06,
-    "onnx_int8_path": "checkpoints/onnx/E5/seed1/model_int8.onnx",
+    "onnx_fp32_path": "checkpoints\\onnx\\E5\\seed1\\model_fp32.onnx",
+    "onnx_fp32_size_mb": 255.479,
+    "onnx_int8_path": "checkpoints\\onnx\\E5\\seed1\\model_int8.onnx",
     "onnx_int8_size_mb": 64.112
   },
   "validation_macro_f1": {
-    "pytorch_fp32": 0.7975,
-    "onnx_fp32": 0.7975,
-    "onnx_int8": 0.7957
+    "pytorch_fp32": 0.7968,
+    "onnx_fp32": 0.7968,
+    "onnx_int8": 0.7986
   },
   "parity": {
     "onnx_fp32_vs_pytorch": {
@@ -85,9 +85,9 @@
       "atol_logits": 0.001,
       "atol_probs": 0.001,
       "min_argmax_agreement": 0.995,
-      "max_abs_logit_diff": 2.289e-05,
-      "mean_abs_logit_diff": 9.8e-07,
-      "max_abs_prob_diff": 6.07e-06,
+      "max_abs_logit_diff": 1.83e-05,
+      "mean_abs_logit_diff": 1.27e-06,
+      "max_abs_prob_diff": 6.85e-06,
       "argmax_agreement": 1.0,
       "passed": true
     },
@@ -96,40 +96,41 @@
       "atol_logits": 0.25,
       "atol_probs": 0.1,
       "min_argmax_agreement": 0.98,
-      "max_abs_logit_diff": 2.96965891,
-      "mean_abs_logit_diff": 0.20963597,
-      "max_abs_prob_diff": 0.76991018,
-      "argmax_agreement": 0.948632,
+      "max_abs_logit_diff": 3.2363975,
+      "mean_abs_logit_diff": 0.21980966,
+      "max_abs_prob_diff": 0.83379068,
+      "argmax_agreement": 0.94919,
       "passed": false
     }
   },
+  "recommended_deployment_format": "onnx_fp32",
   "cpu_latency_ms": {
     "pytorch_fp32": {
       "warmup": 20,
       "num_samples": 200,
-      "median_ms": 61.4212,
-      "p95_ms": 77.075,
-      "mean_ms": 61.3834,
-      "min_ms": 44.381,
-      "max_ms": 86.8744
+      "median_ms": 157.5774,
+      "p95_ms": 304.0463,
+      "mean_ms": 174.2565,
+      "min_ms": 60.4144,
+      "max_ms": 648.6513
     },
     "onnx_fp32": {
       "warmup": 20,
       "num_samples": 200,
-      "median_ms": 33.9219,
-      "p95_ms": 58.1331,
-      "mean_ms": 36.1616,
-      "min_ms": 19.0459,
-      "max_ms": 69.9064
+      "median_ms": 86.9439,
+      "p95_ms": 188.3578,
+      "mean_ms": 94.5729,
+      "min_ms": 27.5389,
+      "max_ms": 395.1898
     },
     "onnx_int8": {
       "warmup": 20,
       "num_samples": 200,
-      "median_ms": 13.6939,
-      "p95_ms": 24.3658,
-      "mean_ms": 14.8004,
-      "min_ms": 6.9665,
-      "max_ms": 29.659
+      "median_ms": 71.3907,
+      "p95_ms": 200.6978,
+      "mean_ms": 87.3683,
+      "min_ms": 15.9272,
+      "max_ms": 377.6081
     }
   }
 }
