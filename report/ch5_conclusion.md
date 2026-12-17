@@ -32,6 +32,8 @@ khác biệt được giữ nguyên, không bỏ đi.
 6. E10 dùng bản sao chính xác là phần lớn rò rỉ (81,3% ở mức 20%), mạnh hơn rò rỉ gần trùng tự nhiên; tập train và từ điển cũng lớn dần theo mức rò rỉ. Split theo cụm chỉ không có rò rỉ theo các cạnh đã phát hiện: 5 trong 71 cặp kiểm tay là gần trùng vẫn nằm ở hai tập khác nhau. Giả thuyết focal loss (và danh sách so sánh đã khóa) nhắm vào F1 lớp `bearish`, nhưng quy trình chấm chỉ tính CI cho Macro-F1, nên chưa đủ bằng chứng thống kê cho giả thuyết này.
 7. Kho tiêu đề không nhãn nhỏ hơn dự kiến (1.409 so với ~3.000), do GDELT chỉ có tiêu đề dựng từ URL.
 
+Các hạn chế trên được phân loại theo bốn nhóm tính hợp lệ (nội tại, ngoại tại, cấu trúc, kết luận thống kê) kèm biện pháp đã làm và rủi ro còn lại ở mục 4.11.
+
 ## 5.3 Hướng mở rộng
 
 Mở rộng tập 2026 và gán độc lập 100 ID bởi hai người để có kappa đạt mục tiêu; thử nhiều nguồn nhãn LLM (không chỉ một prompt);

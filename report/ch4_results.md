@@ -293,9 +293,24 @@ trên T3 (0,8942), nhưng không loại trừ được khả năng Qwen đã g�
 
 ## 4.9 Phân tích lỗi
 
+**Ma trận nhầm lẫn của DistilBERT (E5).** Bảng dưới và Hình 4.2 gộp ba seed của E5 trên tweet (T1) và trên tiêu đề báo 2026 (T2).
+
+| E5 (3 seed) | Tweet T1 | Tiêu đề T2 |
+| --- | ---: | ---: |
+| Recall `bearish` | 79,31% | 47,42% |
+| Recall `neutral` | 87,84% | 92,31% |
+| Recall `bullish` | 83,80% | 42,64% |
+| Tiêu đề `bearish` hoặc `bullish` bị dự đoán `neutral` | 13,35% | **47,13%** |
+
+Tỷ lệ bỏ sót tín hiệu có hướng trên T2 gấp khoảng 3,5 lần trên T1. Đây là mô tả từ kết quả của lần chấm test duy nhất: không thêm giả thuyết kiểm định và không dùng để chọn mô hình hay cấu hình.
+
+<p style="text-align:center"><img src="figures/confusion_E5.png" alt="Ma trận nhầm lẫn của E5 trên T1 và T2" style="width:80%"></p>
+
+*Hình 4.2. Ma trận nhầm lẫn gộp ba seed của E5; mỗi ô ghi tỷ lệ trong hàng (nhãn thật) và số lượt dự đoán. Trên T2, 49,3% tiêu đề `bearish` và 45,3% tiêu đề `bullish` bị dự đoán là `neutral`; nhầm trực tiếp giữa `bearish` và `bullish` hiếm. Vẽ bằng `python scripts/plot_confusion.py` từ `results/test/test_scores.json`.*
+
 - **Lớp `bearish` khó nhất ở mọi mô hình:** trên T1, F1 bearish là 0,44–0,76, so với 0,81–0,91 ở `neutral`; E5, E6, E12 đều khoảng 0,74–0,75.
 - **Cải thiện theo lớp trên validation không lặp lại trên test:** trên validation, E12 và E6 hơn E5 chủ yếu ở lớp `bullish` (F1 0,7851 → 0,7943 và 0,7964), còn FinBERT (E8) hơn nhiều nhất ở `bearish` (0,7861). Trên T1 (trung bình 3 seed), F1 bullish của E5, E12, E6 lần lượt là 0,8109, 0,8152 và 0,8073: E6 thấp hơn E5 dù cao hơn trên validation; F1 bearish của E8 (0,7326) cũng thấp hơn E5 (0,7468). Đây là thêm một ví dụ cho thấy chênh lệch nhỏ trên validation không giữ được trên test.
-- **Trên tiêu đề 2026 (T2), hầu hết mô hình nghiêng về `neutral`:** với DistilBERT (E5), recall trung bình 3 seed là 92,31% ở `neutral` nhưng chỉ 47,42% ở `bearish` và 42,64% ở `bullish`; 47,13% lượt dự đoán trên các tiêu đề `bearish` hoặc `bullish` bị xếp vào `neutral`, so với 13,4% trên T1. Tỷ lệ này là 47–58% ở 8 trong 9 cấu hình đã chấm T2 (E0 48,4%, E1 57,5%, E2 52,2%, E6 48,6%, E8 49,9%, E12 47,8%, E11 58,0%). Ngoại lệ là E7 (đóng băng encoder) với 32,5%: recall `neutral` của E7 chỉ 68,3%, nhưng Macro-F1 trên T2 cũng thấp nhất (0,5287), nên ít dự đoán `neutral` hơn không có nghĩa là phân loại tốt hơn. Trong lỗi của E5 trên T2, nhầm giữa `bearish` và `bullish` hiếm (2–13 lượt mỗi seed) so với xếp tiêu đề có hướng vào `neutral` (33–39 lượt mỗi lớp mỗi seed). Nhóm chưa phân rã mức giảm Macro-F1 theo loại lỗi, nên đây là mô tả cách mô hình sai, chưa phải định lượng nguyên nhân của mức giảm. Nguyên nhân cụ thể (văn phong báo chí, nhãn mơ hồ hay phân bố lớp khác) cần phân tích định tính thêm; số liệu tính từ ma trận nhầm lẫn của lần chấm test duy nhất (`results/test/test_scores.json`), không dùng để chọn mô hình.
+- **Trên tiêu đề 2026 (T2), hầu hết mô hình nghiêng về `neutral`:** với DistilBERT (E5) là 47,13% so với 13,35% trên T1 (Hình 4.2). Tỷ lệ tiêu đề có hướng bị xếp vào `neutral` là 47–58% ở 8 trong 9 cấu hình đã chấm T2 (E0 48,4%, E1 57,5%, E2 52,2%, E6 48,6%, E8 49,9%, E12 47,8%, E11 58,0%). Ngoại lệ là E7 (đóng băng encoder) với 32,5%: recall `neutral` của E7 chỉ 68,3%, nhưng Macro-F1 trên T2 cũng thấp nhất (0,5287), nên ít dự đoán `neutral` hơn không có nghĩa là phân loại tốt hơn. Trong lỗi của E5 trên T2, nhầm giữa `bearish` và `bullish` hiếm (2–13 lượt mỗi seed) so với xếp tiêu đề có hướng vào `neutral` (33–39 lượt mỗi lớp mỗi seed). Nhóm chưa phân rã mức giảm Macro-F1 theo loại lỗi, nên đây là mô tả cách mô hình sai, chưa phải định lượng nguyên nhân của mức giảm. Nguyên nhân cụ thể (văn phong báo chí, nhãn mơ hồ hay phân bố lớp khác) cần phân tích định tính thêm; số liệu tính từ ma trận nhầm lẫn của lần chấm test duy nhất (`results/test/test_scores.json`), không dùng để chọn mô hình.
 - **Bất đồng khi gán nhãn cũng tập trung ở ranh giới `bearish`/`neutral`:** trên 112 ID hai người gán độc lập, đồng ý 69,6% và kappa Cohen 0,51; bất đồng lớn nhất là một người ghi `bearish` còn nhóm ghi `neutral` (16 ID). Điều này gợi ý một phần "lỗi" của mô hình ở lớp này phản ánh nhãn mơ hồ.
 - **Phân tích lỗi theo nhóm (độ dài, nguồn, cụm) và trực quan attention: đã cắt** ngày 14/12 do thiếu thời gian (`context/decisions.md`); không trình bày như đã làm.
 
@@ -310,3 +325,23 @@ trên T3 (0,8942), nhưng không loại trừ được khả năng Qwen đã g�
 7. **Robustness chỉ đo trên validation, một seed biến đổi**, bốn loại nhiễu nhân tạo; không đại diện cho mọi nhiễu thực tế.
 8. **Bootstrap lấy mẫu lại theo từng tiêu đề**, trong khi các tiêu đề cùng cụm trong một tập có thể tương quan; CI vì vậy có thể hẹp hơn thực tế.
 9. **Phiên bản môi trường không hoàn toàn giống nhau:** RNN/CNN trên CPU dùng Python 3.11.5 và PyTorch 2.14.1 như `requirements.lock`; các lần chạy Colab dùng Python 3.13 và PyTorch 2.14.1+cu130; E0 và lần chấm test của TV1 dùng Python 3.11.9 và PyTorch 2.15.0; ONNX đo với Python 3.12.1. Phiên bản chính xác ghi trong từng `run.json`.
+
+## 4.11 Các mối đe dọa đến tính hợp lệ
+
+Mục này nhóm lại các hạn chế ở 4.10 theo bốn loại tính hợp lệ. Mỗi dòng nêu nguy cơ ảnh hưởng đến kết quả, biện pháp nhóm đã làm và rủi ro còn lại sau đó. Không có biện pháp nào trong bảng thay đổi kết quả đã chấm hay giao thức đã khóa.
+
+| Loại | Mối đe dọa và ảnh hưởng | Biện pháp đã làm | Rủi ro còn lại |
+| --- | --- | --- | --- |
+| **Nội tại** | E10 thêm mẫu vào train nên kích thước train và từ điển BiLSTM cùng tăng; mức tăng Macro-F1 có thể không chỉ do rò rỉ | Tách nhóm bị lộ và nhóm sạch (nhóm sạch gần như không đổi); báo cáo riêng bản sao chính xác; ba seed | Không tách hết các yếu tố; 81,3% ID lộ ở mức 20% là bản sao chính xác |
+| | Epoch và $(T, \alpha)$ của E6 chọn trên validation, nên điểm validation có thể lạc quan | Cấu hình chốt trước; kết luận RQ2, RQ3 lấy theo test chấm một lần | Các bảng validation vẫn lạc quan; E10 dùng validation vừa chọn epoch vừa đo rò rỉ |
+| | CPU và GPU lệch khoảng 0,007, cùng cỡ một số hiệu ứng | Chỉ so sánh trong cùng loại thiết bị; E2, E9, E10 chạy lại trên Colab T4 | Phiên bản Python, PyTorch khác nhau giữa các nhóm lần chạy (4.10, mục 9) |
+| **Ngoại tại** | T2 chỉ có 300 tiêu đề, một nguồn RSS và một khoảng thời gian | Báo cáo CI rộng; mô phỏng mức chênh phát hiện được (khoảng 0,024); "chưa thấy khác biệt" không có nghĩa là bằng nhau | Không khái quát được sang báo khác hay giai đoạn khác; mô phỏng lạc quan |
+| | T1 (tweet) và T2 (tiêu đề báo) khác nhau cùng lúc về nguồn, văn phong, thời gian, nhãn và phân bố lớp | Nói rõ chỉ ước lượng mức suy giảm tổng hợp | Không tách được nguyên nhân của mức suy giảm |
+| | T3 (PhraseBank) có thể đã gặp ở tiền huấn luyện | Loại E8 khỏi T3 vì FinBERT đã học PhraseBank; ghi chú cho E11 | Không loại trừ được việc Qwen đã gặp PhraseBank |
+| **Cấu trúc** | Kappa nhãn 2026 là 0,51; 188/300 nhãn chỉ do một người gán; bất đồng tập trung ở ranh giới `bearish`/`neutral` | Công bố kappa; phân xử mù 34 ID bất đồng; giữ nhãn ban đầu | Một phần "lỗi" của mô hình có thể là nhãn mơ hồ |
+| | "Rò rỉ" được đo bằng cạnh Jaccard và cosine đã lưu; 5 trong 71 cặp kiểm tay là gần trùng nhưng nằm ở hai tập khác nhau | Kiểm tay 100 cặp, chốt ngưỡng cosine 0,92; viết "0 ID lộ theo các cạnh đã phát hiện" | Mức bỏ sót dưới cosine 0,85 chưa xác định; gần trùng nội dung GDELT và RSS chưa kiểm tra đầy đủ |
+| | Nhãn mô tả cảm xúc của văn bản, không phải phản ứng của giá | Đồ án không kết luận về giá hay giao dịch; demo ghi "không phải lời khuyên đầu tư" | Điểm Macro-F1 cao không có nghĩa là dự báo được thị trường |
+| **Kết luận thống kê** | Chỉ ba seed; độ lệch chuẩn của E2 trên GPU (0,017) lớn hơn nhiều khác biệt giữa E1, E2, E3, E13 | Tiêu chí chốt trước: CI của cả ba seed đều loại trừ 0 | Tiêu chí bảo thủ nên có thể bỏ sót hiệu ứng nhỏ |
+| | Bootstrap lấy mẫu lại theo từng tiêu đề, trong khi tiêu đề cùng cụm có thể tương quan | Ghép cặp theo ID và theo seed | CI có thể hẹp hơn thực tế; chưa bootstrap theo cụm |
+| | Giả thuyết focal loss nhắm vào F1 `bearish` nhưng CI chỉ tính cho Macro-F1; độ nhạy BiLSTM và DistilBERT chưa kiểm định trực tiếp | Nêu rõ sai khác với danh sách so sánh đã khóa; hạ câu kết luận về độ nhạy | Cả hai giả thuyết chưa có bằng chứng thống kê |
+| | Một số phân tích viết sau khi đã thấy kết quả (so sánh typo của E1, E3, E4, E13; mục 4.9) | Gắn nhãn là mô tả, không dùng để chọn mô hình hay cấu hình | Không thể coi là kiểm định định trước |
