@@ -17,7 +17,7 @@
 | Độ đo | Macro-F1; F1 từng lớp; so sánh bằng paired bootstrap 1.000 lần (seed 1) và McNemar chính xác (`evaluate/stats.py`) |
 | Seed | 1, 2, 3 cho mọi thí nghiệm (E0 và E11: một lần chạy) |
 | Quy tắc | Một thay đổi mỗi thí nghiệm; từ điển, TF-IDF, ngưỡng chỉ fit trên train/validation; test chỉ chạy một lần |
-| Môi trường | RNN/CNN (E1–E4, E13) chạy trên CPU; E2/E9/E10 chạy lại trên Colab T4 để so cùng phần cứng; Transformer trên Colab T4; Python 3.11, thư viện ghim trong `requirements.lock` |
+| Môi trường | RNN/CNN (E1–E4, E13) chạy trên CPU; E2/E9/E10 chạy lại trên Colab T4 để so cùng phần cứng; Transformer trên Colab T4; `requirements.lock` ghim thư viện cho Python 3.11, phiên bản thực tế của từng lần chạy ghi trong `run.json` (mục 4.10) |
 | Lưu vết | `run.json` mỗi lần chạy: commit, cây làm việc sạch hay không, config, seed, phiên bản thư viện, GPU, thời gian, đường cong theo epoch |
 
 Các kết luận ở mục 4.2–4.7 là **tạm**, kết luận chính thức của RQ2 và RQ3 ở mục 4.8: validation đã được dùng để chọn epoch (early stopping) và $(T, \alpha)$ của E6,
@@ -59,14 +59,14 @@ Lưu ý E2 seed 1 đạt tốt nhất ở epoch 18 trong giới hạn `max_epoch
 Các lần chạy này trên **Colab T4**, commit `dc275f7` và `60f0369` (cây sạch). E2 chạy lại trên GPU làm mốc vì điểm GPU và CPU
 lệch khoảng 0,007 (E2 CPU 0,7584 ± 0,0103, GPU 0,7655 ± 0,0170); mọi so sánh RQ1 dùng cùng GPU.
 
-**E9: split ngẫu nhiên so với split theo cụm.** "Lộ" = ID validation có bản gần trùng trực tiếp (cosine ≥ 0,92) nằm trong train.
+**E9: split ngẫu nhiên so với split theo cụm.** "Lộ" ở E9 = ID validation có ít nhất một cạnh gần trùng trực tiếp đã lưu (Jaccard ≥ 0,75 **hoặc** cosine ≥ 0,92) tới một ID trong train. E10 dùng định nghĩa hẹp hơn (bản sao chính xác hoặc cạnh cosine ≥ 0,92, mục 3.3), nên số ID lộ của hai thí nghiệm không so trực tiếp được.
 
 | | Split | ID validation lộ | Seed 1 | Seed 2 | Seed 3 | Trung bình ± độ lệch chuẩn |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 (GPU) | theo cụm | 0 / 1.791 | 0,7499 | 0,7836 | 0,7629 | 0,7655 ± 0,0170 |
 | E9_E2 | ngẫu nhiên | 91 / 1.791 (5,1%) | 0,7748 | 0,7746 | 0,7726 | 0,7740 ± 0,0012 |
 
-Split theo cụm đạt mục đích (0 ID lộ; split ngẫu nhiên lộ 5,1%). E9 cao hơn E2 khoảng 0,009, **nhỏ hơn dao động giữa các seed của E2**, nên chưa thể nói rò rỉ ở mức 5% làm phồng điểm tổng. Trong chính E9, nhóm lộ (91 ID) có Macro-F1 0,80–0,88, cao hơn nhóm sạch (0,77) ở cả ba seed; đây là tương quan, vì nhóm lộ có thể vốn dễ hơn.
+Split theo cụm đạt mục đích **theo các cạnh đã phát hiện** (0 ID lộ; split ngẫu nhiên lộ 5,1%). Điều này không có nghĩa là không còn tin gần trùng giữa các tập: trong mẫu kiểm tay, 5 trong 71 cặp được đánh dấu gần trùng nằm ở hai tập khác nhau (cosine 0,86–0,91, dưới ngưỡng 0,92; mục 3.2). E9 cao hơn E2 khoảng 0,009, **nhỏ hơn dao động giữa các seed của E2**, nên chưa thể nói rò rỉ ở mức 5% làm phồng điểm tổng. Trong chính E9, nhóm lộ (91 ID) có Macro-F1 0,80–0,88, cao hơn nhóm sạch (0,77) ở cả ba seed; đây là tương quan, vì nhóm lộ có thể vốn dễ hơn.
 
 **E10: rò rỉ có kiểm soát** (thêm ID validation vào train, cùng validation với E2, so ghép cặp theo seed).
 
@@ -113,7 +113,7 @@ Chênh Macro-F1 (E10_E5 − E5), ghép cặp theo seed, CI 95% bootstrap:
 
 - **Điểm tổng tăng đơn điệu theo mức rò rỉ** (0,8030 → 0,8050 → 0,8122 → 0,8179), nhưng mức tăng nhỏ (+0,015 ở 20%) và CI của chênh 0% → 20% chứa 0 ở seed 3. Theo tiêu chí ba seed, giả thuyết RQ1 **chưa được xác nhận hoàn toàn** trên điểm tổng, như với BiLSTM.
 - **Trên tin bị lộ, hiệu ứng rõ ở cả ba mức:** +0,05 đến +0,12, CI của cả ba seed trên 0 (kể cả mức 5%). Tin sạch gần như không đổi (seed 3 ở 20% giảm 0,018, CI dưới 0).
-- **BiLSTM nhạy hơn DistilBERT theo phép đo này:** ở mức 20%, điểm tổng tăng +0,035 so với +0,015, và trên tin bị lộ +0,157 so với +0,104. Lưu ý hai mốc khác nhau (E2 0,7655, E5 0,8030) và E2 dao động giữa seed nhiều hơn.
+- **Mức tăng trung bình của BiLSTM lớn hơn DistilBERT:** ở mức 20%, điểm tổng tăng +0,035 so với +0,015, và trên tin bị lộ +0,157 so với +0,104. Nhóm **chưa kiểm định trực tiếp** hiệu của hai mức tăng; theo từng seed, hiệu này là +0,034, −0,005 và +0,032, tức seed 2 đảo chiều. Hai mốc cũng khác nhau (E2 0,7655, E5 0,8030) và E2 dao động giữa seed nhiều hơn. Vì vậy chỉ nói được "BiLSTM tăng nhiều hơn trung bình trong thiết lập này", chưa kết luận được mô hình nào nhạy hơn.
 - **E9_E5 (0,8313) cao hơn E5 khoảng 0,028**, lớn hơn mức E9_E2 hơn E2 (0,009). Nhưng hai lần chạy chấm trên **hai validation khác nhau** (split ngẫu nhiên và split theo cụm), và rò rỉ 5% cố ý ở E10_E5 chỉ tăng +0,002, nên chưa thể quy mức chênh E9 cho rò rỉ.
 
 ## 4.4 RQ3 — Transformer và chưng cất nhãn LLM
@@ -278,7 +278,7 @@ của cả ba seed loại trừ 0. McNemar từng seed ở `results/test/test_re
 
 - **GloVe: không đạt tiêu chí ba seed.** Bỏ GloVe (E4) vẫn giảm trung bình 0,038 và CI dưới 0 ở seed 2 và 3, nhưng CI của seed 1 chứa 0. Trên validation cả ba seed đều đạt; kết luận chính thức theo test là **chưa xác nhận**, dù chiều giảm giống nhau ở cả ba seed.
 - **Attention: không có khác biệt đáng tin.** E3 − E2 đổi dấu theo seed, CI đều chứa 0.
-- **Focal loss: không có khác biệt đáng tin.** Chỉ seed 2 có CI trên 0; chênh F1 `bearish` là +0,0205; +0,0282; −0,0232 (seed 1, 2, 3), không nhất quán.
+- **Focal loss: chưa đủ bằng chứng.** Giả thuyết ban đầu của E13 là cải thiện F1 lớp `bearish`, và danh sách so sánh đã khóa (`results/final_configs.md`, 05/12) ghi "E13 − E2 (F1 lớp bearish cho E13)". Tuy nhiên, quy trình chấm đã triển khai (`evaluate/run_test.py`) chỉ tính CI cho chênh lệch Macro-F1 (chỉ seed 2 có CI trên 0). Chênh F1 `bearish` (+0,0205; +0,0282; −0,0232 theo seed 1, 2, 3) chỉ được báo cáo ở mức mô tả và không nhất quán. Do đó nghiên cứu **chưa đủ bằng chứng thống kê** để xác nhận giả thuyết cải thiện F1 lớp `bearish`; nhóm không định nghĩa lại giao thức đã khóa sau khi xem kết quả.
 - **TextCNN và BiLSTM-Attention:** không có khác biệt đáng tin.
 
 **RQ3 — ngoài phân phối:**
@@ -305,6 +305,8 @@ trên T3 (0,8942), nhưng không loại trừ được khả năng Qwen đã g�
 2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9492 < 0,98)**; độ trễ là một lần đo, một seed, trên một CPU laptop.
 3. **Điểm GPU và CPU lệch ~0,007**, cùng cỡ với một số hiệu ứng đang xét; chỉ so sánh trong cùng loại thiết bị.
 4. **Ba seed** là ít; độ lệch chuẩn của E2 trên GPU (0,017) lớn hơn nhiều khác biệt giữa E1, E2, E3, E13.
-5. **Kappa nhãn 2026 là 0,51**, dưới mục tiêu 0,6; xem chương 3 về nguồn gốc nhãn vàng và cách phân xử.
-6. **E10 dùng bản sao chính xác của ID validation** làm phần lớn rò rỉ, nên mạnh hơn rò rỉ gần trùng tự nhiên.
+5. **Kappa nhãn 2026 là 0,51**, dưới mục tiêu 0,6. 188/300 tiêu đề chỉ có nhãn của một thành viên (TV2); kappa được tính trên 112 tiêu đề còn lại, nơi có cả nhãn nhóm và lượt gán độc lập của TV2. Xem chương 3 về nguồn gốc nhãn vàng và cách phân xử.
+6. **E10 chưa cô lập hoàn toàn tác động của rò rỉ:** bản sao chính xác chiếm phần lớn ID lộ (292/359 = 81,3% ở mức 20%), nên mạnh hơn rò rỉ gần trùng tự nhiên; tập train cũng lớn dần (8.349 → 8.388 / 8.462 / 8.641) và từ điển BiLSTM đổi theo (13.289 → 13.325 / 13.394 / 13.565). Phần so sánh nhóm sạch (gần như không đổi) giảm bớt nhưng không loại hẳn các yếu tố này; validation cũng vừa dùng để chọn epoch vừa để đo rò rỉ.
 7. **Robustness chỉ đo trên validation, một seed biến đổi**, bốn loại nhiễu nhân tạo; không đại diện cho mọi nhiễu thực tế.
+8. **Bootstrap lấy mẫu lại theo từng tiêu đề**, trong khi các tiêu đề cùng cụm trong một tập có thể tương quan; CI vì vậy có thể hẹp hơn thực tế.
+9. **Phiên bản môi trường không hoàn toàn giống nhau:** RNN/CNN trên CPU dùng Python 3.11.5 và PyTorch 2.14.1 như `requirements.lock`; các lần chạy Colab dùng Python 3.13 và PyTorch 2.14.1+cu130; E0 và lần chấm test của TV1 dùng Python 3.11.9 và PyTorch 2.15.0; ONNX đo với Python 3.12.1. Phiên bản chính xác ghi trong từng `run.json`.

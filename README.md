@@ -102,7 +102,7 @@ attention, phân tích lỗi theo nhóm.
 | Dữ liệu | Vai trò | Giấy phép |
 | --- | --- | --- |
 | [Twitter Financial News Sentiment](https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment) | Train / validation / test trong miền | MIT |
-| Tiêu đề 2026 do nhóm gán nhãn | Test ngoài phân phối (RQ3) | Chỉ nhãn và URL, không kèm văn bản |
+| Tiêu đề 2026 do nhóm gán nhãn | Test ngoài phân phối (RQ3) | Chỉ ID và nhãn, không kèm văn bản hay URL |
 | [Financial PhraseBank](https://huggingface.co/datasets/takala/financial_phrasebank) (AllAgree) | Test ngoài miền | CC BY-NC-SA 3.0 |
 | [GloVe 6B 100d](https://nlp.stanford.edu/projects/glove/) | Embedding pretrained | PDDL |
 
