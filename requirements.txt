@@ -13,6 +13,7 @@ matplotlib>=3.8
 # Report PDF (scripts/build_report.py)
 markdown>=3.6
 pypdf>=5.0
+openpyxl>=3.1
 
 # Duplicate clustering (RQ1)
 datasketch>=1.6
