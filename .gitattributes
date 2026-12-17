@@ -1,5 +1,6 @@
 # Preserve byte-for-byte hashes of split and feasibility artifacts across platforms.
 data/splits/*.jsonl text eol=lf
+data/splits/SHA256SUMS text eol=lf
 labeling/test300_ids.csv text eol=lf
 results/feasibility/fns/** text eol=lf
 results/feasibility/fns-cosine092/** text eol=lf
@@ -10,3 +11,4 @@ results/E10/manifests/SHA256SUMS text eol=lf
 labeling/gold_final.csv text eol=lf
 labeling/adjudication.csv text eol=lf
 results/**/preds_validation.jsonl text eol=lf
+results/test/**/preds_T*.jsonl text eol=lf

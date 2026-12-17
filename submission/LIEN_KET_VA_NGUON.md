@@ -8,6 +8,7 @@ Mỗi link checkpoint đã được kiểm ngày 18/12/2026: mở được khi c
 | --- | --- | --- | --- | --- | --- |
 | Checkpoint RNN/CNN | `checkpoints/{E1,E2,E3,E4,E13}/seed{1,2,3}/best.pt` (15 file), khớp SHA-256 với `results/test/tv2_predictions_run.json`; kèm `SHA256SUMS.txt` | [Google Drive](https://drive.google.com/drive/folders/1xRYp_1yiiwHU-roKiH1QvpRzfWrQu4pc?usp=sharing) | Ai có link xem được | TV2 | ✔ 18/12 |
 | Checkpoint Transformer | E5, E6, E7, E8, E12 (3 seed mỗi mô hình, 15 file `best.pt`), bản chạy sạch commit `c99ba93`; đã lưu trong thư mục `fsdl_checkpoints` trên Google Drive của TV3 (E5/E6/E7/E12: 255,45 MiB mỗi file; E8: 417,72 MiB mỗi file) | [Google Drive](https://drive.google.com/drive/folders/1HDvTYgG9J-3Z_j-6KmBRI0hGN0YtJdum) | Ai có link xem được | TV3 | ✔ 18/12 |
+| Dự đoán test (lần chấm duy nhất) | `results/test/<E>/seed<k>/preds_T{1,2,3}.jsonl`: 72/75 tệp (ID + xác suất, không văn bản), khớp SHA-256 trong `results/test/RUN_ONCE.json`; 3 tệp E0 (TF-IDF) do TV1 giữ, chưa đưa vào repo, SHA-256 có trong `RUN_ONCE.json` | trong repo | — | TV1 | ✔ 72/75 |
 | Nhãn mềm LLM | `results/llm_soft_labels/p2_soft_labels.jsonl` đã có trong repo (số, không văn bản) | trong repo | — | — | ✔ |
 | Dữ liệu công khai | Tải lại bằng `python data/download.py` (revision ghim ở `data/sources.json`) | trong repo | — | TV1 | `[ ]` |
 | Demo | Chạy cục bộ bằng `python -m app.demo` (xem README); không nộp video | trong repo | — | TV2 | ✔ |

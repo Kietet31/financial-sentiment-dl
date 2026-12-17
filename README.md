@@ -47,15 +47,17 @@ pip install -r requirements.lock
 `requirements.lock` ghim chính xác mọi phiên bản (Python 3.11) và được dùng cho mọi lần
 chạy; `requirements.txt` chỉ ghi thư viện trực tiếp. Thêm thư viện: sửa `requirements.txt`,
 cài lại vào venv sạch rồi tạo lại lock. `torch` trên PyPI là bản CPU trên Windows và bản
-CUDA trên Linux (Colab/Kaggle). Huấn luyện chạy trên GPU T4 của Colab/Kaggle; xem phần tái
-lập bên dưới khi đã có lệnh.
+CUDA trên Linux (Colab/Kaggle). Transformer huấn luyện trên GPU T4 của Colab/Kaggle; RNN/CNN chạy được trên CPU.
+
+Đo ONNX cần thêm hai thư viện không có trong lock: `pip install onnx==1.23.2 onnxscript` (lock có `onnxruntime==1.31.0`;
+lần đo trong `results/onnx/` dùng `onnxruntime 1.32.0`, ghi trong file kết quả).
 
 ## Tái lập
 
 Mỗi thí nghiệm chạy bằng một lệnh:
 
 ```bash
-python data/download.py                                   # tải dữ liệu công khai (revision ghim ở data/sources.json)
+python data/download.py                                   # tải FNS, PhraseBank, GloVe (~820 MB) theo revision ghim ở data/sources.json
 python -m train.run --config configs/E2.yaml --seed 1     # RNN/CNN: E1–E4, E9, E10, E13
 python -m unittest discover -s tests                      # kiểm tra nhanh toàn repo
 python scripts/plot_curves.py results/E1 results/gpu/E2 --out results/figures
@@ -73,6 +75,7 @@ Bảng nào do lệnh nào sinh ra:
 | Transformer E5–E7, E12 và nhãn mềm | notebook `notebooks/week3_*.ipynb`, `week4_*.ipynb` (Colab T4) | `results/E5…E12/`, `results/llm_soft_labels/` |
 | Bootstrap, McNemar | `evaluate/stats.py` | `results/rq*_validation.md` |
 | Đường cong huấn luyện | `scripts/plot_curves.py` | `results/figures/` |
+| ONNX E5 seed 1 (CPU) | `python -m scripts.export_onnx --config configs/E5.yaml --checkpoint <best.pt> --seed 1` | `results/onnx/` |
 
 Tiêu đề 2026 cần pipeline thu thập riêng (không thuộc repo), nên các bảng trên tập 2026 chỉ tái lập được từ ID và nhãn đã lưu.
 Checkpoint không nằm trong repo; link tải ở `submission/LIEN_KET_VA_NGUON.md`.
@@ -88,10 +91,11 @@ Chạy trên CPU. Cần ít nhất một checkpoint đã tải (link ở `submis
 `checkpoints/<E>/seed1/best.pt` với `<E>` là E1, E2, E5 hoặc E8; demo so sánh cạnh nhau mọi mô hình có file và từ chối file
 không khớp SHA-256 của mô hình đã chấm test. E5 và E8 cần mạng ở lần chạy đầu để tải tokenizer và file cấu hình (dưới 1 MB mỗi mô hình).
 
-## Trạng thái (15/12/2026)
+## Trạng thái (18/12/2026)
 
-Đã có: E0–E13 trên validation, kết quả ba tập test (`results/test/test_results.md`), robustness, báo cáo (`report/`), demo.
-Chưa xong: đo lại ONNX từ commit sạch (INT8 chưa đạt kiểm tra khớp).
+Đã có: E0–E13 trên validation, kết quả ba tập test (`results/test/test_results.md`), robustness, ONNX đo lại từ commit
+sạch (FP32 đạt kiểm tra khớp, INT8 chưa đạt), báo cáo (`report/`), demo. Đã cắt (14/12): FastAPI + Docker, trực quan
+attention, phân tích lỗi theo nhóm.
 
 ## Dữ liệu
 
@@ -109,8 +113,8 @@ Văn bản tiêu đề 2026 thuộc các nhà xuất bản và **không được
 | Thành viên | Vai trò |
 | --- | --- |
 | Hồ Gia Bảo (3123580003), TV1 | Dữ liệu, chống rò rỉ, thống kê; RQ1 |
-| Đinh Vũ Thiên Ân (3123580002), TV2, nhóm trưởng | RNN/CNN, vòng huấn luyện chung; RQ2 |
-| Nguyễn Quốc Kiệt (3123580019), TV3 | Transformer, LLM, demo; RQ3 |
+| Đinh Vũ Thiên Ân (3123580002), TV2, nhóm trưởng | RNN/CNN, vòng huấn luyện chung, demo; RQ2 |
+| Nguyễn Quốc Kiệt (3123580019), TV3 | Transformer, LLM, ONNX; RQ3 |
 
 ## Quy tắc làm việc
 
