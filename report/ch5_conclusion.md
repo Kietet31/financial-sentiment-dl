@@ -32,15 +32,7 @@ khác biệt được giữ nguyên, không bỏ đi.
 6. E10 dùng bản sao chính xác là phần lớn rò rỉ, mạnh hơn rò rỉ gần trùng tự nhiên.
 7. Kho tiêu đề không nhãn nhỏ hơn dự kiến (1.409 so với ~3.000), do GDELT chỉ có tiêu đề dựng từ URL.
 
-## 5.3 Việc còn lại trước khi nộp (19/12)
-
-| Việc | Ai |
-| --- | --- |
-| Cấp link checkpoint (Drive/HF) cho giảng viên | TV2, TV3 |
-| Chạy lại từ README trên máy sạch | TV2 |
-| Điền bảng thành viên, slide, dựng gói nộp | Cả nhóm, TV1 |
-
-## 5.4 Hướng mở rộng
+## 5.3 Hướng mở rộng
 
 Mở rộng tập 2026 và gán độc lập 100 ID bởi hai người để có kappa đạt mục tiêu; thử nhiều nguồn nhãn LLM (không chỉ một prompt);
 đo rò rỉ gần trùng tự nhiên thay vì bản sao chính xác; thêm seed để thu hẹp CI.
