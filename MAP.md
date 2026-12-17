@@ -158,6 +158,7 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 
 - `evaluate/test_sets.py` verifies locked T1–T3 sources by SHA-256. Stage A loads IDs and text via `load_test_texts`. The manual scorer loads labels via `load_test_set`.
 - `evaluate/run_test.py` is the manual week 6 scorer. It publishes `results/test/test_scores.json`, `test_results.md` and `RUN_ONCE.json` after validating the prediction matrix.
+- `results/test/<E>/seed<k>/preds_T{1,2,3}.jsonl`: the 75 prediction files of that single scoring run (ID + probs, no text), committed 18/12 so the bootstrap and McNemar can be recomputed; each matches `RUN_ONCE.json` `prediction_sha256`, kept LF by `.gitattributes`.
 - `results/test/E0/seed1/provenance.json` records E0's Stage A run and SHA-256 checksums
   for its three test predictions.
 - `tests/test_run_test.py` exercises the loader and scorer with synthetic inputs.
