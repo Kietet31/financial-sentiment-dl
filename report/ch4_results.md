@@ -278,7 +278,7 @@ của cả ba seed loại trừ 0. McNemar từng seed ở `results/test/test_re
 
 - **GloVe: không đạt tiêu chí ba seed.** Bỏ GloVe (E4) vẫn giảm trung bình 0,038 và CI dưới 0 ở seed 2 và 3, nhưng CI của seed 1 chứa 0. Trên validation cả ba seed đều đạt; kết luận chính thức theo test là **chưa xác nhận**, dù chiều giảm giống nhau ở cả ba seed.
 - **Attention: không có khác biệt đáng tin.** E3 − E2 đổi dấu theo seed, CI đều chứa 0.
-- **Focal loss: không có khác biệt đáng tin trên Macro-F1.** Phép so sánh đã đăng ký trước dùng Macro-F1 (chỉ seed 2 có CI trên 0). Giả thuyết trong SPEC lại nói về F1 lớp thiểu số; nhóm không đăng ký trước CI cho F1 `bearish`, nên chênh F1 `bearish` (+0,0205; +0,0282; −0,0232 theo seed 1, 2, 3) chỉ mang tính mô tả và không nhất quán. Giả thuyết về lớp thiểu số vì vậy **chưa được kiểm định đúng chỉ số**.
+- **Focal loss: chưa đủ bằng chứng.** Giả thuyết ban đầu của E13 là cải thiện F1 lớp `bearish`, và danh sách so sánh đã khóa (`results/final_configs.md`, 05/12) ghi "E13 − E2 (F1 lớp bearish cho E13)". Tuy nhiên, quy trình chấm đã triển khai (`evaluate/run_test.py`) chỉ tính CI cho chênh lệch Macro-F1 (chỉ seed 2 có CI trên 0). Chênh F1 `bearish` (+0,0205; +0,0282; −0,0232 theo seed 1, 2, 3) chỉ được báo cáo ở mức mô tả và không nhất quán. Do đó nghiên cứu **chưa đủ bằng chứng thống kê** để xác nhận giả thuyết cải thiện F1 lớp `bearish`; nhóm không định nghĩa lại giao thức đã khóa sau khi xem kết quả.
 - **TextCNN và BiLSTM-Attention:** không có khác biệt đáng tin.
 
 **RQ3 — ngoài phân phối:**
@@ -305,7 +305,7 @@ trên T3 (0,8942), nhưng không loại trừ được khả năng Qwen đã g�
 2. **ONNX INT8 chưa đạt kiểm tra khớp (0,9492 < 0,98)**; độ trễ là một lần đo, một seed, trên một CPU laptop.
 3. **Điểm GPU và CPU lệch ~0,007**, cùng cỡ với một số hiệu ứng đang xét; chỉ so sánh trong cùng loại thiết bị.
 4. **Ba seed** là ít; độ lệch chuẩn của E2 trên GPU (0,017) lớn hơn nhiều khác biệt giữa E1, E2, E3, E13.
-5. **Kappa nhãn 2026 là 0,51**, dưới mục tiêu 0,6; xem chương 3 về nguồn gốc nhãn vàng và cách phân xử.
+5. **Kappa nhãn 2026 là 0,51**, dưới mục tiêu 0,6. 188/300 tiêu đề chỉ có nhãn của một thành viên (TV2); kappa được tính trên 112 tiêu đề còn lại, nơi có cả nhãn nhóm và lượt gán độc lập của TV2. Xem chương 3 về nguồn gốc nhãn vàng và cách phân xử.
 6. **E10 chưa cô lập hoàn toàn tác động của rò rỉ:** bản sao chính xác chiếm phần lớn ID lộ (292/359 = 81,3% ở mức 20%), nên mạnh hơn rò rỉ gần trùng tự nhiên; tập train cũng lớn dần (8.349 → 8.388 / 8.462 / 8.641) và từ điển BiLSTM đổi theo (13.289 → 13.325 / 13.394 / 13.565). Phần so sánh nhóm sạch (gần như không đổi) giảm bớt nhưng không loại hẳn các yếu tố này; validation cũng vừa dùng để chọn epoch vừa để đo rò rỉ.
 7. **Robustness chỉ đo trên validation, một seed biến đổi**, bốn loại nhiễu nhân tạo; không đại diện cho mọi nhiễu thực tế.
 8. **Bootstrap lấy mẫu lại theo từng tiêu đề**, trong khi các tiêu đề cùng cụm trong một tập có thể tương quan; CI vì vậy có thể hẹp hơn thực tế.
