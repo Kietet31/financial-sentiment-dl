@@ -23,6 +23,8 @@ data/cache/
 !results/**/preds_validation.jsonl
 # Robustness predictions on validation (ID + probs, no text); needed for paired drop comparisons.
 !results/robustness/**/preds_*.jsonl
+# Test predictions from the single scoring run (ID + probs, no text); hashes in results/test/RUN_ONCE.json.
+!results/test/**/preds_T*.jsonl
 
 # Model artifacts: share via a download link instead
 checkpoints/

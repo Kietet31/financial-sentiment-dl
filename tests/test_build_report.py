@@ -12,6 +12,20 @@ import markdown  # noqa: E402
 import build_report as br  # noqa: E402
 
 
+class LinkRewriteTest(unittest.TestCase):
+    def test_repo_file_link_shows_path_and_chapter_link_becomes_text(self):
+        base = br.ROOT / "report"
+        page = ('<a href="../data/splits/summary.json">Thống kê split</a> · '
+                '<a href="ch4_results.md#48-kết-quả">Mục 4.8</a> · '
+                '<a href="https://example.org/x">web</a> · <a href="#sec3">mục</a>')
+        out = br.rewrite_links(page, base)
+        self.assertIn("Thống kê split (<code>data/splits/summary.json</code>)", out)
+        self.assertIn(" Mục 4.8 ", out)
+        self.assertNotIn("ch4_results.md", out)
+        self.assertIn('<a href="https://example.org/x">web</a>', out)
+        self.assertIn('<a href="#sec3">mục</a>', out)
+
+
 class MathProtectionTest(unittest.TestCase):
     def roundtrip(self, text):
         safe, spans = br.protect_math(text)

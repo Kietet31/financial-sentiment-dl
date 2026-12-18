@@ -36,6 +36,7 @@ CHAPTERS = [
 MATH = re.compile(r"(\$\$.+?\$\$|\$[^$\n]+?\$)", re.S)
 HEADING = re.compile(r"<h([12])>(.*?)</h\1>", re.S)
 IMG = re.compile(r'src="([^"]+\.png)"')
+LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>', re.S)
 
 CSS = """
 @page{size:A4;margin:2cm 2cm 2cm 2.5cm;@bottom-center{content:counter(page);font:11pt "Times New Roman",serif}}
@@ -87,10 +88,30 @@ def embed_images(page: str, base: Path) -> str:
     return IMG.sub(sub, page)
 
 
+def rewrite_links(page: str, base: Path) -> str:
+    """Make relative links readable in a PDF: a repo file keeps its text plus its path from the
+    repo root in <code>; a link to another chapter becomes plain text. Web and #anchor links stay."""
+
+    def sub(m: re.Match) -> str:
+        href, text = m.group(1), m.group(2)
+        if href.startswith(("http://", "https://", "mailto:", "#")):
+            return m.group(0)
+        target = (base / href.split("#")[0]).resolve()
+        if target.suffix == ".md" and target.parent == base.resolve():
+            return text
+        try:
+            rel = target.relative_to(ROOT).as_posix()
+        except ValueError:
+            return text
+        return f"{text} (<code>{html.escape(rel)}</code>)"
+
+    return LINK.sub(sub, page)
+
+
 def render_chapter(path: Path) -> str:
     text, spans = protect_math(path.read_text(encoding="utf-8"))
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
-    return embed_images(restore_math(body, spans), path.parent)
+    return rewrite_links(embed_images(restore_math(body, spans), path.parent), path.parent)
 
 
 STAGES = {

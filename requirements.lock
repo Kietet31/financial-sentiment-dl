@@ -27,6 +27,7 @@ datasketch==2.0.0
 dill==0.4.1
 docker-pycreds==0.4.0
 duckdb==2.0.0
+et_xmlfile==2.0.0
 fastapi==0.161.1
 filelock==3.32.3
 flatbuffers==25.12.19
@@ -62,6 +63,7 @@ narwhals==2.27.1
 networkx==3.6.1
 numpy==2.4.6
 onnxruntime==1.31.0
+openpyxl==3.1.5
 opentelemetry-api==1.45.1
 orjson==3.13.0
 packaging==26.3
