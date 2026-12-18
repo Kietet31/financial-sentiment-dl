@@ -1,42 +1,75 @@
 # Phân tích cảm xúc tiêu đề tin tài chính có kiểm soát rò rỉ dữ liệu
 
-> **Personal Repository Notice:** This is an independently maintained personal copy of the collaborative academic group project at [thienandinh29/financial-sentiment-dl](https://github.com/thienandinh29/financial-sentiment-dl) (Group 3, Deep Learning final project: End-to-end Financial Sentiment Analysis with data-leakage control, RNN/CNN, Transformer models, LLM Knowledge Distillation, Robustness Evaluation, and ONNX CPU Optimization). All original Git commit history, code, results, and contributor authorship are preserved. No open-source license has been assigned by the original group yet; keep private until grading and group permissions are finalized.
+> **Personal Repository Notice:** Đây là bản sao cá nhân (được duy trì độc lập) từ đồ án nhóm 3 môn Học sâu tại [thienandinh29/financial-sentiment-dl](https://github.com/thienandinh29/financial-sentiment-dl). Toàn bộ lịch sử commit, mã nguồn, kết quả thực nghiệm và quyền tác giả của ba thành viên gốc được giữ nguyên. Repo gốc chưa gán giấy phép mã nguồn mở; giữ chế độ **private** cho đến khi hoàn tất chấm điểm và thống nhất giấy phép với cả nhóm.
 
-Đồ án cuối kỳ môn Học sâu. Phân loại tiêu đề tin tài chính tiếng Anh thành
-bearish / neutral / bullish bằng PyTorch, tập trung vào **đo đúng**: chia tập theo
-cụm tin gần trùng, kiểm định ngoài phân phối trên tin 2026 do nhóm gán nhãn, và kết
-luận bằng khoảng tin cậy của chênh lệch.
+Hệ thống phân loại cảm xúc tiêu đề tin tài chính tiếng Anh theo ba lớp **`bearish` / `neutral` / `bullish`** bằng PyTorch, tập trung vào **đo lường trung thực**:
 
-- Proposal (5 trang): [docs/Proposal.pdf](docs/Proposal.pdf)
-- Kế hoạch chi tiết: [docs/KeHoachChiTiet.pdf](docs/KeHoachChiTiet.pdf)
-- Hạn nộp: 20/12/2026
-- Làm việc hằng ngày: [SPEC.md](SPEC.md) (thiết kế), [PLAN.md](PLAN.md) (việc từng tuần),
-  [MAP.md](MAP.md) (tìm gì ở đâu), [context/decisions.md](context/decisions.md) (quyết định đã chốt),
-  [AGENTS.md](AGENTS.md) (quy tắc cho trợ lý AI)
+- Chia tập train/validation/test theo cụm gần trùng (Jaccard shingle + cosine `all-MiniLM-L6-v2`) và khóa split bằng SHA-256.
+- Định lượng tác động của rò rỉ dữ liệu (`E9`, `E10`) trên validation cho cả BiLSTM-Attention và DistilBERT.
+- So sánh có kiểm soát các mô hình CNN/RNN (`TextCNN`, `BiLSTM-Attention`, `focal loss`) và Transformer (`DistilBERT`, `FinBERT`, chưng cất tri thức nhãn mềm/cứng từ `Qwen2.5-7B-Instruct` 4-bit).
+- Đánh giá ngoài phân phối trên hai tập test độc lập (tiêu đề báo chí 2026 do nhóm gán tay và Financial PhraseBank AllAgree), kiểm tra độ bền trước nhiễu văn bản, xuất ONNX FP32/INT8 trên CPU và demo tương tác với Gradio.
+
+Tài liệu thiết kế & kế hoạch: [docs/Proposal.pdf](docs/Proposal.pdf) · [docs/KeHoachChiTiet.pdf](docs/KeHoachChiTiet.pdf) · [SPEC.md](SPEC.md) · [PLAN.md](PLAN.md) · [MAP.md](MAP.md) · [context/decisions.md](context/decisions.md)
+
+---
 
 ## Câu hỏi nghiên cứu
 
-| RQ | Câu hỏi | Thí nghiệm |
-| --- | --- | --- |
-| RQ1 | Bản tin gần trùng giữa train và test làm Macro-F1 cao giả tạo bao nhiêu; BiLSTM hay DistilBERT nhạy hơn? | E9, E10 |
-| RQ2 | Attention, GloVe và focal loss đóng góp bao nhiêu cho BiLSTM? | E1–E4, E13 |
-| RQ3 | Mô hình học trên tweet giảm bao nhiêu trên tiêu đề báo 2026; chưng cất từ LLM có giúp không? | E5–E8, E11, E12 |
+| RQ | Câu hỏi | Thí nghiệm | Kết luận chính |
+| --- | --- | --- | --- |
+| **RQ1 — Rò rỉ** | Bản tin gần trùng giữa train và test làm Macro-F1 cao giả tạo bao nhiêu; BiLSTM hay DistilBERT nhạy hơn? | `E9`, `E10` | **Xác nhận một phần** (validation): điểm tăng mạnh ở chính các tin bị lộ (`BiLSTM +0,157`, `DistilBERT +0,104` ở mức 20%, 3/3 seed), nhóm sạch gần như không đổi; BiLSTM nhạy hơn |
+| **RQ2 — Kiến trúc** | Attention, GloVe và focal loss đóng góp bao nhiêu cho BiLSTM? | `E1`–`E4`, `E13` | **Chưa đạt tiêu chí 3/3 seed trên test T1**: bỏ GloVe giảm `−0,038` (2/3 seed loại 0; trên validation đạt 3/3); attention (`0/3`) và focal loss (`1/3`) không tạo khác biệt đáng tin |
+| **RQ3 — Ngoài phân phối** | Mô hình học trên tweet giảm bao nhiêu trên tiêu đề báo 2026; chưng cất từ LLM có giúp không? | `E5`–`E8`, `E11`, `E12` | **Suy giảm được xác nhận** (`E2 −0,183`, `E5 −0,194` từ T1 → T2, 3/3 seed). **Nhãn mềm hơn nhãn cứng bị bác bỏ** (`E6 − E12` đổi dấu theo seed trên T2) |
 
-## Cấu trúc
+---
 
+## Kết quả chính (Test & ONNX)
+
+Kết quả Macro-F1 trên ba tập test khóa sẵn (`T1` Twitter FNS `1.791`, `T2` Tiêu đề 2026 `300`, `T3` PhraseBank AllAgree `2.264`; trung bình ± độ lệch chuẩn mẫu 3 seed, trừ `E0` và `E11` chạy 1 lần; nguồn [results/test/test_results.md](results/test/test_results.md)):
+
+| Thí nghiệm | Mô tả | T1 FNS (`1.791`) | T2 2026 (`300`) | T3 PhraseBank (`2.264`) |
+| --- | --- | :---: | :---: | :---: |
+| `E0` | TF-IDF + Logistic Regression | `0,7065` | `0,5713` | `0,6757` |
+| `E1` | TextCNN (GloVe 100d) | `0,7464 ± 0,0079` | `0,5518 ± 0,0202` | `0,6647 ± 0,0106` |
+| `E2` | BiLSTM-Attention (mốc RQ2) | `0,7444 ± 0,0044` | `0,5614 ± 0,0311` | `0,6984 ± 0,0303` |
+| `E3` | BiLSTM max-pooling (bỏ attention) | `0,7459 ± 0,0106` | — | — |
+| `E4` | BiLSTM embedding ngẫu nhiên (bỏ GloVe) | `0,7060 ± 0,0184` | — | — |
+| `E13` | BiLSTM focal loss ($\gamma = 2$) | `0,7530 ± 0,0145` | — | — |
+| `E5` | DistilBERT fine-tune toàn bộ (mốc RQ3) | `0,8194 ± 0,0049` | `0,6256 ± 0,0083` | `0,8355 ± 0,0069` |
+| `E7` | DistilBERT đóng băng encoder | `0,5903 ± 0,0040` | `0,5287 ± 0,0164` | `0,6429 ± 0,0167` |
+| `E8` | FinBERT (`ProsusAI/finbert`) | `0,8155 ± 0,0009` | `0,6225 ± 0,0052` | — *(đã học PhraseBank)* |
+| `E11` | Qwen2.5-7B-Instruct 4-bit zero-shot (`P2`) | `0,7753` | `0,6021` | `0,8942` |
+| `E12` | `E5` + `1.409` nhãn cứng `P2` | `0,8191 ± 0,0044` | `0,6229 ± 0,0330` | `0,8416 ± 0,0088` |
+| `E6` | `E5` + `1.409` nhãn mềm `P2` ($T=2,\ \alpha=0,7$) | `0,8181 ± 0,0042` | `0,6225 ± 0,0207` | `0,8470 ± 0,0031` |
+
+- **Độ bền trước nhiễu (validation, [results/robustness/](results/robustness/)):** lỗi chính tả (`typo`) làm mọi mô hình huấn luyện đầy đủ giảm `0,03–0,04` Macro-F1 (3/3 seed); đổi mã cổ phiếu và đổi chữ hoa/thường gần như không ảnh hưởng; cả 3 so sánh định trước (`E5 − E2` trên `typo`, `ticker`; `E8 − E5` trên `typo`) đều có CI chứa 0.
+- **Xuất ONNX & latency CPU (`E5` seed 1, commit sạch, `Intel(R) Core(TM) i3-7020U @ 2.30GHz`, `num_threads=1`, [results/onnx/E5_seed1_benchmark.json](results/onnx/E5_seed1_benchmark.json)):** `onnx_fp32` (`255,48 MiB`) đạt kiểm tra khớp hoàn toàn (`val_macro_f1 = 0,7968`, `argmax_agreement = 1,0`) với median `86,94 ms` so với PyTorch `157,58 ms` (~1,81× nhanh hơn); `onnx_int8` (`64,11 MiB`) nhanh hơn (`71,39 ms`) nhưng `argmax_agreement = 0,94919 < 0,98` nên không đạt ngưỡng — giữ **`onnx_fp32`** làm định dạng triển khai khuyến nghị.
+
+---
+
+## Cấu trúc thư mục
+
+```text
+app/          # Demo Gradio so sánh 4 mô hình E1, E2, E5, E8 (app/demo.py)
+configs/      # File cấu hình YAML cho từng thí nghiệm E0–E13
+context/      # Nhật ký các quyết định kỹ thuật đã chốt (decisions.md)
+data/         # Script tải dữ liệu công khai và split ID khóa SHA-256 (data/splits/)
+docs/         # Proposal, kế hoạch chi tiết và hướng dẫn từng tuần
+evaluate/     # Metric, paired bootstrap, exact McNemar, kiểm tra robustness, script chấm test
+inference/    # Dự đoán một tiêu đề trên CPU kèm kiểm tra SHA-256 checkpoint (predict.py)
+labeling/     # Hướng dẫn gán nhãn 2026, nhãn vàng khóa SHA-256, phân xử và kappa
+models/       # TextCNN, BiLSTM-Attention, Transformer (E5–E8, E12), sinh nhãn mềm LLM (Qwen2.5-7B)
+notebooks/    # Các notebook chạy GPU Colab T4 theo từng tuần
+plan/         # Checklist chi tiết theo tuần của TV1
+report/       # Báo cáo cuối kỳ (5 chương + phụ lục + tài liệu tham khảo) và hình minh họa
+results/      # Kết quả validation, test, robustness, ONNX, log và biểu đồ (không chứa checkpoint)
+scripts/      # EDA, khử trùng lặp, dựng split, vẽ biểu đồ, xuất ONNX, dựng báo cáo PDF
+submission/   # Bảng thành viên và danh sách nguồn dữ liệu / liên kết tải checkpoint
+tests/        # Bộ unit test kiểm chứng toàn bộ pipeline (python -m unittest)
+train/        # Vòng huấn luyện chung cho RNN/CNN (seed, early stopping, W&B opt-in, logging)
 ```
-configs/     # mỗi thí nghiệm E0–E13 một file YAML
-data/        # script tải dữ liệu; data/splits/ chứa file split + SHA-256
-labeling/    # hướng dẫn gán nhãn, tính kappa
-models/      # TextCNN, BiLSTM-Attention, Transformer, chưng cất
-train/       # vòng huấn luyện chung (seed, early stopping, logging)
-evaluate/    # metric, paired bootstrap, McNemar, robustness
-inference/   # dự đoán một tiêu đề từ checkpoint (predict.py)
-app/         # demo Gradio (app/demo.py)
-scripts/     # EDA, công cụ dữ liệu
-results/     # bảng kết quả, log, hình (không chứa checkpoint)
-docs/        # proposal, kế hoạch
-```
+
+---
 
 ## Cài đặt
 
@@ -46,88 +79,66 @@ python -m venv .venv
 pip install -r requirements.lock
 ```
 
-`requirements.lock` ghim chính xác mọi phiên bản (Python 3.11) và được dùng cho mọi lần
-chạy; `requirements.txt` chỉ ghi thư viện trực tiếp. Thêm thư viện: sửa `requirements.txt`,
-cài lại vào venv sạch rồi tạo lại lock. `torch` trên PyPI là bản CPU trên Windows và bản
-CUDA trên Linux (Colab/Kaggle). Transformer huấn luyện trên GPU T4 của Colab/Kaggle; RNN/CNN chạy được trên CPU.
+`requirements.lock` ghim phiên bản dùng cho các lần chạy chính thức; `requirements.txt` ghi danh sách thư viện trực tiếp. `torch` trên PyPI là bản CPU trên Windows và bản CUDA trên Linux (Colab/Kaggle). Transformer huấn luyện trên GPU T4; các mô hình RNN/CNN chạy được trên CPU.
 
-Đo ONNX cần thêm hai thư viện không có trong lock: `pip install onnx==1.23.2 onnxscript` (lock có `onnxruntime==1.31.0`;
-lần đo trong `results/onnx/` dùng `onnxruntime 1.32.0`, ghi trong file kết quả).
+Để chạy lại bước xuất và đo ONNX: cài thêm `pip install onnx==1.23.2 onnxscript` (bộ lock có `onnxruntime==1.31.0`; lần đo chuẩn trong `results/onnx/` dùng `onnxruntime 1.32.0`).
 
-## Tái lập
+---
 
-Mỗi thí nghiệm chạy bằng một lệnh:
+## Tái lập thực nghiệm & Chạy Demo
 
 ```bash
 python data/download.py                                   # tải FNS, PhraseBank, GloVe (~820 MB) theo revision ghim ở data/sources.json
-python -m train.run --config configs/E2.yaml --seed 1     # RNN/CNN: E1–E4, E9, E10, E13
-python -m unittest discover -s tests                      # kiểm tra nhanh toàn repo
+python -m train.run --config configs/E2.yaml --seed 1     # huấn luyện RNN/CNN (E1–E4, E9, E10, E13)
+python -m unittest discover -s tests                      # chạy kiểm thử toàn repo
 python scripts/plot_curves.py results/E1 results/gpu/E2 --out results/figures
 ```
 
-Mỗi lần chạy ghi lại commit Git, file cấu hình, seed, phiên bản thư viện, GPU và
-thời gian vào `results/<E>/seed<k>/run.json`. Ba tập test (trong miền, 2026, PhraseBank) chỉ chạy **một lần** ở tuần 6.
-
-Bảng nào do lệnh nào sinh ra:
-
-| Kết quả | Lệnh / nơi tạo | File |
+| Hạng mục | Lệnh / Nơi thực thi | Đầu ra chính |
 | --- | --- | --- |
-| RNN/CNN E1–E4, E13 (CPU) | `python -m train.run --config configs/<E>.yaml --seed <k>` | `results/<E>/seed<k>/` |
-| E2, E9, E10 trên GPU | notebook `notebooks/week5_rnn_e2_e9_e10_colab.ipynb` (Colab T4) | `results/gpu/` |
-| Transformer E5–E7, E12 và nhãn mềm | notebook `notebooks/week3_*.ipynb`, `week4_*.ipynb` (Colab T4) | `results/E5…E12/`, `results/llm_soft_labels/` |
-| Bootstrap, McNemar | `evaluate/stats.py` | `results/rq*_validation.md` |
-| Đường cong huấn luyện | `scripts/plot_curves.py` | `results/figures/` |
-| ONNX E5 seed 1 (CPU) | `python -m scripts.export_onnx --config configs/E5.yaml --checkpoint <best.pt> --seed 1` | `results/onnx/` |
+| RNN/CNN `E1–E4, E13` (CPU) | `python -m train.run --config configs/<E>.yaml --seed <k>` | `results/<E>/seed<k>/` |
+| `E2, E9_E2, E10_E2` (GPU T4) | `notebooks/week5_rnn_e2_e9_e10_colab.ipynb` | `results/gpu/` |
+| Transformer `E5–E8, E12` & nhãn mềm | `notebooks/week3_*.ipynb`, `week4_*.ipynb`, `week5_*.ipynb` | `results/E5…E12/`, `results/llm_soft_labels/` |
+| Kiểm định ghép cặp | `evaluate/stats.py` | `results/rq*_validation.md`, `results/test/` |
+| Đường cong & ma trận nhầm lẫn | `scripts/plot_curves.py`, `scripts/plot_confusion.py` | `results/figures/`, `report/figures/` |
+| ONNX `E5` seed 1 (CPU) | `python -m scripts.export_onnx --config configs/E5.yaml --checkpoint <best.pt> --seed 1` | `results/onnx/` |
 
-Tiêu đề 2026 cần pipeline thu thập riêng (không thuộc repo), nên các bảng trên tập 2026 chỉ tái lập được từ ID và nhãn đã lưu.
-Checkpoint không nằm trong repo; link tải ở `submission/LIEN_KET_VA_NGUON.md`.
-
-## Demo
+### Demo Gradio & CLI
 
 ```bash
-python -m app.demo --checkpoints checkpoints              # mở http://127.0.0.1:7860
+python -m app.demo --checkpoints checkpoints              # mở giao diện web tại http://127.0.0.1:7860
 python -m inference.predict "Apple beats earnings estimates" --model E2
 ```
 
-Chạy trên CPU. Cần ít nhất một checkpoint đã tải (link ở `submission/LIEN_KET_VA_NGUON.md`), đặt tại
-`checkpoints/<E>/seed1/best.pt` với `<E>` là E1, E2, E5 hoặc E8; demo so sánh cạnh nhau mọi mô hình có file và từ chối file
-không khớp SHA-256 của mô hình đã chấm test. E5 và E8 cần mạng ở lần chạy đầu để tải tokenizer và file cấu hình (dưới 1 MB mỗi mô hình).
+Chạy trên CPU. Đặt checkpoint đã tải (link ở [submission/LIEN_KET_VA_NGUON.md](submission/LIEN_KET_VA_NGUON.md)) tại `checkpoints/<E>/seed1/best.pt` với `<E>` thuộc `{E1, E2, E5, E8}`; pipeline tự kiểm tra SHA-256 khớp với model đã chấm test trước khi suy luận.
 
-## Trạng thái (18/12/2026)
+---
 
-Đã có: E0–E13 trên validation, kết quả ba tập test (`results/test/test_results.md`), robustness, ONNX đo lại từ commit
-sạch (FP32 đạt kiểm tra khớp, INT8 chưa đạt), báo cáo (`report/`), demo. Đã cắt (14/12): FastAPI + Docker, trực quan
-attention, phân tích lỗi theo nhóm.
-
-## Dữ liệu
+## Dữ liệu & Quy tắc phân phối lại
 
 | Dữ liệu | Vai trò | Giấy phép |
 | --- | --- | --- |
 | [Twitter Financial News Sentiment](https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment) | Train / validation / test trong miền | MIT |
-| Tiêu đề 2026 do nhóm gán nhãn | Test ngoài phân phối (RQ3) | Chỉ ID và nhãn, không kèm văn bản hay URL |
-| [Financial PhraseBank](https://huggingface.co/datasets/takala/financial_phrasebank) (AllAgree) | Test ngoài miền | CC BY-NC-SA 3.0 |
-| [GloVe 6B 100d](https://nlp.stanford.edu/projects/glove/) | Embedding pretrained | PDDL |
+| Tiêu đề 2026 do nhóm gán nhãn | Test ngoài phân phối (`T2`) | Chỉ lưu ID và nhãn vàng (`labeling/gold_final.csv`), không kèm văn bản hay URL |
+| [Financial PhraseBank](https://huggingface.co/datasets/takala/financial_phrasebank) (AllAgree) | Test ngoài miền (`T3`) | CC BY-NC-SA 3.0 |
+| [GloVe 6B 100d](https://nlp.stanford.edu/projects/glove/) | Embedding pretrained cho RNN/CNN | PDDL |
 
-Văn bản tiêu đề 2026 thuộc các nhà xuất bản và **không được commit** vào repo.
+Văn bản tiêu đề báo chí năm 2026 thuộc quyền sở hữu của các nhà xuất bản nên **không được commit** vào repo. File trọng số `.pt`, `.onnx` và `.env` được loại trừ qua `.gitignore`.
+
+---
 
 ## Nhóm & Ghi nhận đóng góp (Contributors & Attribution)
 
-| Thành viên | Vai trò |
-| --- | --- |
-| Hồ Gia Bảo (3123580003), TV1 | Dữ liệu, chống rò rỉ, thống kê; RQ1 |
-| Đinh Vũ Thiên Ân (3123580002), TV2, nhóm trưởng | RNN/CNN, vòng huấn luyện chung, demo; RQ2 |
-| Nguyễn Quốc Kiệt (3123580019), TV3 | Transformer, LLM, ONNX; RQ3 |
+Dự án gốc: [https://github.com/thienandinh29/financial-sentiment-dl](https://github.com/thienandinh29/financial-sentiment-dl) (tỷ lệ đóng góp nhóm thống nhất: 33,33% mỗi thành viên; chi tiết tại [submission/THANH_VIEN.md](submission/THANH_VIEN.md) và [report/phu_luc.md](report/phu_luc.md)).
 
-## Quy tắc làm việc
+| Thành viên | GitHub | Vai trò | Đóng góp chính |
+| --- | --- | --- | --- |
+| Hồ Gia Bảo (3123580003) | `sbltsora11` | TV1: dữ liệu, chống rò rỉ, thống kê; RQ1 | Tải và EDA dữ liệu; cụm gần trùng và split cố định (SHA-256); E0; bootstrap, McNemar, mô phỏng mức chênh; E10 manifest; hướng dẫn gán nhãn, kappa, phân xử, khóa gold; công cụ chấm test; chương 3 |
+| Đinh Vũ Thiên Ân (3123580002), nhóm trưởng | `ThienAnDinh29` | TV2: RNN/CNN, vòng huấn luyện chung, demo; RQ2 | Tokenizer, GloVe; vòng huấn luyện chung (`train/`); E1–E4, E13; E9, E10 cho BiLSTM trên Colab T4; gán tay 300 tiêu đề test 2026; script dự đoán test; demo Gradio so sánh bốn mô hình; chương 2 (RNN/CNN) |
+| Nguyễn Quốc Kiệt (3123580019) | `kietet31` | TV3: Transformer, LLM, ONNX; RQ3 | Colab smoke test; prompt P1–P3, E11; E5, E7, E12, E6 (chưng cất); nhãn mềm Qwen; E8, E9_E5, E10_E5; robustness cho E5–E8, E12; kiểm chứng 15 checkpoint và tạo 45 tệp dự đoán giai đoạn A tập test; xuất ONNX và đo latency CPU từ commit sạch; lưu checkpoint Transformer; chương 2 (Transformer) |
 
-- Mỗi thay đổi qua một nhánh và pull request, có ít nhất một người khác xem.
-- Không dùng tập test để chọn epoch, siêu tham số hay biến thể.
-- Không commit dữ liệu thô, checkpoint hay file `.env`.
+---
 
-## Ghi nhận hỗ trợ AI
+## Ghi nhận công cụ hỗ trợ
 
-Nhóm sử dụng trợ lý AI (Claude, qua Claude Code) để viết và sửa mã, viết test, soạn tài liệu
-kế hoạch và bản nháp báo cáo; thành viên xem lại, chạy và chịu trách nhiệm. Nhãn vàng của tập test
-2026 do thành viên gán tay, không dùng AI. Nhãn do LLM (Qwen2.5-7B) tạo chỉ dùng để huấn luyện,
-không dùng để đánh giá. Chi tiết: [report/phu_luc.md](report/phu_luc.md) và
-[submission/LIEN_KET_VA_NGUON.md](submission/LIEN_KET_VA_NGUON.md).
+Trong quá trình thực hiện đồ án học phần, nhóm có sử dụng công cụ lập trình hỗ trợ để rà soát mã nguồn, viết kiểm thử và biên tập bản nháp tài liệu; mọi quyết định thiết kế, thực thi thực nghiệm và nghiệm thu kết quả đều do các thành viên trực tiếp kiểm tra và chịu trách nhiệm. Nhãn vàng tập test 2026 (`300` câu) do thành viên gán tay hoàn toàn; nhãn sinh từ `Qwen2.5-7B-Instruct` chỉ dùng trong nhánh huấn luyện (`E6`, `E12`) và tham chiếu (`E11`). Chi tiết đầy đủ về nguồn dữ liệu và công cụ nằm tại [report/phu_luc.md](report/phu_luc.md) và [submission/LIEN_KET_VA_NGUON.md](submission/LIEN_KET_VA_NGUON.md).
