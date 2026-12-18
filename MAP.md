@@ -7,15 +7,11 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | File | Nội dung |
 | --- | --- |
 | `README.md` | Giới thiệu dự án, cài đặt, tái lập (cho người đọc) |
-| `AGENTS.md` | Quy tắc chung cho mọi trợ lý AI |
-| `CLAUDE.md` | Quy tắc riêng cho Claude Code (nhập AGENTS.md) |
-| `CLAUDE.local.md` | Sở thích cá nhân, không commit |
 | `SPEC.md` | RQ, dữ liệu, ma trận thí nghiệm E0–E13, tiêu chí hoàn thành |
 | `PLAN.md` | Việc từng tuần theo thành viên, có checkbox |
 | `MAP.md` | File này |
 | `.env.example` | Mẫu biến môi trường; secrets thật nằm trong `.env` (không commit) |
 | `.gitattributes` | Giữ xuống dòng cố định cho các file split và dữ liệu nguồn có SHA-256 |
-| `.worktreeinclude` | File bị gitignore được sao chép vào mỗi worktree song song (`.env`) |
 | `requirements.txt` | Thư viện trực tiếp (sửa file này khi thêm thư viện) |
 | `requirements.lock` | Phiên bản ghim chính xác cho mọi lần chạy (`pip install -r requirements.lock`) |
 
@@ -55,7 +51,6 @@ Cập nhật file này trong cùng commit mỗi khi tạo hoặc di chuyển fil
 | `report/` | Các chương báo cáo (tiếng Việt); `figures/`: sơ đồ kiến trúc, vẽ bằng `scripts/draw_architecture.py` | Theo chương |
 | `results/` | Bảng kết quả, log, hình (không checkpoint); `results/smoke/` (`env.json`, `distilbert.json`, `qwen.json`, `gpu_budget.md`, `contribution_report.md`); `results/E1`–`E4/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`, `vocab.json`), `results/rq2_validation.md` (bảng RQ2 tạm + so ghép cặp E3/E4 với E2); `results/E5/seed{1,2,3}/`, `results/E6/seed{1,2,3}/` (kèm `grid.md`, `grid.json`, `grid/T*_alpha*/seed1/`), `results/E7/seed{1,2,3}/`, và `results/E12/seed{1,2,3}/` (`run.json`, `preds_validation.jsonl`); `results/llm_soft_labels/` (`p2_soft_labels.jsonl`, `run.json`) | Cả nhóm |
 | `docs/` | Proposal, kế hoạch chi tiết (PDF); `WEEK1.md`–`WEEK5.md` việc chi tiết + checkpoint từng tuần; `guides/` hướng dẫn từng bước cho từng thành viên; `meetings/` chương trình + bộ câu hỏi họp "hiểu bài"; `WEEK1.md`, `WEEK2.md` việc chi tiết + checkpoint từng tuần | Cả nhóm |
-| `.claude/` | Cấu hình Claude Code dùng chung (`settings.json`) | Cả nhóm |
 
 ## Week 2 TV1 files
 
